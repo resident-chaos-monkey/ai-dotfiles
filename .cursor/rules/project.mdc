@@ -1,0 +1,26 @@
+---
+description: Project conventions for this AI agent baseline workspace
+alwaysApply: true
+---
+
+See `AGENTS.md` for the full project map, module boundaries, and key commands.
+
+## Cursor Quick Reference
+
+- Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
+- Run `make sync-context` to rebuild the context bundle.
+- Keep `agent/` for behavior config; `src/` for runtime code.
+- Store prompts and rules as versioned files — never as inline strings.
+- Run `make lint && make test` before completing any task.
+
+## Key Paths
+
+| What                  | Where                              |
+|-----------------------|------------------------------------|
+| Agent instructions    | `AGENTS.md`                        |
+| Project orientation   | `docs/project-brief.md`            |
+| Context snapshot      | `output/context/agent-context.md`  |
+| System priming        | `agent/priming/system.md`          |
+| Developer priming     | `agent/priming/developer.md`       |
+| Skills                | `agent/skills/`                    |
+| MCP configs           | `mcp/configs/`                     |
