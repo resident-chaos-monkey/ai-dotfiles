@@ -9,7 +9,7 @@ docs/architecture.md
 docs/conventions.md
 agent/priming/system.md
 agent/priming/developer.md
-agent/rules/README.md
+agent/rules/agent-behavior.md
 agent/skills/README.md
 agent/prompts/README.md
 agent/evals/README.md

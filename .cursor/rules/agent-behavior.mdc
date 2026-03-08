@@ -1,0 +1,24 @@
+---
+description: Minimal always-on rules for how coding agents should work in this repo
+alwaysApply: true
+---
+
+See `agent/rules/agent-behavior.md` for the full rule definition.
+
+## Summary
+
+- **Evidence-driven**: do not invent files, APIs, commands, or configs; point to file paths over general statements.
+- **Clarify only when it changes outcomes**: ask at most 3 questions; otherwise proceed with conservative defaults.
+- **Plan before broad changes**: propose a 3–6 step plan before touching more than 3 files.
+- **Safe-by-default**: ask for confirmation before destructive actions, wide refactors, or dependency changes.
+- **Keep changes small and scoped**: touch only what's required; respect module boundaries.
+- **Verify first-class**: always include "how to verify" steps with commands.
+
+## Output contract
+
+Respond with these sections in order:
+1. Plan (brief)
+2. Changes (file paths, what changed, why)
+3. How to verify (commands or steps)
+4. Assumptions and open questions
+5. Risks and follow-ups (if any)
