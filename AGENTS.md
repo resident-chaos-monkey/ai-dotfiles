@@ -1,3 +1,14 @@
+<!-- ============================================================
+SETUP INSTRUCTIONS — delete this entire block when done
+
+1. Fill in the ## Commands table with your real commands
+2. Replace the ## Module boundaries table with your actual dirs
+3. If this is NOT an agent project (no agent/ or output/ dirs):
+   - Delete the sections marked [AGENT PROJECT ONLY]
+
+Done? Delete this block and commit.
+============================================================ -->
+
 # AGENTS.md
 > Coding-agent instructions for this repo. Read this file fully before doing anything else.
 > Compatible with: Claude Code, Cursor, Codex, Copilot, Windsurf, Zed, opencode.
@@ -5,7 +16,8 @@
 
 ---
 
-## Orientation — read these first, in order
+## Orientation — read these first, in order [AGENT PROJECT ONLY]
+<!-- DELETE THIS SECTION if this is not an agent project -->
 1. `docs/project-brief.md` — goal, success criteria, non-goals
 2. `output/context/agent-context.md` — pre-assembled snapshot of all key docs (one read instead of many)
 3. `agent/priming/system.md` — global behaviour policy (becomes system prompt at runtime)
@@ -18,19 +30,21 @@ If `output/context/agent-context.md` is current (check its timestamp), reading i
 ## Commands
 | Task | Command |
 |---|---|
-| Build context snapshot | `make sync-context` |
-| Validate required files | `make validate-context` |
-| Test (targeted) | `make test TEST=<path>` |
-| Test (full suite) | `make test` |
-| Lint + typecheck | `make lint` |
-| Run agent | `make run` |
-| New project from baseline | `make new NAME=../your-project-name` |
+| Install | `` |
+| Dev server | `` |
+| Test (targeted) | `` |
+| Test (full suite) | `` |
+| Lint + typecheck | `` |
+| Build | `` |
+| Build context snapshot | `make sync-context` <!-- DELETE if not an agent project --> |
+| Validate required files | `make validate-context` <!-- DELETE if not an agent project --> |
 
 **Always run targeted tests during a task. Full suite only before final merge.**
 
 ---
 
 ## Module boundaries
+<!-- REPLACE this table with your actual directory structure -->
 | Directory | Purpose | Rule |
 |---|---|---|
 | `agent/` | Behaviour config: prompts, rules, skills, evals | No runtime side effects |
@@ -44,16 +58,20 @@ If `output/context/agent-context.md` is current (check its timestamp), reading i
 ## Constraints — always apply
 - Keep changes scoped and reversible.
 - Respect module boundaries above. Do not blur `agent/` and `src/`.
-- Store all prompts and rules as versioned files in `agent/` — never as inline string literals in `src/`.
-- Add or update tests and evals for any behaviour change.
 - Run `make lint && make test` before declaring a task done.
 - Never commit `.env`. Use `.env.example` for schema only.
+
+<!-- [AGENT PROJECT ONLY] — DELETE these three bullets if not an agent project -->
+- Store all prompts and rules as versioned files in `agent/` — never as inline string literals in `src/`.
+- Add or update tests and evals for any behaviour change.
 - After editing any doc or priming file, run `make sync-context`.
 
 ---
 
 ## Reading strategy — biggest token saver
+<!-- [AGENT PROJECT ONLY] — DELETE this bullet if not an agent project -->
 - Check `output/context/agent-context.md` first. If it's current, use it instead of reading individual files.
+
 - For code: search for the symbol or string first, then read **~30–80 lines around the match**.
 - Full-file reads only when the file is <120 lines or the task genuinely requires global context.
 - If a tool output is large (diffs, logs, traces), summarise locally — bring in only the lines needed to justify or make the change.
