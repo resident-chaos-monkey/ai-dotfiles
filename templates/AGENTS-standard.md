@@ -1,26 +1,34 @@
 # AGENTS.md
-> Coding-agent instructions for this repo. Read this file fully before doing anything else.
+> Coding-agent instructions for *`<directory/module>`* only. Read this file fully before changing that tree.
 > Compatible with: Claude Code, Cursor, Codex, Copilot, Windsurf, Zed, opencode.
-> If you are human, read `README.md` instead.
+> If you are human, read `<directory/module>/README.md` (repo overview: root `README.md`).
+
+<!-- Fill in before using an agent — delete this comment when done:
+     1. Replace <directory/module> in the header above with the actual path e.g. utilities/backbuild
+     2. Fill in the Commands table
+     3. Update the scope constraint bullet to match your directory
+-->
+
+All commands below run from the **repository root**.
 
 ---
 
 ## Commands
-<!-- Fill in before using an agent — delete this comment when done -->
 | Task | Command |
 |---|---|
 | Install | `` |
-| Dev server | `` |
+| Dev / interactive | `` |
 | Test (targeted) | `` |
-| Test (full suite) | `` |
-| Lint + typecheck | `` |
+| Test (full module) | `` |
+| Lint | `` |
 | Build | `` |
 
-**Always run targeted tests during a task. Full suite only before final merge.**
+**Always run targeted tests under `<directory/module>/tests` during a task. Run the full module test directory before final merge.**
 
 ---
 
 ## Constraints — always apply
+- Scope work to *`<directory/module>`* unless the task explicitly requires other paths.
 - Keep changes scoped and reversible.
 - Respect the existing directory structure — don't reorganise unless explicitly asked.
 - Run lint and tests before declaring a task done.
