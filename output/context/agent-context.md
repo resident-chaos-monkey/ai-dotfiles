@@ -1,6 +1,6 @@
 # Agent Context Bundle
 
-Generated: 2026-03-08T06:25:17Z
+Generated: 2026-04-10T08:32:30Z
 
 Source manifest: `configs/context-manifest.txt`
 
@@ -28,7 +28,7 @@ The repo is divided into four concerns:
 | **Runtime code** | `src/` | Implementation: core logic, orchestration, tools, memory |
 | **Integrations** | `mcp/` | MCP server configs and adapters |
 
-Everything else is supporting infrastructure: `configs/`, `scripts/`, `tests/`, `data/`, `output/`, `observability/`, `security/`.
+Everything else is supporting infrastructure: `configs/`, `scripts/`, `tests/`, `data/`, `output/`, `logs/`, and `templates/` (AGENTS templates for new repos).
 
 The full tree:
 
@@ -50,7 +50,7 @@ ai_agent_project_baseline/
 │   ├─ prompts/                   ← versioned prompt templates
 │   ├─ rules/                     ← persistent agent behavior rules
 │   ├─ skills/                    ← composable agent skills (one per folder)
-│   └─ evals/                     ← datasets, graders, baselines for eval runs
+│   └─ evals/                     ← eval datasets, suites, graders, baselines (see README)
 │
 ├─ src/
 │   ├─ core/                      ← domain logic and contracts
@@ -76,8 +76,7 @@ ai_agent_project_baseline/
 ├─ data/
 │   ├─ fixtures/                  ← test fixtures
 │   └─ knowledge/                 ← static knowledge files for the agent
-├─ observability/                 ← tracing and monitoring config
-├─ security/                      ← security policies
+├─ templates/                     ← AGENTS.md variants for other repos (see templates/README.md)
 └─ logs/                          ← runtime logs (not committed)
 ```
 
@@ -186,52 +185,107 @@ make sync-context
 ## AGENTS.md
 
 ```
-# AGENTS
+# AGENTS.md
+> Coding-agent instructions for this repo. Read this file fully before doing anything else.
+> Compatible with: Claude Code, Cursor, Codex, Copilot, Windsurf, Zed, opencode.
+> If you are human, read `README.md` instead.
 
-Project-level guidance for coding agents working in this repository.
+---
 
-> **If you are a human**, see `README.md`.
-
-## First Files to Read
-
+## Orientation — read these first, in order
 1. `docs/project-brief.md` — goal, success criteria, non-goals
-2. `docs/architecture.md` — system boundaries and agent loop
-3. `docs/conventions.md` — naming, versioning, testing expectations
-4. `agent/priming/system.md` — global behavior and safety policy
-5. `agent/priming/developer.md` — coding and workflow instructions
+2. `output/context/agent-context.md` — pre-assembled snapshot of all key docs (one read instead of many)
+3. `agent/priming/system.md` — global behaviour policy (becomes system prompt at runtime)
+4. `agent/priming/developer.md` — coding standards and workflow for this project
 
-## Key Commands
+If `output/context/agent-context.md` is current (check its timestamp), reading it replaces steps 1–4.
 
-| Task                      | Command                              |
-|---------------------------|--------------------------------------|
-| Build context bundle      | `make sync-context`                  |
-| Validate required files   | `make validate-context`              |
-| Run tests                 | `make test`                          |
-| Lint                      | `make lint`                          |
+---
+
+## Commands
+| Task | Command |
+|---|---|
+| Install | `make install` |
+| Test (targeted) | `make test TEST=<path>` |
+| Test (full suite) | `make test` |
+| Lint + typecheck | `make lint` |
+| Build context snapshot | `make sync-context` |
+| Validate required files | `make validate-context` |
 | New project from baseline | `make new NAME=../your-project-name` |
 
-## Module Boundaries
+**Always run targeted tests during a task. Full suite only before final merge.**
 
-- `agent/` — behavior config: prompts, rules, skills, evals (no runtime side effects)
-- `src/` — runtime code: core logic, orchestration, tools, memory
-- `mcp/` — MCP server configs and adapters
-- `output/` — generated artifacts only; never source-control run output
-- `docs/` — stable reference docs for humans and agents
+---
 
-## Constraints
+## Module boundaries
+| Directory | Purpose | Rule |
+|---|---|---|
+| `agent/` | Behaviour config: prompts, rules, skills, evals | No runtime side effects |
+| `src/` | Runtime code: core logic, orchestration, tools, memory | No inline prompt strings |
+| `mcp/` | MCP server configs and adapters | Config only, no business logic |
+| `output/` | Generated artefacts only | Never hand-edit; `runs/` and `reports/` are not committed |
+| `docs/` | Stable reference docs | Human-authored; never generated |
+| `templates/` | Reusable AGENTS.md templates | Never edit directly in a project |
 
+---
+
+## Constraints — always apply
 - Keep changes scoped and reversible.
-- Respect module boundaries above.
-- Add/update tests and evals for behavior changes.
-- Store all prompts and rules as versioned files — never as inline string literals.
+- Respect module boundaries above. Do not blur `agent/` and `src/`.
+- Store all prompts and rules as versioned files in `agent/` — never as inline string literals in `src/`.
+- Add or update tests and evals for any behaviour change.
 - Run `make lint && make test` before declaring a task done.
+- Never commit `.env`. Use `.env.example` for schema only.
+- After editing any doc or priming file, run `make sync-context`.
 
-## Context Bundle
+---
 
-- Manifest: `configs/context-manifest.txt`
-- Build:    `make sync-context` → writes `output/context/agent-context.md`
-- Validate: `make validate-context`
-```
+## Reading strategy — biggest token saver
+- Check `output/context/agent-context.md` first. If it's current, use it instead of reading individual files.
+- For code: search for the symbol or string first, then read **~30–80 lines around the match**.
+- Full-file reads only when the file is <120 lines or the task genuinely requires global context.
+- If a tool output is large (diffs, logs, traces), summarise locally — bring in only the lines needed to justify or make the change.
+
+---
+
+## Change strategy — biggest request saver
+- One cycle per task: **orient → plan → search → edit → verify**. Do not loop on micro-edits.
+- Batch related issues and fix them together rather than one at a time.
+- Do not re-run lint/tests after every micro-edit — run after a meaningful chunk.
+
+---
+
+## Response format
+- **What** changed, **why**, and a **one-line verify command**. Nothing else unless asked.
+- Do not paste large code blocks unprompted — reference `file:line-range` instead.
+- Do not paste full diffs — use `git diff --stat` summary; expand only the files being changed.
+
+---
+
+## Long tasks — externalise state
+- For tasks spanning 3+ steps, write and maintain a `PLANS.md` in the repo root.
+- Update it as steps complete. Do not carry large plans or intermediate summaries in the chat thread.
+- Start a new chat when a feature is complete or the thread has accumulated large diffs/logs.
+
+---
+
+## Model / reasoning mode
+- Use the cheapest/lowest-reasoning mode that can do the job.
+- Escalate only for: subtle or concurrency bugs, cross-file refactors with tricky invariants, architecture decisions.
+
+---
+
+## Sub-agents and parallel exploration
+- Do not spin up sub-agents or broad repo scans unless the task is genuinely ambiguous.
+- Prefer one targeted search + small reads over scanning the repo.
+
+---
+
+## Red flags — stop and re-scope
+If token or request usage is spiking:
+- Switch from full-file reads to snippet reads immediately.
+- Stop re-running tools in a loop.
+- Present **two options max** and ask which path to take.```
 
 ---
 
@@ -327,6 +381,13 @@ All tools must follow a stable contract:
 - Store benchmark and regression outputs under `output/reports/`
 - Keep task-specific evals in `agent/evals/` and run them in CI
 
+## Optional additions
+
+Not every project needs these at repo root; add them when you have concrete policies or config:
+
+- **Security** — threat models, secret-handling policy, or review checklists (e.g. `docs/security.md` or `security/` if you standardize on a folder)
+- **Observability** — tracing exporters, dashboards-as-code, or alert definitions (e.g. `observability/` or provider-specific config under `configs/`)
+
 ```
 
 ---
@@ -335,39 +396,41 @@ All tools must follow a stable contract:
 
 ```
 # Conventions
+> Coding and testing standards for this project.
+> Maintained by humans. Never generated. Update when standards change, then run `make sync-context`.
+
+---
+
+## General
+- All source files must have a single clear responsibility.
+- No inline prompt strings in `src/` — all prompts live as versioned files in `agent/prompts/`.
+- No hardcoded secrets or credentials anywhere — use `.env` (never committed) and `.env.example` (committed, schema only).
+- Prefer explicit over implicit: name things for what they do, not what they are.
+
+---
 
 ## Naming
-
-- Use kebab-case for folders and files that represent assets/config.
+- Use `kebab-case` for folders and files that represent assets or config.
 - Use clear, domain-specific names for prompts and skills.
 - Keep one responsibility per folder where possible.
 
-## Prompt and Priming Versioning
+| Thing | Convention | Example |
+|---|---|---|
+| Files | `kebab-case` | `extract-entities.md` |
+| Directories | `kebab-case` | `agent/skills/web-search/` |
+| Python modules | `snake_case` | `memory_store.py` |
+| TypeScript modules | `camelCase` | `memoryStore.ts` |
+| Environment variables | `UPPER_SNAKE_CASE` | `OPENAI_API_KEY` |
+| Eval datasets | `kebab-case` with date suffix | `extract-entities-2025-04.jsonl` |
 
+---
+
+## Prompt and priming versioning
 - Store prompts and priming as files, never as hidden string literals.
-- Include a version header in prompt files when behavior is production-critical.
-- Record why a prompt changed in commit messages or changelog notes.
+- Include a version header in prompt files when behaviour is production-critical:
 
-## Skill Conventions
-
-- One skill per directory (`SKILL.md`, `examples/`, `tests/`).
-- Keep skills focused and composable.
-- Define explicit input/output expectations in each skill.
-
-## Tool Contract Conventions
-
-- Validate input schemas before execution.
-- Return normalized result envelopes: `{ ok, data, error, meta }`.
-- Define timeout and retry behavior per tool.
-
-## Testing and Evals
-
-- Add unit tests for deterministic logic.
-- Add integration tests for tool and adapter boundaries.
-- Add task-level evals for model behavior regressions.
-- Run `make lint` and `make test` before merging.
-
-```
+```markdown
+<!-- version: 1.0.0 | updated: YYYY-MM-DD | reason: <why this changed> -->```
 
 ---
 
@@ -549,19 +612,26 @@ skill-name/
 
 Reusable prompt templates for common workflows.
 
+## How to use command prompts
+
+Each file under `commands/` is a **standalone markdown prompt**. Invoke it in whatever way your tooling supports:
+
+- **Paste** the file contents (or a section) into your coding-agent chat.
+- **Map** the file to a slash command or custom command in your IDE (Cursor, Claude Code, etc.) if your client supports file-backed commands.
+- **Include** the file in context with `@commands/<name>.md` (or your client’s equivalent) when you want the agent to follow that workflow.
+
+There is no separate runner in this baseline — these are prompts you opt into per session.
+
 ## Included commands
 
-Commands live in `commands/`. Each is a standalone prompt you can invoke directly in your IDE or include in your context.
-
-| File | Description |
-|------|-------------|
-| `commands/code-review.md` | Review changes in the current branch against the base branch |
-| `commands/generate-agents-md.md` | Generate or update an `AGENTS.md` tailored to this repository |
-| `commands/generate-rules.md` | Generate Cursor rules and Copilot instructions for this repository |
-| `commands/raise-pr.md` | Create or update a pull request from the current branch |
-| `commands/test-and-fix.md` | Run tests, fix failures, then lint the codebase |
-| `commands/skill-creator.md` | Create or update an agent skill with proper structure and validation |
-
+| File | Description | Invocation |
+|------|-------------|------------|
+| `commands/code-review.md` | Review changes in the current branch against the base branch | Paste or @-include when starting a review pass |
+| `commands/generate-agents-md.md` | Generate or update an `AGENTS.md` tailored to this repository | Paste or map to a “generate AGENTS” command |
+| `commands/generate-rules.md` | Generate Cursor rules and Copilot instructions for this repository | Paste when bootstrapping editor rules |
+| `commands/raise-pr.md` | Create or update a pull request from the current branch | Paste when preparing a PR description or checklist |
+| `commands/test-and-fix.md` | Run tests, fix failures, then lint the codebase | Paste to drive a fix loop in the agent |
+| `commands/skill-creator.md` | Create or update an agent skill with proper structure and validation | Paste when authoring a new `SKILL.md` |
 ```
 
 ---
@@ -571,8 +641,29 @@ Commands live in `commands/`. Each is a standalone prompt you can invoke directl
 ```
 # Evaluations
 
-Store datasets, test prompts, and benchmark outputs for regression tracking.
+Store datasets, test prompts, graders, baselines, and benchmark outputs for regression tracking.
 
+## Suggested layout (add when you need them)
+
+Create subdirectories only when you have real content — do not keep empty placeholders.
+
+| Area | Typical contents |
+|------|------------------|
+| **Datasets** | Golden inputs/outputs, JSONL or structured fixtures |
+| **Suites** | Grouped eval cases or scenario lists your runner executes |
+| **Graders** | Rubrics, automated checks, or LLM-as-judge prompts |
+| **Baselines** | Reference scores or outputs for regression comparison |
+
+Example (optional):
+
+```text
+agent/evals/
+├─ README.md
+├─ datasets/
+├─ suites/
+├─ graders/
+└─ baselines/
+```
 ```
 
 ---
@@ -583,17 +674,6 @@ Store datasets, test prompts, and benchmark outputs for regression tracking.
 {
   "servers": {}
 }
-
-```
-
----
-
-## security/README.md
-
-```
-# Security
-
-Prompt injection, secret handling, data classification, and access policies.
 
 ```
 

@@ -17,7 +17,7 @@ The repo is divided into four concerns:
 | **Runtime code** | `src/` | Implementation: core logic, orchestration, tools, memory |
 | **Integrations** | `mcp/` | MCP server configs and adapters |
 
-Everything else is supporting infrastructure: `configs/`, `scripts/`, `tests/`, `data/`, `output/`, `observability/`, `security/`.
+Everything else is supporting infrastructure: `configs/`, `scripts/`, `tests/`, `data/`, `output/`, `logs/`, and `templates/` (AGENTS templates for new repos).
 
 The full tree:
 
@@ -39,7 +39,7 @@ ai_agent_project_baseline/
 │   ├─ prompts/                   ← versioned prompt templates
 │   ├─ rules/                     ← persistent agent behavior rules
 │   ├─ skills/                    ← composable agent skills (one per folder)
-│   └─ evals/                     ← datasets, graders, baselines for eval runs
+│   └─ evals/                     ← eval datasets, suites, graders, baselines (see README)
 │
 ├─ src/
 │   ├─ core/                      ← domain logic and contracts
@@ -65,8 +65,7 @@ ai_agent_project_baseline/
 ├─ data/
 │   ├─ fixtures/                  ← test fixtures
 │   └─ knowledge/                 ← static knowledge files for the agent
-├─ observability/                 ← tracing and monitoring config
-├─ security/                      ← security policies
+├─ templates/                     ← AGENTS.md variants for other repos (see templates/README.md)
 └─ logs/                          ← runtime logs (not committed)
 ```
 

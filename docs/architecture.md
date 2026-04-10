@@ -45,3 +45,10 @@ All tools must follow a stable contract:
 - Store benchmark and regression outputs under `output/reports/`
 - Keep task-specific evals in `agent/evals/` and run them in CI
 
+## Optional additions
+
+Not every project needs these at repo root; add them when you have concrete policies or config:
+
+- **Security** — threat models, secret-handling policy, or review checklists (e.g. `docs/security.md` or `security/` if you standardize on a folder)
+- **Observability** — tracing exporters, dashboards-as-code, or alert definitions (e.g. `observability/` or provider-specific config under `configs/`)
+
