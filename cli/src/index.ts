@@ -103,4 +103,12 @@ program
     runList({ repoRoot: findRepoRoot() });
   });
 
-program.parse();
+// No subcommand → launch interactive TUI
+if (process.argv.length === 2) {
+  const { render } = await import('ink');
+  const React = (await import('react')).default;
+  const { App } = await import('./tui/App.js');
+  render(React.createElement(App, { repoRoot: findRepoRoot() }));
+} else {
+  program.parse();
+}
