@@ -2,6 +2,7 @@
 title: Advisor escalation criteria
 name: advisor-escalation
 type: rule
+compatible_tools: [cursor, copilot, claude, windsurf, amp]
 description: When the executor should call ask_advisor vs continuing alone
 ---
 

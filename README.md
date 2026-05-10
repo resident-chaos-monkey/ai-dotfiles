@@ -16,6 +16,7 @@ The repo is divided into four concerns:
 | **Agent config** | `agent/` | Behavior: priming, prompts, rules, skills, evals |
 | **Runtime code** | `src/` | Implementation: core logic, orchestration, tools, memory |
 | **Integrations** | `mcp/` | MCP server configs and adapters |
+| **Distribution CLI** | `cli/` | TypeScript CLI (`sync-agents`) that distributes `agent/` config to Cursor and Claude Code |
 
 Everything else is supporting infrastructure: `configs/`, `scripts/`, `tests/`, `data/`, `output/`, `logs/`, and `templates/` (AGENTS templates for new repos).
 
@@ -163,9 +164,11 @@ make sync-context
 |---------|-------------|
 | `make help` | List all commands |
 | `make new NAME=../project` | Create a new project from this baseline |
-| `make setup` | Create `.venv` (if missing) and install `requirements-dev.txt` |
+| `make setup` | Create `.venv`, install `requirements-dev.txt`, install CLI (`cli/`) |
 | `make validate-context` | Check all required context files exist |
 | `make sync-context` | Rebuild `output/context/agent-context.md` |
+| `make sync-agents` | Distribute `agent/` config to `.cursor/` and `.claude/` |
+| `make validate-agents` | Dry-run sync: exit non-zero if tool files are out of date |
 | `make lint` | Run linter |
 | `make test` | Run tests |
 | `make run` | Run agent (placeholder script) |

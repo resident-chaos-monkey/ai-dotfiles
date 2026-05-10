@@ -8,6 +8,8 @@ metadata:
   tags: [rules, meta, repo-setup]
 ---
 
+> **Note:** In this baseline, the standard workflow is `make sync-agents` — it auto-distributes canonical `agent/rules/*.md` to `.cursor/rules/*.mdc`. Use this command only as a fallback when you need to create rules from scratch for a repo that does not yet have canonical `agent/rules/` files.
+
 # Generate AI rules
 
 Create a repository-specific rules/instructions set that makes AI assistance consistent and low-risk for this codebase.

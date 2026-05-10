@@ -1,19 +1,24 @@
+<!-- AUTO-GENERATED — do not edit by hand.
+     Source of truth: agent/ directory. Run `make sync-agents` to regenerate. -->
+
 ---
 description: Project conventions for this AI agent baseline workspace
 alwaysApply: true
 ---
 
-See `AGENTS.md` for the full project map, module boundaries, and key commands.
+# Project conventions overview
 
-## Cursor Quick Reference
+Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
 
-- Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
-- Run `make sync-context` to rebuild the context bundle.
+## Workflow quick reference
+
+- Run `make sync-context` to rebuild the context bundle after editing docs or priming files.
+- Run `make sync-agents` to distribute agent/ config to Cursor and Claude Code.
 - Keep `agent/` for behavior config; `src/` for runtime code.
-- Store prompts and rules as versioned files — never as inline strings.
+- Store all prompts and rules as versioned files — never as inline strings.
 - Run `make lint && make test` before completing any task.
 
-## Key Paths
+## Key paths
 
 | What                  | Where                              |
 |-----------------------|------------------------------------|

@@ -11,6 +11,8 @@ venv/
 
 # Node
 node_modules/
+cli/node_modules/
+cli/dist/
 
 # IDE
 .DS_Store
