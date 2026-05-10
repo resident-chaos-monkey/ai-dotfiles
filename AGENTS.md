@@ -19,12 +19,14 @@ If `output/context/agent-context.md` is current (check its timestamp), reading i
 | Task | Command |
 |---|---|
 | Install | `make install` |
+| Setup (venv + dev deps) | `make setup` |
 | Test (targeted) | `make test TEST=<path>` |
 | Test (full suite) | `make test` |
 | Lint + typecheck | `make lint` |
 | Build context snapshot | `make sync-context` |
 | Validate required files | `make validate-context` |
 | New project from baseline | `make new NAME=../your-project-name` |
+| Run advisor executor loop | `make run-advisor` |
 
 **Always run targeted tests during a task. Full suite only before final merge.**
 
@@ -38,7 +40,7 @@ If `output/context/agent-context.md` is current (check its timestamp), reading i
 | `mcp/` | MCP server configs and adapters | Config only, no business logic |
 | `output/` | Generated artefacts only | Never hand-edit; `runs/` and `reports/` are not committed |
 | `docs/` | Stable reference docs | Human-authored; never generated |
-| `templates/` | Reusable AGENTS.md templates | Never edit directly in a project |
+| `templates/` | Reusable AGENTS.md templates (`AGENTS-standard.md`, `AGENTS-agent-project.md`) | Never edit directly in a project — copy out to target repo |
 
 ---
 

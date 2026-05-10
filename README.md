@@ -106,6 +106,8 @@ Commit `output/context/agent-context.md`. It's a pre-assembled snapshot of your 
 - Add skills to `agent/skills/` (one skill per folder with a `SKILL.md`)
 - Add eval cases to `agent/evals/`
 
+**Adding your first skill:** copy `agent/skills/example_skill/` to a new folder, rename it, and fill in `SKILL.md`, `examples/`, and `tests/`. For the full build-evaluate-iterate workflow, see `agent/skills/skill-creator/SKILL.md`.
+
 ---
 
 ## How priming works
@@ -161,9 +163,10 @@ make sync-context
 |---------|-------------|
 | `make help` | List all commands |
 | `make new NAME=../project` | Create a new project from this baseline |
-| `make setup` | Run setup script |
+| `make setup` | Create `.venv` (if missing) and install `requirements-dev.txt` |
 | `make validate-context` | Check all required context files exist |
 | `make sync-context` | Rebuild `output/context/agent-context.md` |
 | `make lint` | Run linter |
 | `make test` | Run tests |
-| `make run` | Run agent |
+| `make run` | Run agent (placeholder script) |
+| `make run-advisor` | Run Anthropic executor loop with `ask_advisor` (needs `.env`; see `.env.example`) |

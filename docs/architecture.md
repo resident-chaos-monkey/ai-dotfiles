@@ -45,6 +45,22 @@ All tools must follow a stable contract:
 - Store benchmark and regression outputs under `output/reports/`
 - Keep task-specific evals in `agent/evals/` and run them in CI
 
+## Advisor strategy (two-model execution)
+
+This baseline can run an **executor** model in a tool loop while exposing `ask_advisor`, which performs a **separate** Messages call to an **advisor** model and returns plain-text guidance as a normal tool result. The executor keeps control of the session; it does not restart the task when consulting the advisor.
+
+| Piece | Location |
+|-------|----------|
+| Escalation policy (when to call the tool) | `agent/rules/advisor-escalation.md` |
+| Advisor prompt template (no inline strings in `src/`) | `agent/prompts/commands/advisor-consult.md` |
+| Human-oriented skill description | `agent/skills/advisor-strategy/SKILL.md` |
+| Tool schema + handler | `src/tools/ask_advisor.py`, `src/tools/registry.py` |
+| Advisor API call | `src/orchestration/advisor.py` |
+| Executor loop | `src/orchestration/executor.py` |
+| Entrypoint | `make run-advisor` → `scripts/run-advisor.sh` |
+
+**Configuration:** `EXECUTOR_MODEL` and `ADVISOR_MODEL` override `LLM_MODEL` when set. `ANTHROPIC_API_KEY` is required at runtime. See `.env.example`.
+
 ## Optional additions
 
 Not every project needs these at repo root; add them when you have concrete policies or config:

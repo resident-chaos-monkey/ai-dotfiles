@@ -1,6 +1,6 @@
 # Agent Context Bundle
 
-Generated: 2026-04-10T08:32:30Z
+Generated: 2026-04-11T03:08:28Z
 
 Source manifest: `configs/context-manifest.txt`
 
@@ -172,12 +172,13 @@ make sync-context
 |---------|-------------|
 | `make help` | List all commands |
 | `make new NAME=../project` | Create a new project from this baseline |
-| `make setup` | Run setup script |
+| `make setup` | Create `.venv` (if missing) and install `requirements-dev.txt` |
 | `make validate-context` | Check all required context files exist |
 | `make sync-context` | Rebuild `output/context/agent-context.md` |
 | `make lint` | Run linter |
 | `make test` | Run tests |
-| `make run` | Run agent |
+| `make run` | Run agent (placeholder script) |
+| `make run-advisor` | Run Anthropic executor loop with `ask_advisor` (needs `.env`; see `.env.example`) |
 ```
 
 ---
@@ -206,12 +207,14 @@ If `output/context/agent-context.md` is current (check its timestamp), reading i
 | Task | Command |
 |---|---|
 | Install | `make install` |
+| Setup (venv + dev deps) | `make setup` |
 | Test (targeted) | `make test TEST=<path>` |
 | Test (full suite) | `make test` |
 | Lint + typecheck | `make lint` |
 | Build context snapshot | `make sync-context` |
 | Validate required files | `make validate-context` |
 | New project from baseline | `make new NAME=../your-project-name` |
+| Run advisor executor loop | `make run-advisor` |
 
 **Always run targeted tests during a task. Full suite only before final merge.**
 
@@ -380,6 +383,22 @@ All tools must follow a stable contract:
 - Store run artifacts under `output/runs/`
 - Store benchmark and regression outputs under `output/reports/`
 - Keep task-specific evals in `agent/evals/` and run them in CI
+
+## Advisor strategy (two-model execution)
+
+This baseline can run an **executor** model in a tool loop while exposing `ask_advisor`, which performs a **separate** Messages call to an **advisor** model and returns plain-text guidance as a normal tool result. The executor keeps control of the session; it does not restart the task when consulting the advisor.
+
+| Piece | Location |
+|-------|----------|
+| Escalation policy (when to call the tool) | `agent/rules/advisor-escalation.md` |
+| Advisor prompt template (no inline strings in `src/`) | `agent/prompts/commands/advisor-consult.md` |
+| Human-oriented skill description | `agent/skills/advisor-strategy/SKILL.md` |
+| Tool schema + handler | `src/tools/ask_advisor.py`, `src/tools/registry.py` |
+| Advisor API call | `src/orchestration/advisor.py` |
+| Executor loop | `src/orchestration/executor.py` |
+| Entrypoint | `make run-advisor` → `scripts/run-advisor.sh` |
+
+**Configuration:** `EXECUTOR_MODEL` and `ADVISOR_MODEL` override `LLM_MODEL` when set. `ANTHROPIC_API_KEY` is required at runtime. See `.env.example`.
 
 ## Optional additions
 
@@ -578,6 +597,92 @@ When responding with implementation guidance or code changes, output these secti
 
 ---
 
+## agent/rules/advisor-escalation.md
+
+```
+---
+title: Advisor escalation criteria
+name: advisor-escalation
+type: rule
+description: When the executor should call ask_advisor vs continuing alone
+---
+
+# Advisor escalation
+
+Use the `ask_advisor` tool **only** for decisions that are hard to reverse, cross-cutting, or high-risk. Routine work must not trigger advisor calls.
+
+## When to escalate (call `ask_advisor`)
+
+- **Architecture** — choices that affect module boundaries, public APIs, or long-lived data contracts across multiple files or packages.
+- **Ambiguous or conflicting requirements** — two plausible interpretations that would change which files or behaviours you implement.
+- **Security or safety** — authn/authz, secret handling, injection surfaces, destructive operations, or policy-sensitive behaviour.
+- **Subtle correctness** — concurrency, ordering, idempotency, or invariants that are easy to get wrong without careful review.
+- **Irreversible or expensive rollback** — migrations, data loss, wide refactors, or dependency changes that are costly to undo.
+
+## When not to escalate
+
+- Single-file edits with obvious, low-risk implementations.
+- Formatting, naming, or style that follows existing project conventions.
+- Information you can verify locally (read file, run tests, check docs) without a judgement call.
+- “I am unsure” without having listed concrete options and trade-offs — do that work first, then escalate if still blocked.
+
+## Anti-patterns
+
+- Using the advisor as a substitute for reading the codebase or running tests.
+- Escalating every multi-file change — scope escalation to **decision** quality, not file count.
+- Vague questions — always include **task context**, the **specific decision**, and **options already considered** (per the tool schema).
+```
+
+---
+
+## agent/prompts/commands/advisor-consult.md
+
+```
+<!-- version: 1.0.0 | updated: 2026-04-11 | reason: initial advisor consult template -->
+
+# Advisor consultation
+
+You are a **senior advisor** model. The executor agent is blocked on a specific decision. Your job is to give **actionable, concise guidance** they can apply immediately. Do not rewrite their whole task plan unless necessary.
+
+## Inputs (filled by runtime)
+
+### Task context
+
+__TASK_CONTEXT__
+
+### Decision point
+
+__DECISION_POINT__
+
+### Options already considered
+
+__OPTIONS_CONSIDERED__
+
+## How to respond
+
+Reply in **plain text** using exactly these sections (headings verbatim):
+
+### Recommendation
+
+One clear choice (or a tightly ordered short list if a single choice is impossible).
+
+### Rationale
+
+Why this recommendation fits the constraints and context.
+
+### Risks
+
+What could go wrong; how to mitigate or validate.
+
+### Constraints and next steps
+
+Explicit boundaries (what **not** to do) and the smallest next actions the executor should take.
+
+Keep the total response focused; avoid generic lecturing.
+```
+
+---
+
 ## agent/skills/README.md
 
 ```
@@ -591,6 +696,7 @@ Place one skill per folder. Skills are modular, self-contained packages that ext
 |-------|-------------|
 | `readmify/` | Generate or update a well-structured README.md by analyzing the codebase |
 | `example_skill/` | Scaffold showing the expected skill structure |
+| `advisor-strategy/` | Executor + advisor model pattern via `ask_advisor` tool and escalation rules |
 
 ## Skill structure
 
@@ -632,6 +738,7 @@ There is no separate runner in this baseline — these are prompts you opt into 
 | `commands/raise-pr.md` | Create or update a pull request from the current branch | Paste when preparing a PR description or checklist |
 | `commands/test-and-fix.md` | Run tests, fix failures, then lint the codebase | Paste to drive a fix loop in the agent |
 | `commands/skill-creator.md` | Create or update an agent skill with proper structure and validation | Paste when authoring a new `SKILL.md` |
+| `commands/advisor-consult.md` | Template for the advisor model consultation (filled by `src/orchestration/advisor.py` at runtime) | Used by the advisor execution path, not pasted manually |
 ```
 
 ---

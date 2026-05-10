@@ -10,7 +10,11 @@ docs/conventions.md
 agent/priming/system.md
 agent/priming/developer.md
 agent/rules/agent-behavior.md
+agent/rules/advisor-escalation.md
+agent/prompts/commands/advisor-consult.md
 agent/skills/README.md
 agent/prompts/README.md
 agent/evals/README.md
 mcp/configs/mcp.dev.json
+# mcp.prod.json is intentionally excluded — prod configs may contain sensitive endpoints
+# and should not be bundled into agent context prompts.
