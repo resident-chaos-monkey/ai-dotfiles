@@ -23,7 +23,7 @@ export function runSync(opts: SyncOptions): SyncResult {
   const state = readState(repoRoot);
   if (!state) {
     result.errors.push(
-      'No .agent-sync.json found. Run `sync-agents init` first.',
+      'No .agent-sync.json found. Run `make sync-agents` (no args) to launch the picker.',
     );
     return result;
   }

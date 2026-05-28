@@ -4,11 +4,11 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  rmSync,
   statSync,
 } from 'fs';
 import { join, basename, dirname } from 'path';
-import { parseFrontmatter, emitFrontmatter } from '../core/frontmatter.js';
-import { wrapWithHeader } from '../core/autogen.js';
+import { parseFrontmatter, emitFrontmatter, wrapWithHeader } from '../core/frontmatter.js';
 import type { SyncVerb } from '../types.js';
 
 interface WriteOptions {
@@ -133,6 +133,7 @@ export function writeSkill(
   const existed = existsSync(targetDir);
   const upToDate = existed && skillIsUpToDate(sourceDir, targetDir);
   if (!upToDate && !opts.dryRun) {
+    if (existed) rmSync(targetDir, { recursive: true, force: true });
     copyDir(sourceDir, targetDir);
   }
   const verb: SyncVerb = upToDate ? 'unchanged' : existed ? 'updated' : 'created';

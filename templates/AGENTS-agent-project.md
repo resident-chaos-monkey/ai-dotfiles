@@ -7,11 +7,9 @@
 
 ## Orientation — read these first, in order
 1. `docs/project-brief.md` — goal, success criteria, non-goals
-2. `output/context/agent-context.md` — pre-assembled snapshot of all key docs (one read instead of many)
-3. `agent/priming/system.md` — global behaviour policy (becomes system prompt at runtime)
-4. `agent/priming/developer.md` — coding standards and workflow for this project
-
-If `output/context/agent-context.md` is current (check its timestamp), reading it replaces steps 1–4.
+2. `agent/priming/system.md` — global behaviour policy (becomes system prompt at runtime)
+3. `agent/priming/developer.md` — coding standards and workflow for this project
+4. `docs/architecture.md` and `docs/conventions.md` — only when the task touches structural decisions or standards
 
 ---
 
@@ -25,8 +23,8 @@ If `output/context/agent-context.md` is current (check its timestamp), reading i
 | Test (full suite) | `` |
 | Lint + typecheck | `` |
 | Build | `` |
-| Build context snapshot | `make sync-context` |
-| Validate required files | `make validate-context` |
+| Distribute agent/ to tool configs | `make sync-agents` |
+| Check tool configs are up to date | `make validate-agents` |
 
 **Always run targeted tests during a task. Full suite only before final merge.**
 
@@ -37,9 +35,9 @@ If `output/context/agent-context.md` is current (check its timestamp), reading i
 | Directory | Purpose | Rule |
 |---|---|---|
 | `agent/` | Behaviour config: prompts, rules, skills, evals | No runtime side effects |
-| `src/` | Runtime code: core logic, orchestration, tools, memory | No inline prompt strings |
-| `mcp/` | MCP server configs and adapters | Config only, no business logic |
-| `output/` | Generated artefacts only | Never hand-edit; `runs/` and `reports/` are not committed |
+| `src/` | Runtime code: core logic, orchestration, tools | No inline prompt strings |
+| `mcp/configs/` | MCP server connection configs | Config only, no business logic |
+| `output/` | Generated artefacts only | Never hand-edit; not committed |
 | `docs/` | Stable reference docs | Human-authored; never generated |
 
 ---
@@ -51,13 +49,12 @@ If `output/context/agent-context.md` is current (check its timestamp), reading i
 - Add or update tests and evals for any behaviour change.
 - Run `make lint && make test` before declaring a task done.
 - Never commit `.env`. Use `.env.example` for schema only.
-- After editing any doc or priming file, run `make sync-context`.
+- After editing any file in `agent/rules/`, `agent/prompts/commands/`, `agent/skills/`, or `mcp/configs/`, run `make sync-agents` to keep tool-specific configs current.
 
 ---
 
 ## Reading strategy — biggest token saver
-- Check `output/context/agent-context.md` first. If it's current, use it instead of reading individual files.
-- For code: search for the symbol or string first, then read **~30–80 lines around the match**.
+- Search for the symbol or string first, then read **~30–80 lines around the match**.
 - Full-file reads only when the file is <120 lines or the task genuinely requires global context.
 - If a tool output is large (diffs, logs, traces), summarise locally — bring in only the lines needed to justify or make the change.
 

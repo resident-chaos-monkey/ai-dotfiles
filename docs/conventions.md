@@ -1,6 +1,6 @@
 # Conventions
 > Coding and testing standards for this project.
-> Maintained by humans. Never generated. Update when standards change, then run `make sync-context`.
+> Maintained by humans. Never generated. Update when standards change.
 
 ---
 

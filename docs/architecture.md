@@ -7,27 +7,17 @@ This baseline is intentionally agent-agnostic. Keep runtime design stable and sw
 - `src/core/` — domain logic and contracts
 - `src/orchestration/` — agent loop and control flow
 - `src/tools/` — tool adapters (side effects, I/O)
-- `src/memory/` — memory layer implementations
-- `mcp/` — MCP servers, adapters, and deployment configs
+- `mcp/configs/` — MCP server connection configs
+
+Add `src/memory/`, `mcp/servers/`, `mcp/adapters/`, or `data/` when concrete code lands. Don't pre-create empty folders.
 
 ## Reference Agent Loop
 
 1. Load priming and runtime policy.
-2. Build context bundle from curated sources.
-3. Plan next step (answer or tool call).
-4. Execute tool call with validation and budget checks.
-5. Update memory and trace metadata.
-6. Evaluate outcome (success/failure, safety checks).
-7. Continue or terminate.
-
-## Memory Model
-
-Use layered memory so behavior stays predictable:
-
-- **Working memory** — turn-level context
-- **Session memory** — short-lived conversation/task state
-- **Long-term memory** — durable facts or user preferences
-- **Episodic memory** — summaries of completed runs
+2. Plan next step (answer or tool call).
+3. Execute tool call with validation and budget checks.
+4. Evaluate outcome (success/failure, safety checks).
+5. Continue or terminate.
 
 ## Tool Execution Contract
 

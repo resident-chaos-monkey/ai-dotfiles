@@ -8,6 +8,6 @@ if [ ! -d "${ROOT}/.venv" ]; then
   python3 -m venv "${ROOT}/.venv"
 fi
 
-"${ROOT}/.venv/bin/pip" install -r "${ROOT}/requirements-dev.txt"
+"${ROOT}/.venv/bin/pip" install -e "${ROOT}[dev]"
 echo "Setup complete: virtualenv at ${ROOT}/.venv (dev dependencies installed)."
 

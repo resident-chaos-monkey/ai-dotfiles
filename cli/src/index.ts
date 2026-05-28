@@ -3,12 +3,8 @@ import { Command } from 'commander';
 import { existsSync } from 'fs';
 import { resolve, join } from 'path';
 import { runSync } from './commands/sync.js';
-import { runValidate } from './commands/validate.js';
-import { runInit } from './commands/init.js';
-import { runList } from './commands/list.js';
 
 function findRepoRoot(): string {
-  // Walk up from cwd looking for AGENTS.md
   let dir = process.cwd();
   for (let i = 0; i < 10; i++) {
     if (existsSync(join(dir, 'AGENTS.md'))) return dir;
@@ -23,7 +19,7 @@ const program = new Command();
 
 program
   .name('sync-agents')
-  .description('Distribute canonical agent/ config to tool-specific locations')
+  .description('Distribute canonical agent/ config to .cursor/ and .claude/')
   .version('1.0.0');
 
 program
@@ -52,55 +48,6 @@ program
       console.error(`Errors:\n  ${result.errors.join('\n  ')}`);
       process.exit(1);
     }
-  });
-
-program
-  .command('validate')
-  .description('Validate canonical frontmatter and .agent-sync.json references')
-  .action(() => {
-    const repoRoot = findRepoRoot();
-    const { errors, warnings } = runValidate({ repoRoot });
-    if (warnings.length) console.warn(`Warnings:\n  ${warnings.join('\n  ')}`);
-    if (errors.length) {
-      console.error(`Errors:\n  ${errors.join('\n  ')}`);
-      process.exit(1);
-    }
-    console.log('validate: all checks passed');
-  });
-
-program
-  .command('init')
-  .description('Create default .agent-sync.json including all eligible items')
-  .option('--force', 'Overwrite existing .agent-sync.json')
-  .action((opts: { force?: boolean }) => {
-    const repoRoot = findRepoRoot();
-    const stateFile = join(repoRoot, '.agent-sync.json');
-    if (existsSync(stateFile) && !opts.force) {
-      console.error(
-        '.agent-sync.json already exists. Use --force to overwrite.',
-      );
-      process.exit(1);
-    }
-    const state = runInit({ repoRoot, force: opts.force ?? false });
-    const counts = {
-      cursorRules: state.cursor?.rules?.length ?? 0,
-      cursorCommands: state.cursor?.commands?.length ?? 0,
-      cursorSkills: state.cursor?.skills?.length ?? 0,
-      claudeCommands: state.claude?.commands?.length ?? 0,
-      claudeSkills: state.claude?.skills?.length ?? 0,
-    };
-    console.log(
-      `Created .agent-sync.json:
-  cursor: ${counts.cursorRules} rules, ${counts.cursorCommands} commands, ${counts.cursorSkills} skills
-  claude: ${counts.claudeCommands} commands, ${counts.claudeSkills} skills`,
-    );
-  });
-
-program
-  .command('list')
-  .description('List all available canonical items in agent/')
-  .action(() => {
-    runList({ repoRoot: findRepoRoot() });
   });
 
 // No subcommand → launch interactive TUI

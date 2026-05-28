@@ -1,6 +1,14 @@
 import { parse, stringify } from 'yaml';
 import type { ParsedFile } from '../types.js';
 
+export const AUTO_GEN_HEADER =
+  '<!-- AUTO-GENERATED — do not edit by hand.\n' +
+  '     Source of truth: agent/ directory. Run `make sync-agents` to regenerate. -->';
+
+export function wrapWithHeader(content: string): string {
+  return `${AUTO_GEN_HEADER}\n\n${content.trimStart()}`;
+}
+
 export function parseFrontmatter(content: string): ParsedFile {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!match) {
