@@ -9,7 +9,7 @@ alwaysApply: true
 
 # Global agent behaviour rules
 
-These rules apply across any project. They define how the assistant should work, independent of language, framework, or tool. Distributed to `.cursor/rules/` by `make sync-agents`; Claude Code reads this rule via the pointer from `AGENTS.md`.
+These rules apply across any project. They define how the assistant should work, independent of language, framework, or tool. Distributed to `.cursor/rules/` (Cursor) and `.claude/CLAUDE.md` (Claude Code) by `make sync-agents`.
 
 ## Inputs and assumptions
 

@@ -83,9 +83,9 @@ export function runSync(opts: SyncOptions): SyncResult {
     bucket(result, verb, `.cursor/skills/${id}/`);
   }
 
-  // ── Claude rules (written as commands so Claude Code auto-loads them) ────────
-  const claudeCommandsDir = join(repoRoot, '.claude', 'commands');
+  // ── Claude rules → .claude/CLAUDE.md (auto-loaded every session) ────────────
   const claudeRuleIds = state.claude?.rules ?? [];
+  const claudeRulePaths: string[] = [];
 
   for (const id of claudeRuleIds) {
     const item = allRules.find((r) => r.id === id);
@@ -93,13 +93,18 @@ export function runSync(opts: SyncOptions): SyncResult {
       result.errors.push(`claude.rules: "${id}" not found in agent/rules/`);
       continue;
     }
-    const { verb } = claude.writeCommand(item.sourcePath, claudeCommandsDir, {
-      dryRun: check,
-    });
-    bucket(result, verb, `.claude/commands/${id}.md`);
+    claudeRulePaths.push(item.sourcePath);
+  }
+
+  if (claudeRulePaths.length > 0 || claudeRuleIds.length === 0) {
+    const claudeMdPath = join(repoRoot, '.claude', 'CLAUDE.md');
+    const verb = claude.writeRulesDoc(claudeRulePaths, claudeMdPath, { dryRun: check });
+    if (verb !== 'unchanged') bucket(result, verb, '.claude/CLAUDE.md');
+    else result.unchanged.push('.claude/CLAUDE.md');
   }
 
   // ── Claude commands ──────────────────────────────────────────────────────────
+  const claudeCommandsDir = join(repoRoot, '.claude', 'commands');
   const claudeCommandIds = state.claude?.commands ?? [];
 
   for (const id of claudeCommandIds) {

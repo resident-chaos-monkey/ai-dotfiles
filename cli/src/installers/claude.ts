@@ -78,6 +78,20 @@ export function transformFrontmatterForCommand(
   return out;
 }
 
+export function writeRulesDoc(
+  rulePaths: string[],
+  targetPath: string,
+  opts: WriteOptions = {},
+): SyncVerb {
+  if (rulePaths.length === 0) return 'unchanged';
+  const sections = rulePaths.map((p) => {
+    const { body } = parseFrontmatter(readFileSync(p, 'utf-8'));
+    return body.trim();
+  });
+  const output = wrapWithHeader(sections.join('\n\n---\n\n') + '\n');
+  return writeFile(targetPath, output, opts.dryRun ?? false);
+}
+
 export function writeCommand(
   sourcePath: string,
   targetDir: string,

@@ -1,14 +1,9 @@
 <!-- AUTO-GENERATED — do not edit by hand.
      Source of truth: agent/ directory. Run `make sync-agents` to regenerate. -->
 
----
-description: Execution discipline for coding agents — evidence-driven, scoped
-  changes, structured output
----
-
 # Global agent behaviour rules
 
-These rules apply across any project. They define how the assistant should work, independent of language, framework, or tool. Distributed to `.cursor/rules/` by `make sync-agents`; Claude Code reads this rule via the pointer from `AGENTS.md`.
+These rules apply across any project. They define how the assistant should work, independent of language, framework, or tool. Distributed to `.cursor/rules/` (Cursor) and `.claude/CLAUDE.md` (Claude Code) by `make sync-agents`.
 
 ## Inputs and assumptions
 
@@ -103,3 +98,29 @@ When installed, prefer these over generic alternatives:
 - Selecting from multiple results: pipe to `fzf`
 - JSON: `jq`
 - YAML / XML: `yq`
+
+---
+
+# Project conventions overview
+
+Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
+
+## Workflow quick reference
+
+- Run `make sync-agents` to distribute agent/ config to Cursor and Claude Code.
+- Keep `agent/` for behavior config; `src/` for runtime code.
+- Store all prompts and rules as versioned files — never as inline strings.
+- Run `make lint && make test` before completing any task.
+
+## Key paths
+
+| What                  | Where                              |
+|-----------------------|------------------------------------|
+| Agent instructions    | `AGENTS.md`                        |
+| Project orientation   | `docs/project-brief.md`            |
+| System priming        | `docs/priming/system.md`           |
+| Developer priming     | `docs/priming/developer.md`        |
+| Slash commands        | `agent/commands/`                  |
+| Rules                 | `agent/rules/`                     |
+| Skills                | `agent/skills/`                    |
+| MCP configs           | `agent/mcp/`                       |

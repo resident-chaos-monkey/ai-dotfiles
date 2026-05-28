@@ -16,10 +16,10 @@ function makeRepo(base: string): string {
   return base;
 }
 
-function writeRule(repoRoot: string, name: string): void {
+function writeRule(repoRoot: string, name: string, body = `# ${name}\n\nRule body.\n`): void {
   writeFileSync(
     join(repoRoot, 'agent', 'rules', `${name}.md`),
-    `---\nname: ${name}\ndescription: Test rule\ntype: rule\ncompatible_tools:\n  - cursor\n---\n\n# ${name}\n\nRule body.\n`,
+    `---\nname: ${name}\ndescription: Test rule\ntype: rule\ncompatible_tools:\n  - cursor\n---\n\n${body}`,
   );
 }
 
@@ -27,7 +27,7 @@ function writeAgentSync(repoRoot: string, state: object): void {
   writeFileSync(join(repoRoot, '.agent-sync.json'), JSON.stringify(state, null, 2));
 }
 
-describe('sync claude.rules', () => {
+describe('sync claude.rules → .claude/CLAUDE.md', () => {
   let tmp: string;
 
   beforeEach(() => {
@@ -36,8 +36,8 @@ describe('sync claude.rules', () => {
     makeRepo(tmp);
   });
 
-  it('writes rules to .claude/commands/ when claude.rules is set', () => {
-    writeRule(tmp, 'my-rule');
+  it('writes rules body to .claude/CLAUDE.md', () => {
+    writeRule(tmp, 'my-rule', 'Do the thing.\n');
     writeAgentSync(tmp, {
       version: 1,
       cursor: { rules: [], commands: [], skills: [], mcp: [] },
@@ -47,12 +47,32 @@ describe('sync claude.rules', () => {
     const result = runSync({ repoRoot: tmp, check: false });
 
     expect(result.errors).toEqual([]);
-    const target = join(tmp, '.claude', 'commands', 'my-rule.md');
+    const target = join(tmp, '.claude', 'CLAUDE.md');
     expect(existsSync(target)).toBe(true);
-    expect(readFileSync(target, 'utf-8')).toContain('Rule body.');
+    const content = readFileSync(target, 'utf-8');
+    expect(content).toContain('Do the thing.');
+    // frontmatter stripped — key should not appear
+    expect(content).not.toContain('compatible_tools');
   });
 
-  it('reports error for missing rule id in claude.rules', () => {
+  it('concatenates multiple rules separated by ---', () => {
+    writeRule(tmp, 'rule-a', 'Body A.\n');
+    writeRule(tmp, 'rule-b', 'Body B.\n');
+    writeAgentSync(tmp, {
+      version: 1,
+      cursor: { rules: [], commands: [], skills: [], mcp: [] },
+      claude: { rules: ['rule-a', 'rule-b'], commands: [], skills: [], mcp: [] },
+    });
+
+    runSync({ repoRoot: tmp, check: false });
+
+    const content = readFileSync(join(tmp, '.claude', 'CLAUDE.md'), 'utf-8');
+    expect(content).toContain('Body A.');
+    expect(content).toContain('Body B.');
+    expect(content).toContain('---');
+  });
+
+  it('reports error for missing rule id', () => {
     writeAgentSync(tmp, {
       version: 1,
       cursor: { rules: [], commands: [], skills: [], mcp: [] },
@@ -63,7 +83,7 @@ describe('sync claude.rules', () => {
     expect(result.errors).toContain('claude.rules: "missing-rule" not found in agent/rules/');
   });
 
-  it('check mode detects out-of-sync claude rule', () => {
+  it('check mode detects missing .claude/CLAUDE.md', () => {
     writeRule(tmp, 'my-rule');
     writeAgentSync(tmp, {
       version: 1,
@@ -72,10 +92,11 @@ describe('sync claude.rules', () => {
     });
 
     const result = runSync({ repoRoot: tmp, check: true });
-    expect(result.created).toContain('.claude/commands/my-rule.md');
+    expect(result.created).toContain('.claude/CLAUDE.md');
+    expect(existsSync(join(tmp, '.claude', 'CLAUDE.md'))).toBe(false);
   });
 
-  it('cursor rules still write to .cursor/rules/', () => {
+  it('cursor rules still write to .cursor/rules/ and not .claude/CLAUDE.md', () => {
     writeRule(tmp, 'my-rule');
     writeAgentSync(tmp, {
       version: 1,
@@ -86,6 +107,6 @@ describe('sync claude.rules', () => {
     const result = runSync({ repoRoot: tmp, check: false });
     expect(result.errors).toEqual([]);
     expect(existsSync(join(tmp, '.cursor', 'rules', 'my-rule.mdc'))).toBe(true);
-    expect(existsSync(join(tmp, '.claude', 'commands', 'my-rule.md'))).toBe(false);
+    expect(existsSync(join(tmp, '.claude', 'CLAUDE.md'))).toBe(false);
   });
 });
