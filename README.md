@@ -17,7 +17,7 @@ The repo separates **how an agent behaves** from **what your project does**:
 | **Project code** | `src/` | Empty by default. Your project's runtime code goes here. |
 | **Distribution CLI** | `cli/` | TypeScript CLI (`sync-agents`) with a TUI that distributes `agent/` into `.cursor/` and `.claude/` |
 
-Everything else is supporting infrastructure: `scripts/`, `tests/`, and `templates/` (AGENTS templates for new repos).
+Everything else is supporting infrastructure: `scripts/`, `tests/`, and `templates/` (an AGENTS.md template for non-baseline repos).
 
 The full tree:
 
@@ -47,7 +47,7 @@ ai_agent_project_baseline/
 ├─ cli/                           ← TypeScript sync-agents CLI (Ink TUI for picking what to sync)
 ├─ scripts/                       ← setup, lint, test
 ├─ tests/                         ← Python tests (empty by default)
-└─ templates/                     ← AGENTS.md variants for other repos (see templates/README.md)
+└─ templates/                     ← AGENTS-standard.md for non-baseline repos (see templates/README.md)
 ```
 
 ---

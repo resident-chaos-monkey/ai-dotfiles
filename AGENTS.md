@@ -37,7 +37,7 @@ Run targeted tests during a task. Full suite only before final merge.
 | `src/` | Project runtime code. Empty in the baseline. |
 | `docs/` | Stable reference docs, including `priming/system.md` and `priming/developer.md` |
 | `cli/` | TypeScript CLI behind `make sync-agents` (Node 18+, run `pnpm install` in `cli/` first) |
-| `templates/` | AGENTS.md templates for other repos — copy out, never edit in place |
+| `templates/` | `AGENTS-standard.md` for non-baseline repos — copy out, never edit in place |
 
 ---
 
