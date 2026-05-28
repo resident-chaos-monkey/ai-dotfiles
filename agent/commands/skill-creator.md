@@ -2,7 +2,7 @@
 title: Skill Creator
 name: skill-creator
 type: command
-compatible_tools: [cursor, copilot, claude]
+compatible_tools: [cursor, claude]
 description: Create or update an agent skill with proper structure, SKILL.md authoring, bundled resources, and validation
 metadata:
   tags: [skills, creator, authoring, agent]

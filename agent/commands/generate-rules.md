@@ -2,7 +2,7 @@
 title: Generate AI rules
 name: generate-rules
 type: command
-compatible_tools: [cursor, copilot, claude]
+compatible_tools: [cursor, claude]
 description: Generate Cursor rules and Copilot instructions tailored to this repository
 metadata:
   tags: [rules, meta, repo-setup]

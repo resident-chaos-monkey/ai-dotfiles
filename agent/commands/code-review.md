@@ -3,7 +3,7 @@ title: Code review checklist
 name: code-review
 type: command
 description: Local code reviewer that focuses on changes introduced in the current branch against the base branch.
-compatible_tools: [cursor, copilot, claude]
+compatible_tools: [cursor, claude]
 metadata:
   tags: [code-review, git, quality]
 ---

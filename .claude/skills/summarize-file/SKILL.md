@@ -1,3 +1,12 @@
+---
+name: summarize-file
+description: Read a file and produce a concise, structured summary of its purpose, key components, and notable patterns. Use when asked to summarize or explain a file.
+type: skill
+compatible_tools: [cursor, claude]
+metadata:
+  tags: [reading, documentation, analysis]
+---
+
 # summarize-file
 
 > **This is a filled example skill.** Copy this folder, rename it, and replace the content with your own skill logic.
@@ -52,4 +61,3 @@ Paste this skill into the conversation or `@`-include this file, then say:
 - Summary fits in ≤ 20 lines for a typical 100-line file.
 - Never paste raw code blocks — describe, don't reproduce.
 - If the file is generated (not hand-edited), say so in "Notable patterns".
-

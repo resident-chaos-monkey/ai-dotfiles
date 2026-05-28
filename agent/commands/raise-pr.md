@@ -2,7 +2,7 @@
 title: Raise PR
 name: raise-pr
 type: command
-compatible_tools: [cursor, copilot, claude]
+compatible_tools: [cursor, claude]
 description: Generate and open a pull request based on the latest changes in the current branch
 metadata:
   tags: [git, pull-request]

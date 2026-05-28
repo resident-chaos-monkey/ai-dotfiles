@@ -2,8 +2,8 @@
 title: Project conventions overview
 name: project-overview
 type: rule
-compatible_tools: [cursor, copilot, claude, windsurf, amp]
-description: Project conventions for this AI agent baseline workspace
+compatible_tools: [cursor]
+description: Quick-reference for key paths and the sync-agents workflow in this baseline
 alwaysApply: true
 ---
 

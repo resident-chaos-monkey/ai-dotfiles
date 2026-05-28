@@ -2,7 +2,7 @@
 title: Generate AGENTS.md
 name: generate-agents-md
 type: command
-compatible_tools: [cursor, copilot, claude]
+compatible_tools: [cursor, claude]
 description: Generate an AGENTS.md file tailored to this repository for universal AI coding agent compatibility
 metadata:
   tags: [agents, meta, repo-setup]

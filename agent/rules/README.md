@@ -6,10 +6,10 @@ Persistent workspace or project-level agent behavior rules.
 
 | File | Description |
 |------|-------------|
-| `agent-behavior.md` | Minimal always-on rules for how coding agents should work in any repo — evidence-driven, safe-by-default, structured output contract |
-| `project-overview.md` | Project conventions quick-reference — key paths, workflow checklist, always-on |
+| `agent-behavior.md` | Always-on execution discipline: evidence-driven, safe-by-default, structured response format, working strategy |
+| `project-overview.md` | Quick-reference for key paths and the sync-agents workflow — always-on |
 
-All rules with a `compatible_tools` frontmatter field are automatically distributed to tool-specific locations by `make sync-agents`. The sync writes `.cursor/rules/*.mdc` for Cursor and keeps Claude Code rules in `AGENTS.md` (Claude Code reads it directly, so no separate distribution is needed).
+All rules with a `compatible_tools` frontmatter field are automatically distributed to `.cursor/rules/*.mdc` by `make sync-agents`. Claude Code reads `AGENTS.md` directly (which points at this folder), so no separate distribution step is needed for Claude Code.
 
 To add a rule: create a `.md` file here with a valid `name`, `type: rule`, `description`, and optionally `compatible_tools`. Run `make sync-agents` after changes.
 

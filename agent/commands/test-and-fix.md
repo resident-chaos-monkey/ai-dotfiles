@@ -3,7 +3,7 @@ title: Run all tests and fix failures, then lint
 name: test-and-fix
 type: command
 description: Execute the full test suite and systematically fix any failures, then format and lint the codebase to ensure code quality.
-compatible_tools: [cursor, copilot, claude]
+compatible_tools: [cursor, claude]
 metadata:
   tags: [testing, linting, quality, code-fix]
 ---
