@@ -83,8 +83,23 @@ export function runSync(opts: SyncOptions): SyncResult {
     bucket(result, verb, `.cursor/skills/${id}/`);
   }
 
-  // ── Claude commands ──────────────────────────────────────────────────────────
+  // ── Claude rules (written as commands so Claude Code auto-loads them) ────────
   const claudeCommandsDir = join(repoRoot, '.claude', 'commands');
+  const claudeRuleIds = state.claude?.rules ?? [];
+
+  for (const id of claudeRuleIds) {
+    const item = allRules.find((r) => r.id === id);
+    if (!item) {
+      result.errors.push(`claude.rules: "${id}" not found in agent/rules/`);
+      continue;
+    }
+    const { verb } = claude.writeCommand(item.sourcePath, claudeCommandsDir, {
+      dryRun: check,
+    });
+    bucket(result, verb, `.claude/commands/${id}.md`);
+  }
+
+  // ── Claude commands ──────────────────────────────────────────────────────────
   const claudeCommandIds = state.claude?.commands ?? [];
 
   for (const id of claudeCommandIds) {

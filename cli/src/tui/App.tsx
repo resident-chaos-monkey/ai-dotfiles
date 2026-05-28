@@ -32,14 +32,17 @@ function buildInitialSelection(
   const cursorRules = new Set(state?.cursor?.rules ?? []);
   const cursorCommands = new Set(state?.cursor?.commands ?? []);
   const cursorSkills = new Set(state?.cursor?.skills ?? []);
+  const claudeRules = new Set(state?.claude?.rules ?? []);
   const claudeCommands = new Set(state?.claude?.commands ?? []);
   const claudeSkills = new Set(state?.claude?.skills ?? []);
 
   for (const item of items) {
     let cursor = false;
     let claude = false;
-    if (item.type === 'rule') cursor = cursorRules.has(item.id);
-    else if (item.type === 'command') {
+    if (item.type === 'rule') {
+      cursor = cursorRules.has(item.id);
+      claude = claudeRules.has(item.id);
+    } else if (item.type === 'command') {
       cursor = cursorCommands.has(item.id);
       claude = claudeCommands.has(item.id);
     } else {
@@ -59,13 +62,16 @@ function selectionToState(
   const cursorRules: string[] = [];
   const cursorCommands: string[] = [];
   const cursorSkills: string[] = [];
+  const claudeRules: string[] = [];
   const claudeCommands: string[] = [];
   const claudeSkills: string[] = [];
 
   for (const item of items) {
     const s = sel.get(item.id) ?? { cursor: false, claude: false };
-    if (item.type === 'rule' && s.cursor) cursorRules.push(item.id);
-    else if (item.type === 'command') {
+    if (item.type === 'rule') {
+      if (s.cursor) cursorRules.push(item.id);
+      if (s.claude) claudeRules.push(item.id);
+    } else if (item.type === 'command') {
       if (s.cursor) cursorCommands.push(item.id);
       if (s.claude) claudeCommands.push(item.id);
     } else {
@@ -83,6 +89,7 @@ function selectionToState(
       mcp: original?.cursor?.mcp ?? [],
     },
     claude: {
+      rules: claudeRules,
       commands: claudeCommands,
       skills: claudeSkills,
       mcp: original?.claude?.mcp ?? [],
@@ -154,13 +161,12 @@ export function App({ repoRoot }: { repoRoot: string }) {
     });
   }
 
-  function toggleBoth(id: string, type: ArtifactType) {
+  function toggleBoth(id: string, _type: ArtifactType) {
     setSelection((prev) => {
       const next = new Map(prev);
       const cur = next.get(id) ?? { cursor: false, claude: false };
-      const newCursor = !cur.cursor;
-      const newClaude = type !== 'rule' ? newCursor : false;
-      next.set(id, { cursor: newCursor, claude: newClaude });
+      const newVal = !cur.cursor;
+      next.set(id, { cursor: newVal, claude: newVal });
       return next;
     });
   }
@@ -190,7 +196,7 @@ export function App({ repoRoot }: { repoRoot: string }) {
       setFocusPos((p) => Math.min(navIdx.length - 1, p + 1));
     } else if (input === 'c' && focusedItem) {
       toggle(focusedItem.id, 'cursor');
-    } else if (input === 'l' && focusedItem && focusedItem.type !== 'rule') {
+    } else if (input === 'l' && focusedItem) {
       toggle(focusedItem.id, 'claude');
     } else if (input === ' ' && focusedItem) {
       toggleBoth(focusedItem.id, focusedItem.type as ArtifactType);

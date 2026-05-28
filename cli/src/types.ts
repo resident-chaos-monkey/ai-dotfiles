@@ -19,6 +19,7 @@ export interface AgentSyncState {
     mcp?: string[];
   };
   claude?: {
+    rules?: string[];
     commands?: string[];
     skills?: string[];
     mcp?: string[];

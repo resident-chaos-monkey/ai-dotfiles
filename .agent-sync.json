@@ -24,6 +24,10 @@
     ]
   },
   "claude": {
+    "rules": [
+      "agent-behavior",
+      "project-overview"
+    ],
     "commands": [
       "code-review",
       "generate-agents-md",
