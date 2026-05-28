@@ -19,12 +19,3 @@ cli/dist/
 # IDE
 .DS_Store
 .idea
-
-# Outputs
-output/runs/*
-output/reports/*
-logs/*
-!output/runs/.gitkeep
-!output/reports/.gitkeep
-!logs/.gitkeep
-

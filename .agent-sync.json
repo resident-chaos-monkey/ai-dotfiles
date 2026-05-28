@@ -2,12 +2,10 @@
   "version": 1,
   "cursor": {
     "rules": [
-      "advisor-escalation",
       "agent-behavior",
       "project-overview"
     ],
     "commands": [
-      "advisor-consult",
       "code-review",
       "generate-agents-md",
       "generate-rules",
@@ -16,7 +14,6 @@
       "test-and-fix"
     ],
     "skills": [
-      "advisor-strategy",
       "example_skill",
       "readmify",
       "skill-creator",
@@ -28,7 +25,6 @@
   },
   "claude": {
     "commands": [
-      "advisor-consult",
       "code-review",
       "generate-agents-md",
       "generate-rules",
@@ -37,7 +33,6 @@
       "test-and-fix"
     ],
     "skills": [
-      "advisor-strategy",
       "example_skill",
       "readmify",
       "skill-creator",

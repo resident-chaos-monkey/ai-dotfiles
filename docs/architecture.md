@@ -1,17 +1,17 @@
 # Architecture
 
-This baseline is intentionally agent-agnostic. Keep runtime design stable and swap model/tool providers behind interfaces.
+This baseline is intentionally agent-agnostic. Project code lives in `src/`; coding-agent behaviour lives in `agent/`. Keep them separate.
 
 ## System Boundaries
 
-- `src/core/` — domain logic and contracts
-- `src/orchestration/` — agent loop and control flow
-- `src/tools/` — tool adapters (side effects, I/O)
-- `mcp/configs/` — MCP server connection configs
-
-Add `src/memory/`, `mcp/servers/`, `mcp/adapters/`, or `data/` when concrete code lands. Don't pre-create empty folders.
+- `src/` — your project's runtime code. Empty in the baseline. Add subfolders (e.g. `src/core/`, `src/orchestration/`, `src/tools/`) when concrete code lands. Don't pre-create empty folders.
+- `agent/` — coding-agent behaviour: priming, prompts, rules, skills, evals. Distributed to `.cursor/` and `.claude/` by `make sync-agents`.
+- `mcp/configs/` — MCP server connection configs.
+- `docs/` — stable, human-authored reference.
 
 ## Reference Agent Loop
+
+When you build a runtime agent in `src/`, a typical loop looks like:
 
 1. Load priming and runtime policy.
 2. Plan next step (answer or tool call).
@@ -21,7 +21,7 @@ Add `src/memory/`, `mcp/servers/`, `mcp/adapters/`, or `data/` when concrete cod
 
 ## Tool Execution Contract
 
-All tools must follow a stable contract:
+Tools that the runtime exposes to the model should follow a stable contract:
 
 - Typed inputs with schema validation
 - Idempotency key support for side-effecting operations
@@ -30,31 +30,13 @@ All tools must follow a stable contract:
 
 ## Observability and Evals
 
-- Emit traces for model calls, tool calls, and handoffs
-- Store run artifacts under `output/runs/`
-- Store benchmark and regression outputs under `output/reports/`
-- Keep task-specific evals in `agent/evals/` and run them in CI
-
-## Advisor strategy (two-model execution)
-
-This baseline can run an **executor** model in a tool loop while exposing `ask_advisor`, which performs a **separate** Messages call to an **advisor** model and returns plain-text guidance as a normal tool result. The executor keeps control of the session; it does not restart the task when consulting the advisor.
-
-| Piece | Location |
-|-------|----------|
-| Escalation policy (when to call the tool) | `agent/rules/advisor-escalation.md` |
-| Advisor prompt template (no inline strings in `src/`) | `agent/prompts/commands/advisor-consult.md` |
-| Human-oriented skill description | `agent/skills/advisor-strategy/SKILL.md` |
-| Tool schema + handler | `src/tools/ask_advisor.py`, `src/tools/registry.py` |
-| Advisor API call | `src/orchestration/advisor.py` |
-| Executor loop | `src/orchestration/executor.py` |
-| Entrypoint | `make run-advisor` → `scripts/run-advisor.sh` |
-
-**Configuration:** `EXECUTOR_MODEL` and `ADVISOR_MODEL` override `LLM_MODEL` when set. `ANTHROPIC_API_KEY` is required at runtime. See `.env.example`.
+- Emit traces for model calls, tool calls, and handoffs.
+- Persist run artifacts and benchmark reports under a path the runtime owns (e.g. `output/runs/`, `output/reports/`) — create the folder on first write rather than pre-committing it.
+- Keep task-specific evals in `agent/evals/` and run them in CI.
 
 ## Optional additions
 
 Not every project needs these at repo root; add them when you have concrete policies or config:
 
-- **Security** — threat models, secret-handling policy, or review checklists (e.g. `docs/security.md` or `security/` if you standardize on a folder)
-- **Observability** — tracing exporters, dashboards-as-code, or alert definitions (e.g. `observability/` or provider-specific config under `configs/`)
-
+- **Security** — threat models, secret-handling policy, or review checklists (e.g. `docs/security.md` or `security/` if you standardize on a folder).
+- **Observability** — tracing exporters, dashboards-as-code, or alert definitions (e.g. `observability/` or provider-specific config under `configs/`).

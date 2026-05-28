@@ -5,6 +5,14 @@
 
 ---
 
+## Tooling for shell interactions 
+- Is it about finding FILES? use 'fd'
+- Is it about finding TEXT/strings? use 'rg'
+- Is it about finding CODE STRUCTURE? use 'ast-grep'
+- Is it about SELECTING from multiple results? pipe to 'fzf'
+- Is it about interacting with JSON? use 'jq'
+- Is it about interacting with YAML or XML? use 'yq'
+
 ## Orientation — read these first, in order
 1. `docs/project-brief.md` — goal, success criteria, non-goals
 2. `agent/priming/system.md` — global behaviour policy (becomes system prompt at runtime)
@@ -22,7 +30,6 @@
 | Test (full suite) | `make test` |
 | Lint + typecheck | `make lint` |
 | New project from baseline | `make new NAME=../your-project-name` |
-| Run advisor executor loop | `make run-advisor` |
 | Distribute agent/ to tool configs | `make sync-agents` |
 | Check tool configs are up to date | `make validate-agents` |
 
@@ -37,7 +44,6 @@
 | `src/` | Runtime code: core logic, orchestration, tools | No inline prompt strings |
 | `mcp/configs/` | MCP server connection configs | Config only, no business logic |
 | `cli/` | TypeScript CLI for distributing agent/ config to tool dirs | Run `pnpm install` in `cli/` before use; requires Node 18+ |
-| `output/` | Generated artefacts only | Never hand-edit; not committed |
 | `docs/` | Stable reference docs | Human-authored; never generated |
 | `templates/` | Reusable AGENTS.md templates (`AGENTS-standard.md`, `AGENTS-agent-project.md`) | Never edit directly in a project — copy out to target repo |
 

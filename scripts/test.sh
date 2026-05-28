@@ -12,5 +12,13 @@ else
   PY="python3"
 fi
 
-exec "${PY}" -m pytest tests "$@"
+set +e
+"${PY}" -m pytest tests "$@"
+status=$?
+# pytest exit code 5 = "no tests collected" — fine for an empty baseline.
+if [ "$status" -eq 5 ]; then
+  echo "No tests collected."
+  exit 0
+fi
+exit "$status"
 

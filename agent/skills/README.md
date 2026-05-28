@@ -8,7 +8,6 @@ Place one skill per folder. Skills are modular, self-contained packages that ext
 |-------|-------------|
 | `readmify/` | Generate or update a well-structured README.md by analyzing the codebase |
 | `tdd/` | Test-driven development methodology — write failing tests first, then implement |
-| `advisor-strategy/` | Executor + advisor model pattern via `ask_advisor` tool and escalation rules |
 | `skill-creator/` | Build, evaluate, and iterate on new skills using a graded eval loop |
 | `example_skill/` | Minimal filled-in scaffold to copy when starting a new skill |
 

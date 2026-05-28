@@ -1,4 +1,4 @@
-.PHONY: help new install setup lint test run run-advisor sync-agents validate-agents
+.PHONY: help new install setup lint test sync-agents validate-agents
 
 help:
 	@echo "AI Agent Project Baseline commands:"
@@ -7,8 +7,6 @@ help:
 	@echo "  make setup                             Create .venv, install dev deps, install CLI"
 	@echo "  make lint                              Run lint script"
 	@echo "  make test                              Run test script"
-	@echo "  make run                               Run agent script"
-	@echo "  make run-advisor                       Run executor loop with ask_advisor tool"
 	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
 
@@ -31,15 +29,8 @@ lint:
 test:
 	./scripts/test.sh
 
-run:
-	./scripts/run-agent.sh
-
-run-advisor:
-	./scripts/run-advisor.sh
-
 sync-agents:
 	cd cli && pnpm tsx src/index.ts
 
 validate-agents:
 	cd cli && pnpm tsx src/index.ts sync --check
-

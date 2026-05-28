@@ -37,7 +37,6 @@
 | `agent/` | Behaviour config: prompts, rules, skills, evals | No runtime side effects |
 | `src/` | Runtime code: core logic, orchestration, tools | No inline prompt strings |
 | `mcp/configs/` | MCP server connection configs | Config only, no business logic |
-| `output/` | Generated artefacts only | Never hand-edit; not committed |
 | `docs/` | Stable reference docs | Human-authored; never generated |
 
 ---

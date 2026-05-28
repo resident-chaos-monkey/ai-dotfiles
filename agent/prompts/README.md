@@ -22,4 +22,3 @@ There is no separate runner in this baseline — these are prompts you opt into 
 | `commands/raise-pr.md` | Create or update a pull request from the current branch | Paste when preparing a PR description or checklist |
 | `commands/test-and-fix.md` | Run tests, fix failures, then lint the codebase | Paste to drive a fix loop in the agent |
 | `commands/skill-creator.md` | Create or update an agent skill with proper structure and validation | Paste when authoring a new `SKILL.md` |
-| `commands/advisor-consult.md` | Template for the advisor model consultation (filled by `src/orchestration/advisor.py` at runtime) | Used by the advisor execution path, not pasted manually |
