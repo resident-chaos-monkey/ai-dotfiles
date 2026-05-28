@@ -56,7 +56,7 @@ export function runSync(opts: SyncOptions): SyncResult {
     const item = allCommands.find((c) => c.id === id);
     if (!item) {
       result.errors.push(
-        `cursor.commands: "${id}" not found in agent/prompts/commands/`,
+        `cursor.commands: "${id}" not found in agent/commands/`,
       );
       continue;
     }
@@ -91,7 +91,7 @@ export function runSync(opts: SyncOptions): SyncResult {
     const item = allCommands.find((c) => c.id === id);
     if (!item) {
       result.errors.push(
-        `claude.commands: "${id}" not found in agent/prompts/commands/`,
+        `claude.commands: "${id}" not found in agent/commands/`,
       );
       continue;
     }

@@ -7,8 +7,8 @@
 
 ## Orientation — read these first, in order
 1. `docs/project-brief.md` — goal, success criteria, non-goals
-2. `agent/priming/system.md` — global behaviour policy (becomes system prompt at runtime)
-3. `agent/priming/developer.md` — coding standards and workflow for this project
+2. `docs/priming/system.md` — global behaviour policy (becomes system prompt at runtime)
+3. `docs/priming/developer.md` — coding standards and workflow for this project
 4. `docs/architecture.md` and `docs/conventions.md` — only when the task touches structural decisions or standards
 
 ---
@@ -34,10 +34,9 @@
 <!-- Replace this table with your actual directory structure -->
 | Directory | Purpose | Rule |
 |---|---|---|
-| `agent/` | Behaviour config: prompts, rules, skills, evals | No runtime side effects |
-| `src/` | Runtime code: core logic, orchestration, tools | No inline prompt strings |
-| `mcp/configs/` | MCP server connection configs | Config only, no business logic |
-| `docs/` | Stable reference docs | Human-authored; never generated |
+| `agent/` | Coding-agent config installed into harnesses (`commands/`, `mcp/`, `rules/`, `skills/`) | Distributed to `.cursor/` and `.claude/` by `make sync-agents` |
+| `src/` | Project runtime code | No inline prompt strings |
+| `docs/` | Stable reference docs (incl. `priming/system.md`, `priming/developer.md`) | Human-authored; never generated |
 
 ---
 
@@ -48,7 +47,7 @@
 - Add or update tests and evals for any behaviour change.
 - Run `make lint && make test` before declaring a task done.
 - Never commit `.env`. Use `.env.example` for schema only.
-- After editing any file in `agent/rules/`, `agent/prompts/commands/`, `agent/skills/`, or `mcp/configs/`, run `make sync-agents` to keep tool-specific configs current.
+- After editing any file under `agent/`, run `make sync-agents` to keep tool-specific configs current.
 
 ---
 

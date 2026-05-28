@@ -24,7 +24,9 @@ Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
 |-----------------------|------------------------------------|
 | Agent instructions    | `AGENTS.md`                        |
 | Project orientation   | `docs/project-brief.md`            |
-| System priming        | `agent/priming/system.md`          |
-| Developer priming     | `agent/priming/developer.md`       |
+| System priming        | `docs/priming/system.md`           |
+| Developer priming     | `docs/priming/developer.md`        |
+| Slash commands        | `agent/commands/`                  |
+| Rules                 | `agent/rules/`                     |
 | Skills                | `agent/skills/`                    |
-| MCP configs           | `mcp/configs/`                     |
+| MCP configs           | `agent/mcp/`                       |

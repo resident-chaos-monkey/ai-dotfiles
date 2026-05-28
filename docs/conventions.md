@@ -6,7 +6,7 @@
 
 ## General
 - All source files must have a single clear responsibility.
-- No inline prompt strings in `src/` — all prompts live as versioned files in `agent/prompts/`.
+- No inline prompt strings in `src/` — all prompts live as versioned files in `agent/commands/` (slash commands) or `agent/skills/` (skill workflows).
 - No hardcoded secrets or credentials anywhere — use `.env` (never committed) and `.env.example` (committed, schema only).
 - Prefer explicit over implicit: name things for what they do, not what they are.
 

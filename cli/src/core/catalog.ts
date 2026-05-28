@@ -40,7 +40,7 @@ export function scanRules(agentDir: string): CatalogItem[] {
 }
 
 export function scanCommands(agentDir: string): CatalogItem[] {
-  return readMarkdownFiles(join(agentDir, 'prompts', 'commands')).map((f) =>
+  return readMarkdownFiles(join(agentDir, 'commands')).map((f) =>
     itemFromFile(f, 'command'),
   );
 }

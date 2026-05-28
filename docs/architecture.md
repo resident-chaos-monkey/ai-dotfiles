@@ -1,13 +1,16 @@
 # Architecture
 
-This baseline is intentionally agent-agnostic. Project code lives in `src/`; coding-agent behaviour lives in `agent/`. Keep them separate.
+This baseline is intentionally agent-agnostic. Project code lives in `src/`; everything that gets installed into a coding-agent harness lives in `agent/`. Documentation, including priming, lives in `docs/`.
 
 ## System Boundaries
 
 - `src/` — your project's runtime code. Empty in the baseline. Add subfolders (e.g. `src/core/`, `src/orchestration/`, `src/tools/`) when concrete code lands. Don't pre-create empty folders.
-- `agent/` — coding-agent behaviour: priming, prompts, rules, skills, evals. Distributed to `.cursor/` and `.claude/` by `make sync-agents`.
-- `mcp/configs/` — MCP server connection configs.
-- `docs/` — stable, human-authored reference.
+- `agent/` — coding-agent config installed into harnesses by `make sync-agents`:
+  - `agent/commands/` → `.cursor/commands/`, `.claude/commands/`
+  - `agent/mcp/` → `.cursor/mcp.json`, `.mcp.json`
+  - `agent/rules/` → `.cursor/rules/` (Claude reads `AGENTS.md` directly)
+  - `agent/skills/` → `.cursor/skills/`, `.claude/skills/`
+- `docs/` — stable, human-authored reference. Includes `docs/priming/` (system + developer prompts read by AGENTS.md and consumable as system prompts by any runtime you build).
 
 ## Reference Agent Loop
 
@@ -32,7 +35,7 @@ Tools that the runtime exposes to the model should follow a stable contract:
 
 - Emit traces for model calls, tool calls, and handoffs.
 - Persist run artifacts and benchmark reports under a path the runtime owns (e.g. `output/runs/`, `output/reports/`) — create the folder on first write rather than pre-committing it.
-- Keep task-specific evals in `agent/evals/` and run them in CI.
+- Keep evals next to the runtime that produces them (e.g. `evals/` at the repo root) when you have real eval content.
 
 ## Optional additions
 

@@ -13,7 +13,7 @@ describe('syncMcp', () => {
   });
 
   it('writes mcpServers from source to both targets', () => {
-    const sourceDir = join(tmp, 'mcp', 'configs');
+    const sourceDir = join(tmp, 'agent', 'mcp');
     mkdirSync(sourceDir, { recursive: true });
     writeFileSync(
       join(sourceDir, 'mcp.dev.json'),
@@ -35,7 +35,7 @@ describe('syncMcp', () => {
   });
 
   it('preserves existing entries in target file', () => {
-    const sourceDir = join(tmp, 'mcp', 'configs');
+    const sourceDir = join(tmp, 'agent', 'mcp');
     mkdirSync(sourceDir, { recursive: true });
     writeFileSync(
       join(sourceDir, 'mcp.dev.json'),

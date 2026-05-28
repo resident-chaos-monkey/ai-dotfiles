@@ -49,7 +49,7 @@ export function syncMcp(
 ): { cursor: string; claude: string } | null {
   if (mcpFilter.length === 0) return null;
 
-  const sourcePath = join(repoRoot, 'mcp', 'configs', 'mcp.dev.json');
+  const sourcePath = join(repoRoot, 'agent', 'mcp', 'mcp.dev.json');
   const servers = readSourceServers(sourcePath);
 
   if (Object.keys(servers).length === 0 && !mcpFilter.includes('*')) {

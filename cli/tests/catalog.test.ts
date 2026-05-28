@@ -7,7 +7,7 @@ import { scanRules, scanCommands, scanSkills } from '../src/core/catalog.js';
 function makeAgentDir(base: string): string {
   const agentDir = join(base, 'agent');
   mkdirSync(join(agentDir, 'rules'), { recursive: true });
-  mkdirSync(join(agentDir, 'prompts', 'commands'), { recursive: true });
+  mkdirSync(join(agentDir, 'commands'), { recursive: true });
   mkdirSync(join(agentDir, 'skills'), { recursive: true });
   return agentDir;
 }
@@ -34,10 +34,10 @@ describe('catalog scan', () => {
     expect(rules[0].compatibleTools).toContain('cursor');
   });
 
-  it('scanCommands returns items from prompts/commands/', () => {
+  it('scanCommands returns items from commands/', () => {
     const agentDir = makeAgentDir(tmp);
     writeFileSync(
-      join(agentDir, 'prompts', 'commands', 'do-thing.md'),
+      join(agentDir, 'commands', 'do-thing.md'),
       `---\ndescription: Do a thing\n---\n\nBody here.\n`,
     );
     const commands = scanCommands(agentDir);
