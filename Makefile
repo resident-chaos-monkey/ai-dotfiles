@@ -1,16 +1,13 @@
-.PHONY: help new install setup lint test sync-agents validate-agents
+.PHONY: help new setup lint test sync-agents validate-agents
 
 help:
 	@echo "AI Agent Project Baseline commands:"
 	@echo "  make new NAME=../my_new_agent_project  Create project from baseline"
-	@echo "  make install                           Alias for make setup"
 	@echo "  make setup                             Create .venv, install dev deps, install CLI"
-	@echo "  make lint                              Run lint script"
-	@echo "  make test                              Run test script"
+	@echo "  make lint                              Run ruff lint + format check"
+	@echo "  make test [TEST=path]                  Run pytest (TEST is optional)"
 	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
-
-install: setup
 
 new:
 	@if [ -z "$(NAME)" ]; then \
@@ -27,7 +24,7 @@ lint:
 	./scripts/lint.sh
 
 test:
-	./scripts/test.sh
+	./scripts/test.sh $(TEST)
 
 sync-agents:
 	cd cli && pnpm tsx src/index.ts
