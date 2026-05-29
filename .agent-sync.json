@@ -1,29 +1,9 @@
 {
   "version": 1,
   "cursor": {
-    "rules": [
-      "agent-behavior",
-      "code-conventions",
-      "testing"
-    ],
-    "commands": [
-      "code-review",
-      "create-rule",
-      "generate-agents-md",
-      "generate-rules",
-      "handoff",
-      "raise-pr",
-      "skill-creator",
-      "suggest-skill-from-history",
-      "test-and-fix"
-    ],
-    "skills": [
-      "handoff",
-      "readmify",
-      "skill-creator",
-      "summarize-file",
-      "tdd"
-    ],
+    "rules": [],
+    "commands": [],
+    "skills": [],
     "mcp": [
       "*"
     ]
@@ -55,22 +35,8 @@
     "mcp": []
   },
   "claude": {
-    "rules": [
-      "agent-behavior",
-      "code-conventions",
-      "testing"
-    ],
-    "commands": [
-      "code-review",
-      "create-rule",
-      "generate-agents-md",
-      "generate-rules",
-      "handoff",
-      "raise-pr",
-      "skill-creator",
-      "suggest-skill-from-history",
-      "test-and-fix"
-    ],
+    "rules": [],
+    "commands": [],
     "skills": [],
     "mcp": [
       "*"
