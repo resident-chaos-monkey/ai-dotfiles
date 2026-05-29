@@ -3,7 +3,7 @@ title: Project conventions overview
 name: project-overview
 type: rule
 compatible_tools: [cursor, claude]
-description: Quick-reference for key paths and the sync-agents workflow in this baseline
+description: Quick-reference for key paths and the sync-agents workflow in ai-dotfiles
 alwaysApply: true
 ---
 

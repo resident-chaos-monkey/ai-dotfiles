@@ -19,10 +19,10 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Task | Command |
 |---|---|
 | Setup (venv + dev deps + CLI) | `make setup` |
+| Install global sync-agents command | `make install` |
 | Lint | `make lint` |
 | Test (full) | `make test` |
 | Test (targeted) | `make test TEST=tests/path::node` |
-| New project from baseline | `make new NAME=../your-project-name` |
 | Distribute `agent/` to tool configs | `make sync-agents` |
 | Check tool configs are up to date | `make validate-agents` |
 
@@ -33,11 +33,10 @@ Run targeted tests during a task. Full suite only before final merge.
 ## Module boundaries
 | Directory | Purpose |
 |---|---|
-| `agent/` | Coding-agent config installed into harnesses by `make sync-agents`: `commands/`, `mcp/`, `rules/`, `skills/` |
-| `src/` | Project runtime code. Empty in the baseline. |
+| `agent/` | Source of truth for all coding-agent config: `commands/`, `mcp/`, `rules/`, `skills/` |
+| `src/` | Reserved for future runtime code. |
 | `docs/` | Stable reference docs, including `priming/system.md` and `priming/developer.md` |
 | `cli/` | TypeScript CLI behind `make sync-agents` (Node 18+, run `pnpm install` in `cli/` first) |
-| `templates/` | `AGENTS-standard.md` for non-baseline repos — copy out, never edit in place |
 
 ---
 
