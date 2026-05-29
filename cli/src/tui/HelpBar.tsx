@@ -3,10 +3,19 @@ import { Box, Text } from 'ink';
 
 export function HelpBar() {
   return (
-    <Box marginTop={1} borderStyle="single" borderColor="gray" paddingX={1}>
-      <Text color="gray">
-        {'↑/↓ navigate  c csr-ws  C csr-user  l cld-ws  L cld-user  Space all  s save+sync  q quit'}
-      </Text>
+    <Box marginTop={1} flexDirection="column" borderStyle="single" borderColor="gray" paddingX={1}>
+      <Box gap={2}>
+        <Text color="gray">↑/↓  navigate</Text>
+        <Text color="cyan">c  cursor workspace</Text>
+        <Text color="cyan">C  cursor user</Text>
+        <Text color="magenta">l  claude workspace</Text>
+        <Text color="magenta">L  claude user</Text>
+      </Box>
+      <Box gap={2}>
+        <Text color="gray">Space  toggle all</Text>
+        <Text color="green">s  save + sync</Text>
+        <Text color="gray">q  quit</Text>
+      </Box>
     </Box>
   );
 }

@@ -220,12 +220,17 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
         <Text color="gray"> — interactive selection</Text>
       </Box>
 
+      <Box>
+        <Box width={26} />
+        <Box width={20} justifyContent="center"><Text bold color="cyan">CURSOR</Text></Box>
+        <Box width={20} justifyContent="center"><Text bold color="magenta">CLAUDE</Text></Box>
+      </Box>
       <Box marginBottom={1}>
         <Box width={26} />
-        <Box width={8} justifyContent="center"><Text bold color="cyan">Csr-W</Text></Box>
-        <Box width={8} justifyContent="center"><Text bold color="blue">Csr-U</Text></Box>
-        <Box width={8} justifyContent="center"><Text bold color="cyan">Cld-W</Text></Box>
-        <Box width={8} justifyContent="center"><Text bold color="blue">Cld-U</Text></Box>
+        <Box width={10} justifyContent="center"><Text color="cyan">Workspace</Text></Box>
+        <Box width={10} justifyContent="center"><Text color="cyan">User</Text></Box>
+        <Box width={10} justifyContent="center"><Text color="magenta">Workspace</Text></Box>
+        <Box width={10} justifyContent="center"><Text color="magenta">User</Text></Box>
       </Box>
 
       {flatRows.map((row, i) => {

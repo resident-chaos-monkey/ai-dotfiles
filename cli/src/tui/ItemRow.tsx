@@ -15,9 +15,8 @@ interface Props {
   focused: boolean;
 }
 
-function Checkbox({ checked, disabled }: { checked: boolean; disabled?: boolean }) {
-  if (disabled) return <Text color="gray">[-]</Text>;
-  return <Text color={checked ? 'green' : 'white'}>{checked ? '[x]' : '[ ]'}</Text>;
+function Dot({ checked, color }: { checked: boolean; color: string }) {
+  return <Text color={checked ? color : 'gray'}>{checked ? '●' : '○'}</Text>;
 }
 
 export function ItemRow({ item, sel, focused }: Props) {
@@ -31,17 +30,17 @@ export function ItemRow({ item, sel, focused }: Props) {
       <Box width={24}>
         <Text color={focused ? 'cyan' : undefined}>{label}</Text>
       </Box>
-      <Box width={8} justifyContent="center">
-        <Checkbox checked={sel.cursorW} />
+      <Box width={10} justifyContent="center">
+        <Dot checked={sel.cursorW} color="cyan" />
       </Box>
-      <Box width={8} justifyContent="center">
-        <Checkbox checked={sel.cursorU} />
+      <Box width={10} justifyContent="center">
+        <Dot checked={sel.cursorU} color="cyan" />
       </Box>
-      <Box width={8} justifyContent="center">
-        <Checkbox checked={sel.claudeW} />
+      <Box width={10} justifyContent="center">
+        <Dot checked={sel.claudeW} color="magenta" />
       </Box>
-      <Box width={8} justifyContent="center">
-        <Checkbox checked={sel.claudeU} />
+      <Box width={10} justifyContent="center">
+        <Dot checked={sel.claudeU} color="magenta" />
       </Box>
     </Box>
   );
