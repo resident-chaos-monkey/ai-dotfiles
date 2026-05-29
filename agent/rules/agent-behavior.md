@@ -99,7 +99,7 @@ If token or request usage is spiking:
 When installed, prefer these over generic alternatives:
 
 - Finding files: `fd`
-- Finding text: `rg`
+- Finding text: `rg` (use `-i` for case-insensitive search)
 - Finding code structure: `ast-grep`
 - Selecting from multiple results: pipe to `fzf`
 - JSON: `jq`
