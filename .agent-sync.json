@@ -71,13 +71,7 @@
       "suggest-skill-from-history",
       "test-and-fix"
     ],
-    "skills": [
-      "handoff",
-      "readmify",
-      "skill-creator",
-      "summarize-file",
-      "tdd"
-    ],
+    "skills": [],
     "mcp": [
       "*"
     ]
