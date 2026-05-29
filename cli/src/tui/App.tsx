@@ -6,8 +6,13 @@ import { readState, writeState } from '../core/state.js';
 import { runSync } from '../commands/sync.js';
 import { ItemRow } from './ItemRow.js';
 import { HelpBar } from './HelpBar.js';
+import { BulkModal } from './BulkModal.js';
+import { InfoPanel } from './InfoPanel.js';
 import type { RowSelection } from './ItemRow.js';
 import type { CatalogItem, AgentSyncState } from '../types.js';
+
+export type BulkScope = keyof RowSelection;
+export type BulkAction = 'all' | 'none' | 'invert';
 
 type SelectionMap = Map<string, RowSelection>;
 
@@ -152,6 +157,41 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
   const [saved, setSaved] = useState(false);
   const { exit } = useApp();
 
+  // Bulk-select modal state: null = closed, 'scope' = picking scope, 'action' = picking action
+  const [bulkStep, setBulkStep] = useState<'scope' | 'action' | null>(null);
+  const [bulkScope, setBulkScope] = useState<BulkScope>('claudeU');
+  const SCOPE_OPTIONS: BulkScope[] = ['cursorW', 'cursorU', 'claudeW', 'claudeU'];
+  const SCOPE_LABELS: Record<BulkScope, string> = {
+    cursorW: 'Cursor Workspace', cursorU: 'Cursor User',
+    claudeW: 'Claude Workspace', claudeU: 'Claude User',
+  };
+  const ACTION_OPTIONS: BulkAction[] = ['all', 'none', 'invert'];
+  const ACTION_LABELS: Record<BulkAction, string> = { all: 'Select all', none: 'Deselect all', invert: 'Invert' };
+  const [bulkScopeIdx, setBulkScopeIdx] = useState(0);
+  const [bulkActionIdx, setBulkActionIdx] = useState(0);
+
+  function applyBulk(scope: BulkScope, action: BulkAction) {
+    setSelection((prev) => {
+      const next = new Map(prev);
+      // The conflicting scope for a given column
+      const conflictOf: Record<BulkScope, BulkScope> = {
+        cursorW: 'cursorU', cursorU: 'cursorW', claudeW: 'claudeU', claudeU: 'claudeW',
+      };
+      const conflict = conflictOf[scope];
+      for (const [id, cur] of prev) {
+        let newVal: boolean;
+        if (action === 'all') newVal = true;
+        else if (action === 'none') newVal = false;
+        else newVal = !cur[scope];
+        const updated = { ...cur, [scope]: newVal };
+        // Clear the conflicting scope when enabling
+        if (newVal) updated[conflict] = false;
+        next.set(id, updated);
+      }
+      return next;
+    });
+  }
+
   const focusedRowIdx = navIdx[focusPos] ?? -1;
   const focusedItem = focusedRowIdx >= 0 ? flatRows[focusedRowIdx].item : undefined;
 
@@ -159,7 +199,16 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
     setSelection((prev) => {
       const next = new Map(prev);
       const cur = next.get(id) ?? { cursorW: false, cursorU: false, claudeW: false, claudeU: false };
-      next.set(id, { ...cur, [field]: !cur[field] });
+      const newVal = !cur[field];
+      const updated = { ...cur, [field]: newVal };
+      // Enabling workspace clears user for the same tool (and vice versa) to prevent duplication
+      if (newVal) {
+        if (field === 'cursorW') updated.cursorU = false;
+        else if (field === 'cursorU') updated.cursorW = false;
+        else if (field === 'claudeW') updated.claudeU = false;
+        else if (field === 'claudeU') updated.claudeW = false;
+      }
+      next.set(id, updated);
       return next;
     });
   }
@@ -168,8 +217,16 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
     setSelection((prev) => {
       const next = new Map(prev);
       const cur = next.get(id) ?? { cursorW: false, cursorU: false, claudeW: false, claudeU: false };
-      const newVal = !(cur.cursorW && cur.cursorU && cur.claudeW && cur.claudeU);
-      next.set(id, { cursorW: newVal, cursorU: newVal, claudeW: newVal, claudeU: newVal });
+      // Cycle: none → workspace-only → user-only → none
+      const anyW = cur.cursorW || cur.claudeW;
+      const anyU = cur.cursorU || cur.claudeU;
+      if (!anyW && !anyU) {
+        next.set(id, { cursorW: true, cursorU: false, claudeW: true, claudeU: false });
+      } else if (anyW && !anyU) {
+        next.set(id, { cursorW: false, cursorU: true, claudeW: false, claudeU: true });
+      } else {
+        next.set(id, { cursorW: false, cursorU: false, claudeW: false, claudeU: false });
+      }
       return next;
     });
   }
@@ -193,6 +250,27 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
   useInput((input, key) => {
     if (saved) return;
 
+    if (bulkStep === 'scope') {
+      if (key.upArrow) setBulkScopeIdx((i) => Math.max(0, i - 1));
+      else if (key.downArrow) setBulkScopeIdx((i) => Math.min(SCOPE_OPTIONS.length - 1, i + 1));
+      else if (key.return) {
+        setBulkScope(SCOPE_OPTIONS[bulkScopeIdx]);
+        setBulkActionIdx(0);
+        setBulkStep('action');
+      } else if (key.escape || input === 'q') setBulkStep(null);
+      return;
+    }
+
+    if (bulkStep === 'action') {
+      if (key.upArrow) setBulkActionIdx((i) => Math.max(0, i - 1));
+      else if (key.downArrow) setBulkActionIdx((i) => Math.min(ACTION_OPTIONS.length - 1, i + 1));
+      else if (key.return) {
+        applyBulk(bulkScope, ACTION_OPTIONS[bulkActionIdx]);
+        setBulkStep(null);
+      } else if (key.escape) setBulkStep('scope');
+      return;
+    }
+
     if (key.upArrow) {
       setFocusPos((p) => Math.max(0, p - 1));
     } else if (key.downArrow) {
@@ -207,6 +285,9 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
       toggle(focusedItem.id, 'claudeU');
     } else if (input === ' ' && focusedItem) {
       toggleAll(focusedItem.id);
+    } else if (input === 'b') {
+      setBulkScopeIdx(0);
+      setBulkStep('scope');
     } else if (input === 's') {
       save();
     } else if (input === 'q' || key.escape) {
@@ -224,12 +305,14 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
       <Box>
         <Box width={26} />
         <Box width={20} justifyContent="center"><Text bold color="cyan">CURSOR</Text></Box>
+        <Text color="gray">   </Text>
         <Box width={20} justifyContent="center"><Text bold color="magenta">CLAUDE</Text></Box>
       </Box>
       <Box marginBottom={1}>
         <Box width={26} />
         <Box width={10} justifyContent="center"><Text color="cyan">Workspace</Text></Box>
         <Box width={10} justifyContent="center"><Text color="cyan">User</Text></Box>
+        <Text color="gray"> │ </Text>
         <Box width={10} justifyContent="center"><Text color="magenta">Workspace</Text></Box>
         <Box width={10} justifyContent="center"><Text color="magenta">User</Text></Box>
       </Box>
@@ -237,8 +320,11 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
       {flatRows.map((row, i) => {
         if (row.kind === 'header') {
           return (
-            <Box key={`h-${row.label}`} marginTop={1}>
-              <Text bold color="yellow">{row.label}</Text>
+            <Box key={`h-${row.label}`} marginTop={1} flexDirection="column">
+              <Box>
+                <Text bold color="yellow">{row.label}</Text>
+                <Text color="gray" dimColor>{'─'.repeat(Math.max(0, 48 - (row.label?.length ?? 0)))}</Text>
+              </Box>
             </Box>
           );
         }
@@ -250,7 +336,21 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
         );
       })}
 
-      <HelpBar />
+      <InfoPanel focusedItem={focusedItem} selection={selection} totalItems={items.length} />
+
+      <HelpBar bulkActive={bulkStep !== null} />
+
+      {bulkStep && (
+        <BulkModal
+          step={bulkStep}
+          scopeOptions={SCOPE_OPTIONS}
+          scopeLabels={SCOPE_LABELS}
+          scopeIdx={bulkScopeIdx}
+          actionOptions={ACTION_OPTIONS}
+          actionLabels={ACTION_LABELS}
+          actionIdx={bulkActionIdx}
+        />
+      )}
 
       {status && (
         <Box marginTop={1}>
