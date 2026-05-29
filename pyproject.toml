@@ -1,5 +1,5 @@
 [project]
-name = "ai-agent-project-baseline"
+name = "ai-dotfiles"
 version = "0.1.0"
 description = "Starter template for AI agent projects."
 requires-python = ">=3.11"
