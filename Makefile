@@ -1,9 +1,11 @@
-.PHONY: help new setup lint test sync-agents validate-agents
+.PHONY: help new setup install uninstall lint test sync-agents validate-agents
 
 help:
 	@echo "AI Agent Project Baseline commands:"
 	@echo "  make new NAME=../my_new_agent_project  Create project from baseline"
 	@echo "  make setup                             Create .venv, install dev deps, install CLI"
+	@echo "  make install                           Build CLI and link as global 'sync-agents' command"
+	@echo "  make uninstall                         Remove global 'sync-agents' command"
 	@echo "  make lint                              Run ruff lint + format check"
 	@echo "  make test [TEST=path]                  Run pytest (TEST is optional)"
 	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/"
@@ -19,6 +21,12 @@ new:
 setup:
 	./scripts/setup.sh
 	cd cli && pnpm install --frozen-lockfile
+
+install:
+	cd cli && pnpm install --frozen-lockfile && pnpm build && npm link
+
+uninstall:
+	npm unlink -g sync-agents
 
 lint:
 	./scripts/lint.sh

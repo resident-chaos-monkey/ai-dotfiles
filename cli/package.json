@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "sync-agents": "dist/index.js"
+  },
   "scripts": {
+    "build": "tsc --project tsconfig.build.json && node -e \"const fs=require('fs'),f='dist/index.js',c=fs.readFileSync(f,'utf8');if(!c.startsWith('#!/'))fs.writeFileSync(f,'#!/usr/bin/env node\\n'+c);fs.chmodSync(f,0o755)\"",
     "sync": "tsx src/index.ts",
     "test": "vitest run",
     "test:watch": "vitest"
