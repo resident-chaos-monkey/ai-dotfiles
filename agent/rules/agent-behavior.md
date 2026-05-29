@@ -45,6 +45,7 @@ These rules apply across any project. They define how the assistant should work,
 ### Verification first-class
 - Include a "how to verify" line with a command or manual step after every code change.
 - If behaviour changes, propose tests or explain why tests are not practical.
+- If a change affects behaviour, commands, file paths, or public interfaces: update any documentation that references the changed area before closing the task. Check `README.md`, `AGENTS.md`, `CLAUDE.md`, and files under `docs/`. A doc that contradicts the code is a bug.
 
 ### Precedence and conflicts
 - Follow user instructions when they explicitly conflict with these defaults, unless it would be unsafe or illegal.
