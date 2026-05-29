@@ -240,7 +240,7 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
         const sel = selection.get(item.id) ?? { cursorW: false, cursorU: false, claudeW: false, claudeU: false };
         const isFocused = i === focusedRowIdx;
         return (
-          <ItemRow key={item.id} item={item} sel={sel} focused={isFocused} />
+          <ItemRow key={`${item.type}:${item.id}`} item={item} sel={sel} focused={isFocused} />
         );
       })}
 
