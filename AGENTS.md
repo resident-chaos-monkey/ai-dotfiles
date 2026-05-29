@@ -6,10 +6,9 @@
 ---
 
 ## Orientation — read these first, in order
-1. `docs/project-brief.md` — goal, success criteria, non-goals
-2. `docs/priming/system.md` — global behaviour policy
-3. `docs/priming/developer.md` — coding standards and workflow
-4. `docs/architecture.md` and `docs/conventions.md` — only when the task touches structural decisions or standards
+1. `docs/priming/system.md` — global behaviour policy
+2. `docs/priming/developer.md` — coding standards and workflow
+3. `docs/architecture.md` and `docs/conventions.md` — only when the task touches structural decisions or standards
 
 For general agent behaviour (reading/change strategy, output format, escalation), see `agent/rules/agent-behavior.md` — also auto-loaded into Claude Code via `.claude/CLAUDE.md`.
 
@@ -34,7 +33,6 @@ Run targeted tests during a task. Full suite only before final merge.
 | Directory | Purpose |
 |---|---|
 | `agent/` | Source of truth for all coding-agent config: `commands/`, `mcp/`, `rules/`, `skills/` |
-| `src/` | Reserved for future runtime code. |
 | `docs/` | Stable reference docs, including `priming/system.md` and `priming/developer.md` |
 | `cli/` | TypeScript CLI behind `make sync-agents` (Node 18+, run `pnpm install` in `cli/` first) |
 

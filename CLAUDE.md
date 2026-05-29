@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 make setup              # create .venv + install Python dev deps + install CLI (pnpm install in cli/)
 make install            # build CLI and link sync-agents as a global command
-make lint               # ruff lint + format check on src/ and tests/
+make lint               # ruff lint + format check on tests/
 make test               # run pytest against tests/
 make test TEST=tests/path::node  # run a single test or node
 make sync-agents        # interactive TUI: distribute agent/ into .cursor/ and .claude/ (workspace = this repo)
@@ -43,7 +43,7 @@ This repo has two distinct layers that must stay separate:
 
 **MCP config:** `agent/mcp/mcp.dev.json` is the source; `sync-agents` merges it into workspace (`.mcp.json`, `.cursor/mcp.json`) or user-level (`~/.claude.json`, `~/.cursor/mcp.json`) targets depending on scope.
 
-**`src/`** is reserved for future runtime code.
+**`src/`** does not exist — there is no runtime code in this repo.
 
 ---
 

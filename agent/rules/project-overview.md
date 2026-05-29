@@ -9,12 +9,12 @@ alwaysApply: true
 
 # Project conventions overview
 
-Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
+Read `AGENTS.md` before starting any task.
 
 ## Workflow quick reference
 
 - Run `make sync-agents` to distribute agent/ config to Cursor and Claude Code.
-- Keep `agent/` for behavior config; `src/` for runtime code.
+- Keep `agent/` for behavior config.
 - Store all prompts and rules as versioned files — never as inline strings.
 - Run `make lint && make test` before completing any task.
 
@@ -23,7 +23,6 @@ Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
 | What                  | Where                              |
 |-----------------------|------------------------------------|
 | Agent instructions    | `AGENTS.md`                        |
-| Project orientation   | `docs/project-brief.md`            |
 | System priming        | `docs/priming/system.md`           |
 | Developer priming     | `docs/priming/developer.md`        |
 | Slash commands        | `agent/commands/`                  |

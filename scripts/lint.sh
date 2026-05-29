@@ -12,6 +12,6 @@ else
   PY="python3"
 fi
 
-"${PY}" -m ruff check src tests
-exec "${PY}" -m ruff format --check src tests
+"${PY}" -m ruff check tests
+exec "${PY}" -m ruff format --check tests
 
