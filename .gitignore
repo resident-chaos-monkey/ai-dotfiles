@@ -20,3 +20,7 @@ cli/dist/
 .DS_Store
 .idea
 cli/dist/
+
+# Generated outputs (run `make sync-agents` to regenerate)
+.claude/
+.cursor/

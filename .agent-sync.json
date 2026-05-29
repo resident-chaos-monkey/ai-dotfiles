@@ -2,21 +2,23 @@
   "version": 1,
   "cursor": {
     "rules": [
-      "agent-authoring",
       "agent-behavior",
       "code-conventions",
-      "project-overview",
       "testing"
     ],
     "commands": [
       "code-review",
+      "create-rule",
       "generate-agents-md",
       "generate-rules",
+      "handoff",
       "raise-pr",
       "skill-creator",
+      "suggest-skill-from-history",
       "test-and-fix"
     ],
     "skills": [
+      "handoff",
       "readmify",
       "skill-creator",
       "summarize-file",
@@ -28,21 +30,23 @@
   },
   "cursor-user": {
     "rules": [
-      "agent-authoring",
       "agent-behavior",
       "code-conventions",
-      "project-overview",
       "testing"
     ],
     "commands": [
       "code-review",
+      "create-rule",
       "generate-agents-md",
       "generate-rules",
+      "handoff",
       "raise-pr",
       "skill-creator",
+      "suggest-skill-from-history",
       "test-and-fix"
     ],
     "skills": [
+      "handoff",
       "readmify",
       "skill-creator",
       "summarize-file",
@@ -52,21 +56,23 @@
   },
   "claude": {
     "rules": [
-      "agent-authoring",
       "agent-behavior",
       "code-conventions",
-      "project-overview",
       "testing"
     ],
     "commands": [
       "code-review",
+      "create-rule",
       "generate-agents-md",
       "generate-rules",
+      "handoff",
       "raise-pr",
       "skill-creator",
+      "suggest-skill-from-history",
       "test-and-fix"
     ],
     "skills": [
+      "handoff",
       "readmify",
       "skill-creator",
       "summarize-file",
@@ -78,21 +84,23 @@
   },
   "claude-user": {
     "rules": [
-      "agent-authoring",
       "agent-behavior",
       "code-conventions",
-      "project-overview",
       "testing"
     ],
     "commands": [
       "code-review",
+      "create-rule",
       "generate-agents-md",
       "generate-rules",
+      "handoff",
       "raise-pr",
       "skill-creator",
+      "suggest-skill-from-history",
       "test-and-fix"
     ],
     "skills": [
+      "handoff",
       "readmify",
       "skill-creator",
       "summarize-file",

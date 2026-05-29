@@ -51,6 +51,6 @@ This repo has two distinct layers that must stay separate:
 
 - For tasks with **3+ steps**, use `TaskCreate`/`TaskUpdate` to track progress.
 - Use extended thinking for architecture or design decisions only.
-- When modifying anything under `agent/`, run `make sync-agents` afterward and commit the regenerated `.claude/` and `.cursor/` files together.
+- When modifying anything under `agent/`, run `make sync-agents` afterward. The `.claude/` and `.cursor/` directories are gitignored generated outputs — only commit the `agent/` source changes.
 - After editing `agent/` files, update their version headers and note the reason for the change.
 - Keep chat threads lean: start a new thread when a feature is complete or the thread has accumulated large diffs/logs.
