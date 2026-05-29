@@ -5,9 +5,9 @@ type: rule
 compatible_tools: [cursor, claude]
 description: Naming, module structure, and secret-handling conventions for this repo
 globs:
-  - "src/**/*.py"
-  - "src/**/*.ts"
-  - "src/**/*.tsx"
+  - "**/*.py"
+  - "**/*.ts"
+  - "**/*.tsx"
 ---
 
 # Code conventions
@@ -24,7 +24,7 @@ globs:
 
 ## No inline prompts
 
-All prompt strings must live as versioned files in `agent/commands/` (slash commands) or `agent/skills/` (skill workflows). Do not embed prompt text as string literals in `src/`.
+All prompt strings must live as versioned files — never as string literals embedded in application code. Check `docs/conventions.md` for where this project stores prompts.
 
 ## Secrets
 
@@ -47,10 +47,6 @@ Use `.env` for secrets (never committed). Use `.env.example` for schema (always 
 - Prefer explicit over implicit: name things for what they do, not what they are.
 - No dead code — remove unused functions, imports, and variables rather than commenting them out.
 
-## Python lint and format
+## Lint and format
 
-Ruff is the linter and formatter: `make lint` runs `ruff check` then `ruff format --check` on `src/` and `tests/`. Line-length is 100. Enabled rules: E, F, I, UP, B.
-
-## TypeScript
-
-`cli/tsconfig.json` enforces `strict: true`, `target: ES2022`, `moduleResolution: bundler`. Do not downgrade these settings.
+Check `pyproject.toml` for the project's linter and formatter config (typically ruff for Python). Check `tsconfig.json` for TypeScript compiler settings. Do not downgrade strictness settings already in place.

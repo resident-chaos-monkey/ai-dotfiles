@@ -2,7 +2,7 @@
 title: Global agent behaviour rules
 name: agent-behavior
 type: rule
-compatible_tools: [cursor]
+compatible_tools: [cursor, claude]
 description: Execution discipline for coding agents — evidence-driven, scoped changes, structured output
 ---
 
