@@ -27,6 +27,9 @@ Do not assume test paths (`tests/`, `__tests__/`, `spec/`) — read the config.
 
 Use whatever command the project defines (e.g. `make test`, `pnpm test`, `pytest`). For targeted runs, pass the test path or node to the same command rather than invoking the runner directly, so env setup in the wrapper script is preserved.
 
+**During a task**: run targeted tests covering only the files you changed.
+**Before final merge**: run the full test suite for the module or repo.
+
 ## When to add tests
 
 Add tests when behaviour is non-trivial or has previously broken. Do not add tests for thin wrappers, generated files, or trivial pass-throughs. Always explain if you skip testing a behaviour change.
