@@ -1,2 +1,5 @@
 dist/
 node_modules/
+cli/tests/*.js
+cli/tests/*.js.map
+cli/tests/*.d.ts

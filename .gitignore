@@ -19,3 +19,4 @@ cli/dist/
 # IDE
 .DS_Store
 .idea
+cli/dist/
