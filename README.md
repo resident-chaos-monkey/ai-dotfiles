@@ -1,5 +1,9 @@
 # ai-dotfiles
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat&logo=cursor&logoColor=white)
+![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=anthropic&logoColor=white)
+
 > Rules, skills, slash commands, and MCP config for Cursor and Claude Code — maintained in one place, synced anywhere.
 
 One repo to hold all your AI coding-tool config. Push it to a specific project or install it globally across every repo on your machine.
