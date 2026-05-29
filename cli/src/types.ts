@@ -1,6 +1,13 @@
-export type ToolTarget = 'cursor' | 'claude';
+export type ToolTarget = 'cursor' | 'claude' | 'cursor-user' | 'claude-user';
 export type ArtifactType = 'rule' | 'command' | 'skill';
 export type SyncVerb = 'created' | 'updated' | 'unchanged';
+
+export interface ToolConfig {
+  rules?: string[];
+  commands?: string[];
+  skills?: string[];
+  mcp?: string[];
+}
 
 export interface CatalogItem {
   id: string;
@@ -12,18 +19,10 @@ export interface CatalogItem {
 
 export interface AgentSyncState {
   version: number;
-  cursor?: {
-    rules?: string[];
-    commands?: string[];
-    skills?: string[];
-    mcp?: string[];
-  };
-  claude?: {
-    rules?: string[];
-    commands?: string[];
-    skills?: string[];
-    mcp?: string[];
-  };
+  cursor?: ToolConfig;
+  claude?: ToolConfig;
+  'cursor-user'?: ToolConfig;
+  'claude-user'?: ToolConfig;
 }
 
 export interface SyncResult {

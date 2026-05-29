@@ -1,19 +1,25 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
 import { existsSync } from 'fs';
-import { resolve, join } from 'path';
+import { resolve, join, dirname } from 'path';
+import { fileURLToPath } from 'url';
 import { runSync } from './commands/sync.js';
 
-function findRepoRoot(): string {
-  let dir = process.cwd();
+function findRootFrom(start: string): string {
+  let dir = start;
   for (let i = 0; i < 10; i++) {
     if (existsSync(join(dir, 'AGENTS.md'))) return dir;
     const parent = resolve(dir, '..');
     if (parent === dir) break;
     dir = parent;
   }
-  return process.cwd();
+  return start;
 }
+
+// Config source: this repo (walk up from CLI file location).
+const configRoot = findRootFrom(dirname(fileURLToPath(import.meta.url)));
+// Workspace target: wherever the user has cd'd into.
+const workspaceRoot = process.cwd();
 
 const program = new Command();
 
@@ -27,8 +33,7 @@ program
   .description('Regenerate all target files from .agent-sync.json')
   .option('--check', 'Dry-run: exit non-zero if anything would change')
   .action((opts: { check?: boolean }) => {
-    const repoRoot = findRepoRoot();
-    const result = runSync({ repoRoot, check: opts.check ?? false });
+    const result = runSync({ configRoot, workspaceRoot, check: opts.check ?? false });
 
     if (opts.check) {
       const changes = result.created.length + result.updated.length;
@@ -55,7 +60,7 @@ if (process.argv.length === 2) {
   const { render } = await import('ink');
   const React = (await import('react')).default;
   const { App } = await import('./tui/App.js');
-  render(React.createElement(App, { repoRoot: findRepoRoot() }));
+  render(React.createElement(App, { configRoot, workspaceRoot }));
 } else {
   program.parse();
 }

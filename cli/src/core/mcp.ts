@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
+import { homedir } from 'os';
 import deepmerge from 'deepmerge';
 
 interface McpConfig {
@@ -43,13 +44,29 @@ function mergeIntoTarget(
   writeFileSync(targetPath, JSON.stringify(merged, null, 2) + '\n', 'utf-8');
 }
 
+export function getWorkspaceMcpPaths(workspaceRoot: string): { cursor: string; claude: string } {
+  return {
+    cursor: join(workspaceRoot, '.cursor', 'mcp.json'),
+    claude: join(workspaceRoot, '.mcp.json'),
+  };
+}
+
+export function getUserMcpPaths(): { cursor: string; claude: string } {
+  return {
+    cursor: join(homedir(), '.cursor', 'mcp.json'),
+    claude: join(homedir(), '.claude.json'),
+  };
+}
+
 export function syncMcp(
-  repoRoot: string,
+  configRoot: string,
   mcpFilter: string[],
+  scope: 'workspace' | 'user',
+  workspaceRoot?: string,
 ): { cursor: string; claude: string } | null {
   if (mcpFilter.length === 0) return null;
 
-  const sourcePath = join(repoRoot, 'agent', 'mcp', 'mcp.dev.json');
+  const sourcePath = join(configRoot, 'agent', 'mcp', 'mcp.dev.json');
   const servers = readSourceServers(sourcePath);
 
   if (Object.keys(servers).length === 0 && !mcpFilter.includes('*')) {
@@ -63,11 +80,13 @@ export function syncMcp(
           Object.entries(servers).filter(([k]) => mcpFilter.includes(k)),
         );
 
-  const cursorTarget = join(repoRoot, '.cursor', 'mcp.json');
-  const claudeTarget = join(repoRoot, '.mcp.json');
+  const paths =
+    scope === 'user'
+      ? getUserMcpPaths()
+      : getWorkspaceMcpPaths(workspaceRoot ?? configRoot);
 
-  mergeIntoTarget(cursorTarget, filtered);
-  mergeIntoTarget(claudeTarget, filtered);
+  mergeIntoTarget(paths.cursor, filtered);
+  mergeIntoTarget(paths.claude, filtered);
 
-  return { cursor: cursorTarget, claude: claudeTarget };
+  return paths;
 }

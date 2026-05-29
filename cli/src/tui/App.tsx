@@ -6,12 +6,8 @@ import { readState, writeState } from '../core/state.js';
 import { runSync } from '../commands/sync.js';
 import { ItemRow } from './ItemRow.js';
 import { HelpBar } from './HelpBar.js';
+import type { RowSelection } from './ItemRow.js';
 import type { CatalogItem, AgentSyncState } from '../types.js';
-
-export interface RowSelection {
-  cursor: boolean;
-  claude: boolean;
-}
 
 type SelectionMap = Map<string, RowSelection>;
 
@@ -29,27 +25,38 @@ function buildInitialSelection(
   state: AgentSyncState | null,
 ): SelectionMap {
   const sel: SelectionMap = new Map();
-  const cursorRules = new Set(state?.cursor?.rules ?? []);
-  const cursorCommands = new Set(state?.cursor?.commands ?? []);
-  const cursorSkills = new Set(state?.cursor?.skills ?? []);
-  const claudeRules = new Set(state?.claude?.rules ?? []);
-  const claudeCommands = new Set(state?.claude?.commands ?? []);
-  const claudeSkills = new Set(state?.claude?.skills ?? []);
+  const cursorWRules = new Set(state?.cursor?.rules ?? []);
+  const cursorWCommands = new Set(state?.cursor?.commands ?? []);
+  const cursorWSkills = new Set(state?.cursor?.skills ?? []);
+  const cursorURules = new Set(state?.['cursor-user']?.rules ?? []);
+  const cursorUCommands = new Set(state?.['cursor-user']?.commands ?? []);
+  const cursorUSkills = new Set(state?.['cursor-user']?.skills ?? []);
+  const claudeWRules = new Set(state?.claude?.rules ?? []);
+  const claudeWCommands = new Set(state?.claude?.commands ?? []);
+  const claudeWSkills = new Set(state?.claude?.skills ?? []);
+  const claudeURules = new Set(state?.['claude-user']?.rules ?? []);
+  const claudeUCommands = new Set(state?.['claude-user']?.commands ?? []);
+  const claudeUSkills = new Set(state?.['claude-user']?.skills ?? []);
 
   for (const item of items) {
-    let cursor = false;
-    let claude = false;
+    let cursorW = false, cursorU = false, claudeW = false, claudeU = false;
     if (item.type === 'rule') {
-      cursor = cursorRules.has(item.id);
-      claude = claudeRules.has(item.id);
+      cursorW = cursorWRules.has(item.id);
+      cursorU = cursorURules.has(item.id);
+      claudeW = claudeWRules.has(item.id);
+      claudeU = claudeURules.has(item.id);
     } else if (item.type === 'command') {
-      cursor = cursorCommands.has(item.id);
-      claude = claudeCommands.has(item.id);
+      cursorW = cursorWCommands.has(item.id);
+      cursorU = cursorUCommands.has(item.id);
+      claudeW = claudeWCommands.has(item.id);
+      claudeU = claudeUCommands.has(item.id);
     } else {
-      cursor = cursorSkills.has(item.id);
-      claude = claudeSkills.has(item.id);
+      cursorW = cursorWSkills.has(item.id);
+      cursorU = cursorUSkills.has(item.id);
+      claudeW = claudeWSkills.has(item.id);
+      claudeU = claudeUSkills.has(item.id);
     }
-    sel.set(item.id, { cursor, claude });
+    sel.set(item.id, { cursorW, cursorU, claudeW, claudeU });
   }
   return sel;
 }
@@ -59,41 +66,37 @@ function selectionToState(
   sel: SelectionMap,
   original: AgentSyncState | null,
 ): AgentSyncState {
-  const cursorRules: string[] = [];
-  const cursorCommands: string[] = [];
-  const cursorSkills: string[] = [];
-  const claudeRules: string[] = [];
-  const claudeCommands: string[] = [];
-  const claudeSkills: string[] = [];
+  const cursorWRules: string[] = [], cursorWCommands: string[] = [], cursorWSkills: string[] = [];
+  const cursorURules: string[] = [], cursorUCommands: string[] = [], cursorUSkills: string[] = [];
+  const claudeWRules: string[] = [], claudeWCommands: string[] = [], claudeWSkills: string[] = [];
+  const claudeURules: string[] = [], claudeUCommands: string[] = [], claudeUSkills: string[] = [];
 
   for (const item of items) {
-    const s = sel.get(item.id) ?? { cursor: false, claude: false };
+    const s = sel.get(item.id) ?? { cursorW: false, cursorU: false, claudeW: false, claudeU: false };
     if (item.type === 'rule') {
-      if (s.cursor) cursorRules.push(item.id);
-      if (s.claude) claudeRules.push(item.id);
+      if (s.cursorW) cursorWRules.push(item.id);
+      if (s.cursorU) cursorURules.push(item.id);
+      if (s.claudeW) claudeWRules.push(item.id);
+      if (s.claudeU) claudeURules.push(item.id);
     } else if (item.type === 'command') {
-      if (s.cursor) cursorCommands.push(item.id);
-      if (s.claude) claudeCommands.push(item.id);
+      if (s.cursorW) cursorWCommands.push(item.id);
+      if (s.cursorU) cursorUCommands.push(item.id);
+      if (s.claudeW) claudeWCommands.push(item.id);
+      if (s.claudeU) claudeUCommands.push(item.id);
     } else {
-      if (s.cursor) cursorSkills.push(item.id);
-      if (s.claude) claudeSkills.push(item.id);
+      if (s.cursorW) cursorWSkills.push(item.id);
+      if (s.cursorU) cursorUSkills.push(item.id);
+      if (s.claudeW) claudeWSkills.push(item.id);
+      if (s.claudeU) claudeUSkills.push(item.id);
     }
   }
 
   return {
     version: 1,
-    cursor: {
-      rules: cursorRules,
-      commands: cursorCommands,
-      skills: cursorSkills,
-      mcp: original?.cursor?.mcp ?? [],
-    },
-    claude: {
-      rules: claudeRules,
-      commands: claudeCommands,
-      skills: claudeSkills,
-      mcp: original?.claude?.mcp ?? [],
-    },
+    cursor: { rules: cursorWRules, commands: cursorWCommands, skills: cursorWSkills, mcp: original?.cursor?.mcp ?? [] },
+    'cursor-user': { rules: cursorURules, commands: cursorUCommands, skills: cursorUSkills, mcp: original?.['cursor-user']?.mcp ?? [] },
+    claude: { rules: claudeWRules, commands: claudeWCommands, skills: claudeWSkills, mcp: original?.claude?.mcp ?? [] },
+    'claude-user': { rules: claudeURules, commands: claudeUCommands, skills: claudeUSkills, mcp: original?.['claude-user']?.mcp ?? [] },
   };
 }
 
@@ -135,16 +138,16 @@ function navigableIndices(rows: FlatRow[]): number[] {
   return rows.flatMap((r, i) => (r.kind === 'item' ? [i] : []));
 }
 
-export function App({ repoRoot }: { repoRoot: string }) {
-  const items = useMemo(() => scanAll(join(repoRoot, 'agent')), [repoRoot]);
-  const originalState = useMemo(() => readState(repoRoot), [repoRoot]);
+export function App({ configRoot, workspaceRoot }: { configRoot: string; workspaceRoot: string }) {
+  const items = useMemo(() => scanAll(join(configRoot, 'agent')), [configRoot]);
+  const originalState = useMemo(() => readState(configRoot), [configRoot]);
   const [selection, setSelection] = useState<SelectionMap>(() =>
     buildInitialSelection(items, originalState),
   );
   const groups = useMemo(() => groupItems(items), [items]);
   const flatRows = useMemo(() => buildFlatRows(groups), [groups]);
   const navIdx = useMemo(() => navigableIndices(flatRows), [flatRows]);
-  const [focusPos, setFocusPos] = useState(0); // index into navIdx
+  const [focusPos, setFocusPos] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const { exit } = useApp();
@@ -152,31 +155,30 @@ export function App({ repoRoot }: { repoRoot: string }) {
   const focusedRowIdx = navIdx[focusPos] ?? -1;
   const focusedItem = focusedRowIdx >= 0 ? flatRows[focusedRowIdx].item : undefined;
 
-  function toggle(id: string, field: 'cursor' | 'claude') {
+  function toggle(id: string, field: keyof RowSelection) {
     setSelection((prev) => {
       const next = new Map(prev);
-      const cur = next.get(id) ?? { cursor: false, claude: false };
+      const cur = next.get(id) ?? { cursorW: false, cursorU: false, claudeW: false, claudeU: false };
       next.set(id, { ...cur, [field]: !cur[field] });
       return next;
     });
   }
 
-  function toggleBoth(id: string, _type: ArtifactType) {
+  function toggleAll(id: string) {
     setSelection((prev) => {
       const next = new Map(prev);
-      const cur = next.get(id) ?? { cursor: false, claude: false };
-      const newVal = !cur.cursor;
-      next.set(id, { cursor: newVal, claude: newVal });
+      const cur = next.get(id) ?? { cursorW: false, cursorU: false, claudeW: false, claudeU: false };
+      const newVal = !(cur.cursorW && cur.cursorU && cur.claudeW && cur.claudeU);
+      next.set(id, { cursorW: newVal, cursorU: newVal, claudeW: newVal, claudeU: newVal });
       return next;
     });
   }
 
   function save() {
     const newState = selectionToState(items, selection, originalState);
-    writeState(repoRoot, newState);
-    const result = runSync({ repoRoot, check: false });
-    const total =
-      result.created.length + result.updated.length + result.unchanged.length;
+    writeState(configRoot, newState);
+    const result = runSync({ configRoot, workspaceRoot, check: false });
+    const total = result.created.length + result.updated.length + result.unchanged.length;
     const changed = result.created.length + result.updated.length;
     const msg =
       result.errors.length > 0
@@ -195,11 +197,15 @@ export function App({ repoRoot }: { repoRoot: string }) {
     } else if (key.downArrow) {
       setFocusPos((p) => Math.min(navIdx.length - 1, p + 1));
     } else if (input === 'c' && focusedItem) {
-      toggle(focusedItem.id, 'cursor');
+      toggle(focusedItem.id, 'cursorW');
+    } else if (input === 'C' && focusedItem) {
+      toggle(focusedItem.id, 'cursorU');
     } else if (input === 'l' && focusedItem) {
-      toggle(focusedItem.id, 'claude');
+      toggle(focusedItem.id, 'claudeW');
+    } else if (input === 'L' && focusedItem) {
+      toggle(focusedItem.id, 'claudeU');
     } else if (input === ' ' && focusedItem) {
-      toggleBoth(focusedItem.id, focusedItem.type as ArtifactType);
+      toggleAll(focusedItem.id);
     } else if (input === 's') {
       save();
     } else if (input === 'q' || key.escape) {
@@ -215,27 +221,23 @@ export function App({ repoRoot }: { repoRoot: string }) {
       </Box>
 
       <Box marginBottom={1}>
-        <Box width={32} />
-        <Box width={8} justifyContent="center">
-          <Text bold>Cursor</Text>
-        </Box>
-        <Box width={8} justifyContent="center">
-          <Text bold>Claude</Text>
-        </Box>
+        <Box width={26} />
+        <Box width={8} justifyContent="center"><Text bold color="cyan">Csr-W</Text></Box>
+        <Box width={8} justifyContent="center"><Text bold color="blue">Csr-U</Text></Box>
+        <Box width={8} justifyContent="center"><Text bold color="cyan">Cld-W</Text></Box>
+        <Box width={8} justifyContent="center"><Text bold color="blue">Cld-U</Text></Box>
       </Box>
 
       {flatRows.map((row, i) => {
         if (row.kind === 'header') {
           return (
             <Box key={`h-${row.label}`} marginTop={1}>
-              <Text bold color="yellow">
-                {row.label}
-              </Text>
+              <Text bold color="yellow">{row.label}</Text>
             </Box>
           );
         }
         const item = row.item!;
-        const sel = selection.get(item.id) ?? { cursor: false, claude: false };
+        const sel = selection.get(item.id) ?? { cursorW: false, cursorU: false, claudeW: false, claudeU: false };
         const isFocused = i === focusedRowIdx;
         return (
           <ItemRow key={item.id} item={item} sel={sel} focused={isFocused} />

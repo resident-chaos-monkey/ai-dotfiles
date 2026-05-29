@@ -1,26 +1,119 @@
 import { join } from 'path';
+import { homedir } from 'os';
 import { readState } from '../core/state.js';
 import { scanRules, scanCommands, scanSkills } from '../core/catalog.js';
 import { syncMcp } from '../core/mcp.js';
 import * as cursor from '../installers/cursor.js';
 import * as claude from '../installers/claude.js';
-import type { SyncResult } from '../types.js';
+import type { SyncResult, ToolConfig, CatalogItem } from '../types.js';
 
 export interface SyncOptions {
   check: boolean;
-  repoRoot: string;
+  configRoot: string;
+  workspaceRoot: string;
+}
+
+function bucket(result: SyncResult, verb: string, path: string): void {
+  if (verb === 'created') result.created.push(path);
+  else if (verb === 'updated') result.updated.push(path);
+  else result.unchanged.push(path);
+}
+
+function syncCursorTo(
+  config: ToolConfig | undefined,
+  allRules: CatalogItem[],
+  allCommands: CatalogItem[],
+  allSkills: CatalogItem[],
+  baseDir: string,
+  label: string,
+  result: SyncResult,
+  dryRun: boolean,
+): void {
+  const rulesDir = join(baseDir, 'rules');
+  for (const id of config?.rules ?? []) {
+    const item = allRules.find((r) => r.id === id);
+    if (!item) { result.errors.push(`${label}.rules: "${id}" not found in agent/rules/`); continue; }
+    const { verb } = cursor.writeRule(item.sourcePath, rulesDir, { dryRun });
+    bucket(result, verb, `${label}/rules/${id}.mdc`);
+  }
+
+  const commandsDir = join(baseDir, 'commands');
+  for (const id of config?.commands ?? []) {
+    const item = allCommands.find((c) => c.id === id);
+    if (!item) { result.errors.push(`${label}.commands: "${id}" not found in agent/commands/`); continue; }
+    const { verb } = cursor.writeCommand(item.sourcePath, commandsDir, { dryRun });
+    bucket(result, verb, `${label}/commands/${id}.md`);
+  }
+
+  const skillsDir = join(baseDir, 'skills');
+  for (const id of config?.skills ?? []) {
+    const item = allSkills.find((s) => s.id === id);
+    if (!item) { result.errors.push(`${label}.skills: "${id}" not found in agent/skills/`); continue; }
+    const { verb } = cursor.writeSkill(item.sourcePath, skillsDir, { dryRun });
+    bucket(result, verb, `${label}/skills/${id}/`);
+  }
+}
+
+function syncClaudeTo(
+  config: ToolConfig | undefined,
+  allRules: CatalogItem[],
+  allCommands: CatalogItem[],
+  allSkills: CatalogItem[],
+  baseDir: string,
+  label: string,
+  result: SyncResult,
+  dryRun: boolean,
+  perFile: boolean,
+): void {
+  const ruleIds = config?.rules ?? [];
+
+  if (perFile) {
+    // User-level: write each rule as a separate .mdc file to avoid touching ~/.claude/CLAUDE.md
+    const rulesDir = join(baseDir, 'rules');
+    for (const id of ruleIds) {
+      const item = allRules.find((r) => r.id === id);
+      if (!item) { result.errors.push(`${label}.rules: "${id}" not found in agent/rules/`); continue; }
+      const { verb } = cursor.writeRule(item.sourcePath, rulesDir, { dryRun });
+      bucket(result, verb, `${label}/rules/${id}.mdc`);
+    }
+  } else {
+    // Workspace-level: merge all rules into a single CLAUDE.md (auto-loaded every session)
+    const rulePaths: string[] = [];
+    for (const id of ruleIds) {
+      const item = allRules.find((r) => r.id === id);
+      if (!item) { result.errors.push(`${label}.rules: "${id}" not found in agent/rules/`); continue; }
+      rulePaths.push(item.sourcePath);
+    }
+    if (rulePaths.length > 0 || ruleIds.length === 0) {
+      const claudeMdPath = join(baseDir, 'CLAUDE.md');
+      const verb = claude.writeRulesDoc(rulePaths, claudeMdPath, { dryRun });
+      if (verb !== 'unchanged') bucket(result, verb, `${label}/CLAUDE.md`);
+      else result.unchanged.push(`${label}/CLAUDE.md`);
+    }
+  }
+
+  const commandsDir = join(baseDir, 'commands');
+  for (const id of config?.commands ?? []) {
+    const item = allCommands.find((c) => c.id === id);
+    if (!item) { result.errors.push(`${label}.commands: "${id}" not found in agent/commands/`); continue; }
+    const { verb } = claude.writeCommand(item.sourcePath, commandsDir, { dryRun });
+    bucket(result, verb, `${label}/commands/${id}.md`);
+  }
+
+  const skillsDir = join(baseDir, 'skills');
+  for (const id of config?.skills ?? []) {
+    const item = allSkills.find((s) => s.id === id);
+    if (!item) { result.errors.push(`${label}.skills: "${id}" not found in agent/skills/`); continue; }
+    const { verb } = claude.writeSkill(item.sourcePath, skillsDir, { dryRun });
+    bucket(result, verb, `${label}/skills/${id}/`);
+  }
 }
 
 export function runSync(opts: SyncOptions): SyncResult {
-  const { repoRoot, check } = opts;
-  const result: SyncResult = {
-    created: [],
-    updated: [],
-    unchanged: [],
-    errors: [],
-  };
+  const { configRoot, workspaceRoot, check } = opts;
+  const result: SyncResult = { created: [], updated: [], unchanged: [], errors: [] };
 
-  const state = readState(repoRoot);
+  const state = readState(configRoot);
   if (!state) {
     result.errors.push(
       'No .agent-sync.json found. Run `make sync-agents` (no args) to launch the picker.',
@@ -28,133 +121,51 @@ export function runSync(opts: SyncOptions): SyncResult {
     return result;
   }
 
-  const agentDir = join(repoRoot, 'agent');
-
-  // ── Cursor rules ────────────────────────────────────────────────────────────
-  const cursorRulesDir = join(repoRoot, '.cursor', 'rules');
-  const cursorRuleIds = state.cursor?.rules ?? [];
+  const agentDir = join(configRoot, 'agent');
   const allRules = scanRules(agentDir);
-
-  for (const id of cursorRuleIds) {
-    const item = allRules.find((r) => r.id === id);
-    if (!item) {
-      result.errors.push(`cursor.rules: "${id}" not found in agent/rules/`);
-      continue;
-    }
-    const { verb } = cursor.writeRule(item.sourcePath, cursorRulesDir, {
-      dryRun: check,
-    });
-    bucket(result, verb, `.cursor/rules/${id}.mdc`);
-  }
-
-  // ── Cursor commands ──────────────────────────────────────────────────────────
-  const cursorCommandsDir = join(repoRoot, '.cursor', 'commands');
-  const cursorCommandIds = state.cursor?.commands ?? [];
   const allCommands = scanCommands(agentDir);
-
-  for (const id of cursorCommandIds) {
-    const item = allCommands.find((c) => c.id === id);
-    if (!item) {
-      result.errors.push(
-        `cursor.commands: "${id}" not found in agent/commands/`,
-      );
-      continue;
-    }
-    const { verb } = cursor.writeCommand(item.sourcePath, cursorCommandsDir, {
-      dryRun: check,
-    });
-    bucket(result, verb, `.cursor/commands/${id}.md`);
-  }
-
-  // ── Cursor skills ────────────────────────────────────────────────────────────
-  const cursorSkillsDir = join(repoRoot, '.cursor', 'skills');
-  const cursorSkillIds = state.cursor?.skills ?? [];
   const allSkills = scanSkills(agentDir);
 
-  for (const id of cursorSkillIds) {
-    const item = allSkills.find((s) => s.id === id);
-    if (!item) {
-      result.errors.push(`cursor.skills: "${id}" not found in agent/skills/`);
-      continue;
-    }
-    const { verb } = cursor.writeSkill(item.sourcePath, cursorSkillsDir, {
-      dryRun: check,
-    });
-    bucket(result, verb, `.cursor/skills/${id}/`);
-  }
+  // ── Workspace installs ───────────────────────────────────────────────────────
+  syncCursorTo(state.cursor, allRules, allCommands, allSkills,
+    join(workspaceRoot, '.cursor'), '.cursor', result, check);
 
-  // ── Claude rules → .claude/CLAUDE.md (auto-loaded every session) ────────────
-  const claudeRuleIds = state.claude?.rules ?? [];
-  const claudeRulePaths: string[] = [];
+  syncClaudeTo(state.claude, allRules, allCommands, allSkills,
+    join(workspaceRoot, '.claude'), '.claude', result, check, false);
 
-  for (const id of claudeRuleIds) {
-    const item = allRules.find((r) => r.id === id);
-    if (!item) {
-      result.errors.push(`claude.rules: "${id}" not found in agent/rules/`);
-      continue;
-    }
-    claudeRulePaths.push(item.sourcePath);
-  }
+  // ── User-level installs ──────────────────────────────────────────────────────
+  syncCursorTo(state['cursor-user'], allRules, allCommands, allSkills,
+    join(homedir(), '.cursor'), '~/.cursor', result, check);
 
-  if (claudeRulePaths.length > 0 || claudeRuleIds.length === 0) {
-    const claudeMdPath = join(repoRoot, '.claude', 'CLAUDE.md');
-    const verb = claude.writeRulesDoc(claudeRulePaths, claudeMdPath, { dryRun: check });
-    if (verb !== 'unchanged') bucket(result, verb, '.claude/CLAUDE.md');
-    else result.unchanged.push('.claude/CLAUDE.md');
-  }
-
-  // ── Claude commands ──────────────────────────────────────────────────────────
-  const claudeCommandsDir = join(repoRoot, '.claude', 'commands');
-  const claudeCommandIds = state.claude?.commands ?? [];
-
-  for (const id of claudeCommandIds) {
-    const item = allCommands.find((c) => c.id === id);
-    if (!item) {
-      result.errors.push(
-        `claude.commands: "${id}" not found in agent/commands/`,
-      );
-      continue;
-    }
-    const { verb } = claude.writeCommand(item.sourcePath, claudeCommandsDir, {
-      dryRun: check,
-    });
-    bucket(result, verb, `.claude/commands/${id}.md`);
-  }
-
-  // ── Claude skills ────────────────────────────────────────────────────────────
-  const claudeSkillsDir = join(repoRoot, '.claude', 'skills');
-  const claudeSkillIds = state.claude?.skills ?? [];
-
-  for (const id of claudeSkillIds) {
-    const item = allSkills.find((s) => s.id === id);
-    if (!item) {
-      result.errors.push(`claude.skills: "${id}" not found in agent/skills/`);
-      continue;
-    }
-    const { verb } = claude.writeSkill(item.sourcePath, claudeSkillsDir, {
-      dryRun: check,
-    });
-    bucket(result, verb, `.claude/skills/${id}/`);
-  }
+  syncClaudeTo(state['claude-user'], allRules, allCommands, allSkills,
+    join(homedir(), '.claude'), '~/.claude', result, check, true);
 
   // ── MCP ──────────────────────────────────────────────────────────────────────
-  const cursorMcp = state.cursor?.mcp ?? [];
-  const claudeMcp = state.claude?.mcp ?? [];
-  const mcpFilter = Array.from(new Set([...cursorMcp, ...claudeMcp]));
+  if (!check) {
+    const workspaceMcp = Array.from(new Set([
+      ...(state.cursor?.mcp ?? []),
+      ...(state.claude?.mcp ?? []),
+    ]));
+    if (workspaceMcp.length > 0) {
+      try {
+        syncMcp(configRoot, workspaceMcp, 'workspace', workspaceRoot);
+      } catch (err) {
+        result.errors.push(`mcp (workspace): ${(err as Error).message}`);
+      }
+    }
 
-  if (!check && mcpFilter.length > 0) {
-    try {
-      syncMcp(repoRoot, mcpFilter);
-    } catch (err) {
-      result.errors.push(`mcp: ${(err as Error).message}`);
+    const userMcp = Array.from(new Set([
+      ...(state['cursor-user']?.mcp ?? []),
+      ...(state['claude-user']?.mcp ?? []),
+    ]));
+    if (userMcp.length > 0) {
+      try {
+        syncMcp(configRoot, userMcp, 'user');
+      } catch (err) {
+        result.errors.push(`mcp (user): ${(err as Error).message}`);
+      }
     }
   }
 
   return result;
-}
-
-function bucket(result: SyncResult, verb: string, path: string): void {
-  if (verb === 'created') result.created.push(path);
-  else if (verb === 'updated') result.updated.push(path);
-  else result.unchanged.push(path);
 }

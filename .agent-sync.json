@@ -2,10 +2,10 @@
   "version": 1,
   "cursor": {
     "rules": [
-      "agent-behavior",
-      "project-overview",
-      "code-conventions",
       "agent-authoring",
+      "agent-behavior",
+      "code-conventions",
+      "project-overview",
       "testing"
     ],
     "commands": [
@@ -17,9 +17,9 @@
       "test-and-fix"
     ],
     "skills": [
-      "summarize-file",
       "readmify",
       "skill-creator",
+      "summarize-file",
       "tdd"
     ],
     "mcp": [
@@ -28,10 +28,10 @@
   },
   "claude": {
     "rules": [
-      "agent-behavior",
-      "project-overview",
-      "code-conventions",
       "agent-authoring",
+      "agent-behavior",
+      "code-conventions",
+      "project-overview",
       "testing"
     ],
     "commands": [
@@ -43,13 +43,25 @@
       "test-and-fix"
     ],
     "skills": [
-      "summarize-file",
       "readmify",
       "skill-creator",
+      "summarize-file",
       "tdd"
     ],
     "mcp": [
       "*"
     ]
+  },
+  "cursor-user": {
+    "rules": [],
+    "commands": [],
+    "skills": [],
+    "mcp": []
+  },
+  "claude-user": {
+    "rules": [],
+    "commands": [],
+    "skills": [],
+    "mcp": []
   }
 }

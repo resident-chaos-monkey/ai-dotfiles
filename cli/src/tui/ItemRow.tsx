@@ -2,9 +2,11 @@ import React from 'react';
 import { Box, Text } from 'ink';
 import type { CatalogItem } from '../types.js';
 
-interface RowSelection {
-  cursor: boolean;
-  claude: boolean;
+export interface RowSelection {
+  cursorW: boolean;
+  cursorU: boolean;
+  claudeW: boolean;
+  claudeU: boolean;
 }
 
 interface Props {
@@ -19,22 +21,27 @@ function Checkbox({ checked, disabled }: { checked: boolean; disabled?: boolean 
 }
 
 export function ItemRow({ item, sel, focused }: Props) {
-  const isRule = item.type === 'rule';
-  const label = item.id.length > 28 ? item.id.slice(0, 27) + '…' : item.id;
+  const label = item.id.length > 22 ? item.id.slice(0, 21) + '…' : item.id;
 
   return (
     <Box>
       <Text color={focused ? 'cyan' : undefined}>
         {focused ? '▶ ' : '  '}
       </Text>
-      <Box width={30}>
+      <Box width={24}>
         <Text color={focused ? 'cyan' : undefined}>{label}</Text>
       </Box>
       <Box width={8} justifyContent="center">
-        <Checkbox checked={sel.cursor} />
+        <Checkbox checked={sel.cursorW} />
       </Box>
       <Box width={8} justifyContent="center">
-        <Checkbox checked={sel.claude} disabled={isRule} />
+        <Checkbox checked={sel.cursorU} />
+      </Box>
+      <Box width={8} justifyContent="center">
+        <Checkbox checked={sel.claudeW} />
+      </Box>
+      <Box width={8} justifyContent="center">
+        <Checkbox checked={sel.claudeU} />
       </Box>
     </Box>
   );

@@ -1,6 +1,41 @@
 <!-- AUTO-GENERATED — do not edit by hand.
      Source of truth: agent/ directory. Run `make sync-agents` to regenerate. -->
 
+# Agent config authoring
+
+## Source of truth
+
+`agent/` is the source of truth. `.cursor/` and `.claude/` are generated outputs — never hand-edit them. Run `make sync-agents` after any change to `agent/` and commit the regenerated tool directories together with the source change.
+
+## What goes where
+
+| Artifact | Source | Destination(s) |
+|---|---|---|
+| Rules | `agent/rules/*.md` | `.cursor/rules/*.mdc`, concatenated into `.claude/CLAUDE.md` |
+| Commands | `agent/commands/*.md` | `.cursor/commands/`, `.claude/commands/` |
+| Skills | `agent/skills/<name>/` | `.cursor/skills/<name>/`, `.claude/skills/<name>/` |
+| MCP config | `agent/mcp/mcp.dev.json` | `.mcp.json`, `.cursor/mcp.json` |
+
+## Installation selection
+
+`.agent-sync.json` controls which rules/skills/commands/MCP entries are installed per tool. Update it when adding new artifacts. Run `make validate-agents` to check tool files are in sync without writing.
+
+## Skill structure
+
+Each skill lives in its own folder under `agent/skills/<name>/` with a `SKILL.md` as the entry point. Frontmatter fields `compatible_tools` and `description` are parsed by the catalog scanner. Add any supporting assets, scripts, or reference files as subdirectories of the skill folder.
+
+## Prompt versioning
+
+Include a version header in prompt files when behaviour is production-critical:
+
+```markdown
+<!-- version: 1.0.0 | updated: YYYY-MM-DD | reason: <why this changed> -->
+```
+
+Update the header and reason on every edit.
+
+---
+
 # Global agent behaviour rules
 
 These rules apply across any project. They define how the assistant should work, independent of language, framework, or tool. Distributed to `.cursor/rules/` (Cursor) and `.claude/CLAUDE.md` (Claude Code) by `make sync-agents`.
@@ -101,6 +136,49 @@ When installed, prefer these over generic alternatives:
 
 ---
 
+# Code conventions
+
+## Naming
+
+| Thing | Convention | Example |
+|---|---|---|
+| Files and folders | `kebab-case` | `extract-entities.md`, `agent/skills/web-search/` |
+| Python modules | `snake_case` | `memory_store.py` |
+| TypeScript modules | `camelCase` | `memoryStore.ts` |
+| Environment variables | `UPPER_SNAKE_CASE` | `OPENAI_API_KEY` |
+| Eval datasets | `kebab-case` + date suffix | `extract-entities-2025-04.jsonl` |
+
+## No inline prompts
+
+All prompt strings must live as versioned files — never as string literals embedded in application code. Check `docs/conventions.md` for where this project stores prompts.
+
+## Secrets
+
+Use `.env` for secrets (never committed). Use `.env.example` for schema (always committed). Do not hardcode credentials anywhere.
+
+## Programming style
+
+**Prefer functional approaches for data transformation and pure logic:**
+- Write pure functions with no side effects where possible — same inputs always produce the same outputs.
+- Do not mutate arguments or shared state; return new values instead.
+- Prefer `map`, `filter`, and comprehensions over imperative loops when the intent is clearer.
+
+**Use OOP where it best models the domain:**
+- Reach for classes when you have cohesive state + behaviour (e.g. a tool runner, a retry policy, a stateful pipeline stage).
+- Avoid classes that are just namespaces for static methods — use modules/functions instead.
+
+**Code structure:**
+- One responsibility per function, class, and module. If a function needs a comment to explain what it does, split it.
+- Keep functions short enough to read without scrolling. Extract when a block has a name that would clarify intent.
+- Prefer explicit over implicit: name things for what they do, not what they are.
+- No dead code — remove unused functions, imports, and variables rather than commenting them out.
+
+## Lint and format
+
+Check `pyproject.toml` for the project's linter and formatter config (typically ruff for Python). Check `tsconfig.json` for TypeScript compiler settings. Do not downgrade strictness settings already in place.
+
+---
+
 # Project conventions overview
 
 Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
@@ -124,3 +202,28 @@ Read `AGENTS.md` and `docs/project-brief.md` before starting any task.
 | Rules                 | `agent/rules/`                     |
 | Skills                | `agent/skills/`                    |
 | MCP configs           | `agent/mcp/`                       |
+
+---
+
+# Testing conventions
+
+## Discover the project's test setup first
+
+Before writing or running tests, check:
+- `pyproject.toml` or `pytest.ini` for Python test config (paths, markers, `PYTHONPATH`)
+- `vitest.config.ts` / `jest.config.*` for TypeScript test config
+- `Makefile` or `package.json` scripts for the canonical test commands
+
+Do not assume test paths (`tests/`, `__tests__/`, `spec/`) — read the config.
+
+## Running tests
+
+Use whatever command the project defines (e.g. `make test`, `pnpm test`, `pytest`). For targeted runs, pass the test path or node to the same command rather than invoking the runner directly, so env setup in the wrapper script is preserved.
+
+## When to add tests
+
+Add tests when behaviour is non-trivial or has previously broken. Do not add tests for thin wrappers, generated files, or trivial pass-throughs. Always explain if you skip testing a behaviour change.
+
+## Mixed-language repos
+
+Do not add Python tests for TypeScript code or vice versa. Each language uses its own runner; keep them separate.

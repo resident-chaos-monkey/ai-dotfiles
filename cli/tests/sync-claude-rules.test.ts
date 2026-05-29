@@ -44,7 +44,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
       claude: { rules: ['my-rule'], commands: [], skills: [], mcp: [] },
     });
 
-    const result = runSync({ repoRoot: tmp, check: false });
+    const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false });
 
     expect(result.errors).toEqual([]);
     const target = join(tmp, '.claude', 'CLAUDE.md');
@@ -64,7 +64,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
       claude: { rules: ['rule-a', 'rule-b'], commands: [], skills: [], mcp: [] },
     });
 
-    runSync({ repoRoot: tmp, check: false });
+    runSync({ configRoot: tmp, workspaceRoot: tmp, check: false });
 
     const content = readFileSync(join(tmp, '.claude', 'CLAUDE.md'), 'utf-8');
     expect(content).toContain('Body A.');
@@ -79,8 +79,8 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
       claude: { rules: ['missing-rule'], commands: [], skills: [], mcp: [] },
     });
 
-    const result = runSync({ repoRoot: tmp, check: false });
-    expect(result.errors).toContain('claude.rules: "missing-rule" not found in agent/rules/');
+    const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false });
+    expect(result.errors).toContain('.claude.rules: "missing-rule" not found in agent/rules/');
   });
 
   it('check mode detects missing .claude/CLAUDE.md', () => {
@@ -91,7 +91,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
       claude: { rules: ['my-rule'], commands: [], skills: [], mcp: [] },
     });
 
-    const result = runSync({ repoRoot: tmp, check: true });
+    const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: true });
     expect(result.created).toContain('.claude/CLAUDE.md');
     expect(existsSync(join(tmp, '.claude', 'CLAUDE.md'))).toBe(false);
   });
@@ -104,7 +104,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
       claude: { rules: [], commands: [], skills: [], mcp: [] },
     });
 
-    const result = runSync({ repoRoot: tmp, check: false });
+    const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false });
     expect(result.errors).toEqual([]);
     expect(existsSync(join(tmp, '.cursor', 'rules', 'my-rule.mdc'))).toBe(true);
     expect(existsSync(join(tmp, '.claude', 'CLAUDE.md'))).toBe(false);

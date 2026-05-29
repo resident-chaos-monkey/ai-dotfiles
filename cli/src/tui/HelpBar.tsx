@@ -5,7 +5,7 @@ export function HelpBar() {
   return (
     <Box marginTop={1} borderStyle="single" borderColor="gray" paddingX={1}>
       <Text color="gray">
-        {'↑/↓ navigate  c Cursor  l Claude  Space both  s save+sync  q quit'}
+        {'↑/↓ navigate  c csr-ws  C csr-user  l cld-ws  L cld-user  Space all  s save+sync  q quit'}
       </Text>
     </Box>
   );
