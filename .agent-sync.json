@@ -26,6 +26,30 @@
       "*"
     ]
   },
+  "cursor-user": {
+    "rules": [
+      "agent-authoring",
+      "agent-behavior",
+      "code-conventions",
+      "project-overview",
+      "testing"
+    ],
+    "commands": [
+      "code-review",
+      "generate-agents-md",
+      "generate-rules",
+      "raise-pr",
+      "skill-creator",
+      "test-and-fix"
+    ],
+    "skills": [
+      "readmify",
+      "skill-creator",
+      "summarize-file",
+      "tdd"
+    ],
+    "mcp": []
+  },
   "claude": {
     "rules": [
       "agent-authoring",
@@ -52,16 +76,28 @@
       "*"
     ]
   },
-  "cursor-user": {
-    "rules": [],
-    "commands": [],
-    "skills": [],
-    "mcp": []
-  },
   "claude-user": {
-    "rules": [],
-    "commands": [],
-    "skills": [],
+    "rules": [
+      "agent-authoring",
+      "agent-behavior",
+      "code-conventions",
+      "project-overview",
+      "testing"
+    ],
+    "commands": [
+      "code-review",
+      "generate-agents-md",
+      "generate-rules",
+      "raise-pr",
+      "skill-creator",
+      "test-and-fix"
+    ],
+    "skills": [
+      "readmify",
+      "skill-creator",
+      "summarize-file",
+      "tdd"
+    ],
     "mcp": []
   }
 }

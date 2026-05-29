@@ -11,6 +11,8 @@ export interface SyncOptions {
   check: boolean;
   configRoot: string;
   workspaceRoot: string;
+  /** Override the user home dir used for user-level installs (defaults to homedir()). */
+  userDir?: string;
 }
 
 function bucket(result: SyncResult, verb: string, path: string): void {
@@ -68,7 +70,8 @@ function syncClaudeTo(
   const ruleIds = config?.rules ?? [];
 
   if (perFile) {
-    // User-level: write each rule as a separate .mdc file to avoid touching ~/.claude/CLAUDE.md
+    // User-level: write each rule as a separate .mdc file, then update the
+    // managed section in ~/.claude/CLAUDE.md so Claude Code can load them.
     const rulesDir = join(baseDir, 'rules');
     for (const id of ruleIds) {
       const item = allRules.find((r) => r.id === id);
@@ -76,6 +79,11 @@ function syncClaudeTo(
       const { verb } = cursor.writeRule(item.sourcePath, rulesDir, { dryRun });
       bucket(result, verb, `${label}/rules/${id}.mdc`);
     }
+    const installedIds = ruleIds.filter((id) => allRules.some((r) => r.id === id));
+    const claudeMdPath = join(baseDir, 'CLAUDE.md');
+    const verb = claude.writeManagedSection(installedIds, claudeMdPath, { dryRun });
+    if (verb !== 'unchanged') bucket(result, verb, `${label}/CLAUDE.md`);
+    else result.unchanged.push(`${label}/CLAUDE.md`);
   } else {
     // Workspace-level: merge all rules into a single CLAUDE.md (auto-loaded every session)
     const rulePaths: string[] = [];
@@ -111,6 +119,7 @@ function syncClaudeTo(
 
 export function runSync(opts: SyncOptions): SyncResult {
   const { configRoot, workspaceRoot, check } = opts;
+  const userHome = opts.userDir ?? homedir();
   const result: SyncResult = { created: [], updated: [], unchanged: [], errors: [] };
 
   const state = readState(configRoot);
@@ -135,10 +144,10 @@ export function runSync(opts: SyncOptions): SyncResult {
 
   // ── User-level installs ──────────────────────────────────────────────────────
   syncCursorTo(state['cursor-user'], allRules, allCommands, allSkills,
-    join(homedir(), '.cursor'), '~/.cursor', result, check);
+    join(userHome, '.cursor'), '~/.cursor', result, check);
 
   syncClaudeTo(state['claude-user'], allRules, allCommands, allSkills,
-    join(homedir(), '.claude'), '~/.claude', result, check, true);
+    join(userHome, '.claude'), '~/.claude', result, check, true);
 
   // ── MCP ──────────────────────────────────────────────────────────────────────
   if (!check) {
