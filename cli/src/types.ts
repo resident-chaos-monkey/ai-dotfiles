@@ -2,6 +2,12 @@ export type ToolTarget = 'cursor' | 'claude' | 'cursor-user' | 'claude-user';
 export type ArtifactType = 'rule' | 'command' | 'skill';
 export type SyncVerb = 'created' | 'updated' | 'unchanged';
 
+export interface Manifest {
+  version: 1;
+  files: string[];
+  dirs: string[];
+}
+
 export interface ToolConfig {
   rules?: string[];
   commands?: string[];
@@ -29,6 +35,7 @@ export interface SyncResult {
   created: string[];
   updated: string[];
   unchanged: string[];
+  removed: string[];
   errors: string[];
 }
 

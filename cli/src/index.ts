@@ -32,11 +32,17 @@ program
   .command('sync')
   .description('Regenerate all target files from .agent-sync.json')
   .option('--check', 'Dry-run: exit non-zero if anything would change')
-  .action((opts: { check?: boolean }) => {
-    const result = runSync({ configRoot, workspaceRoot, check: opts.check ?? false });
+  .option('--no-prune', 'Skip removal of stale files no longer in source')
+  .action((opts: { check?: boolean; prune?: boolean }) => {
+    const result = runSync({
+      configRoot,
+      workspaceRoot,
+      check: opts.check ?? false,
+      prune: opts.prune ?? true,
+    });
 
     if (opts.check) {
-      const changes = result.created.length + result.updated.length;
+      const changes = result.created.length + result.updated.length + result.removed.length;
       if (changes > 0) {
         console.error(`sync-agents: ${changes} file(s) out of sync. Run \`make sync-agents\`.`);
         process.exit(1);
@@ -47,6 +53,7 @@ program
 
     if (result.created.length) console.log(`Created:\n  ${result.created.join('\n  ')}`);
     if (result.updated.length) console.log(`Updated:\n  ${result.updated.join('\n  ')}`);
+    if (result.removed.length) console.log(`Removed:\n  ${result.removed.join('\n  ')}`);
     if (result.unchanged.length)
       console.log(`Unchanged: ${result.unchanged.length} file(s)`);
     if (result.errors.length) {

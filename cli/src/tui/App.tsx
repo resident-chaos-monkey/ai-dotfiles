@@ -180,10 +180,11 @@ export function App({ configRoot, workspaceRoot }: { configRoot: string; workspa
     const result = runSync({ configRoot, workspaceRoot, check: false });
     const total = result.created.length + result.updated.length + result.unchanged.length;
     const changed = result.created.length + result.updated.length;
+    const removed = result.removed.length;
     const msg =
       result.errors.length > 0
         ? `Saved. Sync errors: ${result.errors.join(', ')}`
-        : `Saved. Synced ${total} files (${changed} changed).`;
+        : `Saved. Synced ${total} files (${changed} changed${removed > 0 ? `, ${removed} removed` : ''}).`;
     setStatus(msg);
     setSaved(true);
     setTimeout(() => exit(), 1200);

@@ -1,11 +1,13 @@
 import { join } from 'path';
 import { homedir } from 'os';
+import { existsSync, rmSync } from 'fs';
 import { readState } from '../core/state.js';
 import { scanRules, scanCommands, scanSkills } from '../core/catalog.js';
 import { syncMcp } from '../core/mcp.js';
+import { readManifest, writeManifest } from '../core/manifest.js';
 import * as cursor from '../installers/cursor.js';
 import * as claude from '../installers/claude.js';
-import type { SyncResult, ToolConfig, CatalogItem } from '../types.js';
+import type { SyncResult, ToolConfig, CatalogItem, Manifest } from '../types.js';
 
 export interface SyncOptions {
   check: boolean;
@@ -13,12 +15,43 @@ export interface SyncOptions {
   workspaceRoot: string;
   /** Override the user home dir used for user-level installs (defaults to homedir()). */
   userDir?: string;
+  /** Skip the prune step (default: true — prune is on). */
+  prune?: boolean;
 }
 
 function bucket(result: SyncResult, verb: string, path: string): void {
   if (verb === 'created') result.created.push(path);
   else if (verb === 'updated') result.updated.push(path);
   else result.unchanged.push(path);
+}
+
+function pruneStale(
+  baseDir: string,
+  prior: Manifest,
+  desiredFiles: Set<string>,
+  desiredDirs: Set<string>,
+  label: string,
+  result: SyncResult,
+  dryRun: boolean,
+): void {
+  for (const rel of prior.files) {
+    if (!desiredFiles.has(rel)) {
+      const abs = join(baseDir, rel);
+      if (existsSync(abs)) {
+        if (!dryRun) rmSync(abs, { force: true });
+        result.removed.push(`${label}/${rel}`);
+      }
+    }
+  }
+  for (const rel of prior.dirs) {
+    if (!desiredDirs.has(rel)) {
+      const abs = join(baseDir, rel);
+      if (existsSync(abs)) {
+        if (!dryRun) rmSync(abs, { recursive: true, force: true });
+        result.removed.push(`${label}/${rel}`);
+      }
+    }
+  }
 }
 
 function syncCursorTo(
@@ -30,13 +63,22 @@ function syncCursorTo(
   label: string,
   result: SyncResult,
   dryRun: boolean,
+  prune: boolean,
 ): void {
+  // Absent scope = no-op (do not prune prior installs)
+  if (config === undefined) return;
+
+  const prior = prune ? readManifest(baseDir) : { version: 1 as const, files: [], dirs: [] };
+  const desiredFiles = new Set<string>();
+  const desiredDirs = new Set<string>();
+
   const rulesDir = join(baseDir, 'rules');
   for (const id of config?.rules ?? []) {
     const item = allRules.find((r) => r.id === id);
     if (!item) { result.errors.push(`${label}.rules: "${id}" not found in agent/rules/`); continue; }
     const { verb } = cursor.writeRule(item.sourcePath, rulesDir, { dryRun });
     bucket(result, verb, `${label}/rules/${id}.mdc`);
+    desiredFiles.add(`rules/${id}.mdc`);
   }
 
   const commandsDir = join(baseDir, 'commands');
@@ -45,6 +87,7 @@ function syncCursorTo(
     if (!item) { result.errors.push(`${label}.commands: "${id}" not found in agent/commands/`); continue; }
     const { verb } = cursor.writeCommand(item.sourcePath, commandsDir, { dryRun });
     bucket(result, verb, `${label}/commands/${id}.md`);
+    desiredFiles.add(`commands/${id}.md`);
   }
 
   const skillsDir = join(baseDir, 'skills');
@@ -53,6 +96,17 @@ function syncCursorTo(
     if (!item) { result.errors.push(`${label}.skills: "${id}" not found in agent/skills/`); continue; }
     const { verb } = cursor.writeSkill(item.sourcePath, skillsDir, { dryRun });
     bucket(result, verb, `${label}/skills/${id}/`);
+    desiredDirs.add(`skills/${id}`);
+  }
+
+  if (prune) {
+    pruneStale(baseDir, prior, desiredFiles, desiredDirs, label, result, dryRun);
+    const newManifest: Manifest = {
+      version: 1,
+      files: Array.from(desiredFiles).sort(),
+      dirs: Array.from(desiredDirs).sort(),
+    };
+    writeManifest(baseDir, newManifest, dryRun);
   }
 }
 
@@ -66,7 +120,15 @@ function syncClaudeTo(
   result: SyncResult,
   dryRun: boolean,
   perFile: boolean,
+  prune: boolean,
 ): void {
+  // Absent scope = no-op (do not prune prior installs)
+  if (config === undefined) return;
+
+  const prior = prune ? readManifest(baseDir) : { version: 1 as const, files: [], dirs: [] };
+  const desiredFiles = new Set<string>();
+  const desiredDirs = new Set<string>();
+
   const ruleIds = config?.rules ?? [];
 
   if (perFile) {
@@ -78,6 +140,7 @@ function syncClaudeTo(
       if (!item) { result.errors.push(`${label}.rules: "${id}" not found in agent/rules/`); continue; }
       const { verb } = cursor.writeRule(item.sourcePath, rulesDir, { dryRun });
       bucket(result, verb, `${label}/rules/${id}.mdc`);
+      desiredFiles.add(`rules/${id}.mdc`);
     }
     const installedIds = ruleIds.filter((id) => allRules.some((r) => r.id === id));
     const claudeMdPath = join(baseDir, 'CLAUDE.md');
@@ -98,6 +161,7 @@ function syncClaudeTo(
       if (verb !== 'unchanged') bucket(result, verb, `${label}/CLAUDE.md`);
       else result.unchanged.push(`${label}/CLAUDE.md`);
     }
+    // CLAUDE.md is managed as a single merged file — not tracked in manifest
   }
 
   const commandsDir = join(baseDir, 'commands');
@@ -106,6 +170,7 @@ function syncClaudeTo(
     if (!item) { result.errors.push(`${label}.commands: "${id}" not found in agent/commands/`); continue; }
     const { verb } = claude.writeCommand(item.sourcePath, commandsDir, { dryRun });
     bucket(result, verb, `${label}/commands/${id}.md`);
+    desiredFiles.add(`commands/${id}.md`);
   }
 
   const skillsDir = join(baseDir, 'skills');
@@ -114,13 +179,25 @@ function syncClaudeTo(
     if (!item) { result.errors.push(`${label}.skills: "${id}" not found in agent/skills/`); continue; }
     const { verb } = claude.writeSkill(item.sourcePath, skillsDir, { dryRun });
     bucket(result, verb, `${label}/skills/${id}/`);
+    desiredDirs.add(`skills/${id}`);
+  }
+
+  if (prune) {
+    pruneStale(baseDir, prior, desiredFiles, desiredDirs, label, result, dryRun);
+    const newManifest: Manifest = {
+      version: 1,
+      files: Array.from(desiredFiles).sort(),
+      dirs: Array.from(desiredDirs).sort(),
+    };
+    writeManifest(baseDir, newManifest, dryRun);
   }
 }
 
 export function runSync(opts: SyncOptions): SyncResult {
   const { configRoot, workspaceRoot, check } = opts;
   const userHome = opts.userDir ?? homedir();
-  const result: SyncResult = { created: [], updated: [], unchanged: [], errors: [] };
+  const prune = opts.prune ?? true;
+  const result: SyncResult = { created: [], updated: [], unchanged: [], removed: [], errors: [] };
 
   const state = readState(configRoot);
   if (!state) {
@@ -137,17 +214,17 @@ export function runSync(opts: SyncOptions): SyncResult {
 
   // ── Workspace installs ───────────────────────────────────────────────────────
   syncCursorTo(state.cursor, allRules, allCommands, allSkills,
-    join(workspaceRoot, '.cursor'), '.cursor', result, check);
+    join(workspaceRoot, '.cursor'), '.cursor', result, check, prune);
 
   syncClaudeTo(state.claude, allRules, allCommands, allSkills,
-    join(workspaceRoot, '.claude'), '.claude', result, check, false);
+    join(workspaceRoot, '.claude'), '.claude', result, check, false, prune);
 
   // ── User-level installs ──────────────────────────────────────────────────────
   syncCursorTo(state['cursor-user'], allRules, allCommands, allSkills,
-    join(userHome, '.cursor'), '~/.cursor', result, check);
+    join(userHome, '.cursor'), '~/.cursor', result, check, prune);
 
   syncClaudeTo(state['claude-user'], allRules, allCommands, allSkills,
-    join(userHome, '.claude'), '~/.claude', result, check, true);
+    join(userHome, '.claude'), '~/.claude', result, check, true, prune);
 
   // ── MCP ──────────────────────────────────────────────────────────────────────
   if (!check) {
