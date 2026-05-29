@@ -3,7 +3,10 @@
   "cursor": {
     "rules": [
       "agent-behavior",
-      "project-overview"
+      "project-overview",
+      "code-conventions",
+      "agent-authoring",
+      "testing"
     ],
     "commands": [
       "code-review",
@@ -26,7 +29,10 @@
   "claude": {
     "rules": [
       "agent-behavior",
-      "project-overview"
+      "project-overview",
+      "code-conventions",
+      "agent-authoring",
+      "testing"
     ],
     "commands": [
       "code-review",
