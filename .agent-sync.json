@@ -3,7 +3,10 @@
   "cursor": {
     "rules": [],
     "commands": [],
-    "skills": [],
+    "skills": [
+      "ast-grep",
+      "buildkite"
+    ],
     "mcp": [
       "*"
     ]
@@ -27,6 +30,7 @@
     ],
     "skills": [
       "handoff",
+      "parallel-code-review",
       "readmify",
       "skill-creator",
       "summarize-file",
@@ -37,7 +41,10 @@
   "claude": {
     "rules": [],
     "commands": [],
-    "skills": [],
+    "skills": [
+      "ast-grep",
+      "buildkite"
+    ],
     "mcp": [
       "*"
     ]
@@ -61,6 +68,7 @@
     ],
     "skills": [
       "handoff",
+      "parallel-code-review",
       "readmify",
       "skill-creator",
       "summarize-file",
