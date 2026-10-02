@@ -4,8 +4,7 @@
     "rules": [],
     "commands": [],
     "skills": [
-      "ast-grep",
-      "buildkite"
+      "ast-grep"
     ],
     "mcp": [
       "*"
@@ -30,7 +29,6 @@
     ],
     "skills": [
       "handoff",
-      "parallel-code-review",
       "readmify",
       "skill-creator",
       "summarize-file",
@@ -42,8 +40,7 @@
     "rules": [],
     "commands": [],
     "skills": [
-      "ast-grep",
-      "buildkite"
+      "ast-grep"
     ],
     "mcp": [
       "*"
@@ -68,7 +65,6 @@
     ],
     "skills": [
       "handoff",
-      "parallel-code-review",
       "readmify",
       "skill-creator",
       "summarize-file",
