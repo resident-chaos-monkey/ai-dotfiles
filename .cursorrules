@@ -30,6 +30,7 @@ Each skill: one folder under `agent/skills/<name>/` with `SKILL.md` as entry poi
 Production-critical prompts include: `<!-- version: X.Y.Z | updated: YYYY-MM-DD | reason: ... -->`
 
 ## Safety
+- Never `git commit` or `git push` in this repo. Leave changes uncommitted and ask the user to commit and push.
 - Confirm before changes touching more than 3 files or crossing module boundaries.
 - Do not run destructive commands by default — propose a diff first.
 - For risky actions (dependency upgrades, wide refactors, permission changes), ask for confirmation.

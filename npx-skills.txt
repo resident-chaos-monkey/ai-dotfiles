@@ -1,4 +1,4 @@
 # Global skills installed with `npx skills add`. One owner/repo@skill per line.
-# Install all: make install-skills
+# Personal machines only: `make install-skills` does nothing unless DOTFILES_PROFILE=personal.
 vercel-labs/skills@find-skills
 AminBlg/SimpleEnglish@simple-english

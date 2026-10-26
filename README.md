@@ -35,6 +35,7 @@ agent/          ← edit config here
 git clone https://github.com/resident-chaos-monkey/ai-dotfiles.git
 cd ai-dotfiles
 make setup    # Python venv + CLI deps
+make hooks    # betterleaks secret scan + block Cursor agent commits (needs betterleaks + pre-commit)
 make install  # links sync-agents as a global command
 ```
 
@@ -71,6 +72,8 @@ Then update `.agent-sync.json` to include the new item and re-run `sync-agents`.
 
 `npx-skills.txt` lists global skills installed with `npx skills add`, one `owner/repo@skill` per line. `make install-skills` installs them for every agent `npx skills` detects on the machine.
 
+These are marketplace skills, so they are for personal machines only. `make install-skills` skips unless `DOTFILES_PROFILE=personal` is exported; the dotfiles repo sets that in its gitignored `zsh/local.zsh`. Leave it unset on a work laptop.
+
 Not everything in `npx skills ls -g` belongs in that list. Entries marked `Source: local` were copied in by something else: `sync-agents`, an employer tool, or an installer such as `deja install` (deja-vu itself is a Homebrew formula).
 
 ---
@@ -80,11 +83,12 @@ Not everything in `npx skills ls -g` belongs in that list. Entries marked `Sourc
 | Command | Description |
 |---------|-------------|
 | `make setup` | Create `.venv`, install Python dev deps, install CLI deps |
+| `make hooks` | Install git hooks: betterleaks secret scan, and a `commit-msg` check that rejects commits co-authored by the Cursor agent |
 | `make install` | Build CLI and link `sync-agents` as a global command |
 | `make uninstall` | Remove global `sync-agents` command |
 | `make sync-agents` | Run interactive TUI (workspace = this repo) |
 | `make validate-agents` | Dry-run sync — exits non-zero if files are out of date |
-| `make install-skills` | Install global skills listed in `npx-skills.txt` |
+| `make install-skills` | Install global skills listed in `npx-skills.txt` (only when `DOTFILES_PROFILE=personal`) |
 | `make lint` | Run linter |
 | `make test` | Run tests |
 

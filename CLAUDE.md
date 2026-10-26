@@ -16,7 +16,8 @@ make test               # run pytest against tests/
 make test TEST=tests/path::node  # run a single test or node
 make sync-agents        # interactive TUI: distribute agent/ into .cursor/ and .claude/ (workspace = this repo)
 make validate-agents    # dry-run sync — exits non-zero if tool files are out of date
-make install-skills     # install global skills listed in npx-skills.txt
+make hooks              # install git hooks: betterleaks secret scan + block Cursor agent commits
+make install-skills     # install npx-skills.txt (only when DOTFILES_PROFILE=personal)
 ```
 
 Python toolchain: `.venv` (Python 3.11+, managed by `scripts/setup.sh`). Activate with `source .venv/bin/activate` or use `.venv/bin/python` directly.

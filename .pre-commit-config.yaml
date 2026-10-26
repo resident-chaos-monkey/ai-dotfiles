@@ -1,0 +1,17 @@
+# Secret scanning on every commit, and a block on commits made by the Cursor agent.
+# Needs the betterleaks binary (`brew install betterleaks`). Enable once per clone: make hooks
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: local
+    hooks:
+      - id: betterleaks
+        name: Detect hardcoded secrets (betterleaks)
+        entry: betterleaks git --pre-commit --redact --staged --verbose
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+      - id: no-agent-commits
+        name: Block commits made by the Cursor agent (commit yourself)
+        entry: '(?i)^co-authored-by:.*cursoragent@cursor\.com'
+        language: pygrep
+        stages: [commit-msg]

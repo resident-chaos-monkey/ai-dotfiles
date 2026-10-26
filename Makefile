@@ -1,16 +1,17 @@
-.PHONY: help new setup install uninstall lint test sync-agents validate-agents install-skills
+.PHONY: help new setup hooks install uninstall lint test sync-agents validate-agents install-skills
 
 help:
 	@echo "AI Agent Project Baseline commands:"
 	@echo "  make new NAME=../my_new_agent_project  Create project from baseline"
 	@echo "  make setup                             Create .venv, install dev deps, install CLI"
+	@echo "  make hooks                             Install git hooks: betterleaks secret scan + block Cursor agent commits"
 	@echo "  make install                           Build CLI and link as global 'sync-agents' command"
 	@echo "  make uninstall                         Remove global 'sync-agents' command"
 	@echo "  make lint                              Run ruff lint + format check"
 	@echo "  make test [TEST=path]                  Run pytest (TEST is optional)"
 	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
-	@echo "  make install-skills                    Install global skills listed in npx-skills.txt"
+	@echo "  make install-skills                    Install npx-skills.txt (only when DOTFILES_PROFILE=personal)"
 
 new:
 	@if [ -z "$(NAME)" ]; then \
@@ -22,6 +23,11 @@ new:
 setup:
 	./scripts/setup.sh
 	cd cli && pnpm install --frozen-lockfile
+
+hooks:
+	@command -v betterleaks >/dev/null || { echo "betterleaks not found: brew install betterleaks"; exit 1; }
+	@command -v pre-commit >/dev/null || { echo "pre-commit not found: brew install pre-commit"; exit 1; }
+	pre-commit install
 
 install:
 	cd cli && pnpm install --frozen-lockfile && pnpm build && npm link
@@ -42,6 +48,10 @@ validate-agents:
 	cd cli && pnpm tsx src/index.ts sync --check
 
 install-skills:
-	@grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \
+	@if [ "$$DOTFILES_PROFILE" != "personal" ]; then \
+		echo "install-skills: skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal)"; \
+		exit 0; \
+	fi; \
+	grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \
 		npx skills add "$$pkg" -g -y || exit 1; \
 	done
