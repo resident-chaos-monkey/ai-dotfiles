@@ -4,7 +4,7 @@ help:
 	@echo "AI Agent Project Baseline commands:"
 	@echo "  make new NAME=../my_new_agent_project  Create project from baseline"
 	@echo "  make setup                             Create .venv, install dev deps, install CLI"
-	@echo "  make hooks                             Install git hooks: betterleaks secret scan + block Cursor agent commits"
+	@echo "  make hooks                             Install git hooks: betterleaks secret scan + block AI agent commits"
 	@echo "  make install                           Build CLI and link as global 'sync-agents' command"
 	@echo "  make uninstall                         Remove global 'sync-agents' command"
 	@echo "  make lint                              Run ruff lint + format check"

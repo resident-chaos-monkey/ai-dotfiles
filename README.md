@@ -39,7 +39,7 @@ npx-skills.txt  ← marketplace skills, personal machines only
 git clone https://github.com/resident-chaos-monkey/ai-dotfiles.git
 cd ai-dotfiles
 make setup    # Python venv + CLI deps
-make hooks    # betterleaks secret scan + block Cursor agent commits (needs betterleaks + pre-commit)
+make hooks    # betterleaks secret scan + block AI agent commits (needs betterleaks + pre-commit)
 make install  # links sync-agents as a global command
 ```
 
@@ -104,7 +104,7 @@ Not everything in `npx skills ls -g` belongs in that list. Entries marked `Sourc
 |---------|-------------|
 | `make setup` | Create `.venv`, install Python dev deps, install CLI deps |
 | `make new NAME=../path` | Copy this repo as the starting point for a new project |
-| `make hooks` | Install git hooks: betterleaks secret scan, and a `commit-msg` check that rejects commits co-authored by the Cursor agent |
+| `make hooks` | Install git hooks: betterleaks secret scan, and a `commit-msg` check that rejects commits co-authored by an AI coding agent (Cursor, Claude, Copilot, Codex, Aider, Devin, Jules, Gemini, Windsurf) |
 | `make install` | Build CLI and link `sync-agents` as a global command |
 | `make uninstall` | Remove global `sync-agents` command |
 | `make sync-agents` | Run interactive TUI (workspace = this repo) |

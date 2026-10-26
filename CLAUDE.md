@@ -17,7 +17,7 @@ make test TEST=tests/path::node  # run a single pytest test or node (skips CLI t
 cd cli && pnpm test     # run only the CLI tests
 make sync-agents        # interactive TUI: distribute agent/ into .cursor/ and .claude/ (workspace = this repo)
 make validate-agents    # dry-run sync — exits non-zero if tool files are out of date
-make hooks              # install git hooks: betterleaks secret scan + block Cursor agent commits
+make hooks              # install git hooks: betterleaks secret scan + block AI agent commits
 make install-skills     # install npx-skills.txt (only when DOTFILES_PROFILE=personal)
 ```
 

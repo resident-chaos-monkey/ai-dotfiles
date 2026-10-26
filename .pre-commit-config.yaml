@@ -1,4 +1,4 @@
-# Secret scanning on every commit, and a block on commits made by the Cursor agent.
+# Secret scanning on every commit, and a block on commits made by any AI coding agent.
 # Needs the betterleaks binary (`brew install betterleaks`). Enable once per clone: make hooks
 default_install_hook_types: [pre-commit, commit-msg]
 repos:
@@ -11,7 +11,9 @@ repos:
         pass_filenames: false
         stages: [pre-commit]
       - id: no-agent-commits
-        name: Block commits made by the Cursor agent (commit yourself)
-        entry: '(?i)^co-authored-by:.*cursoragent@cursor\.com'
+        name: Block commits made by AI coding agents (commit yourself)
+        # Matches the co-author trailers and footers agents add. An agent that adds
+        # neither is not caught; AGENTS.md is the rule, this is the backstop.
+        entry: '(?i)^co-authored-by:.*(cursor|anthropic|claude|copilot|openai|codex|aider|devin|jules|gemini|windsurf|codeium)|generated with \[claude code\]'
         language: pygrep
         stages: [commit-msg]

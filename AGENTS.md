@@ -18,7 +18,7 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Task | Command |
 |---|---|
 | Setup (venv + dev deps + CLI) | `make setup` |
-| Install git hooks (secret scan, block agent commits) | `make hooks` |
+| Install git hooks (secret scan, block AI agent commits) | `make hooks` |
 | Install global sync-agents command | `make install` |
 | Lint | `make lint` |
 | Test (full: pytest + CLI) | `make test` |
