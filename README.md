@@ -15,13 +15,16 @@ One repo to hold all your AI coding-tool config. Push it to a specific project o
 ```
 agent/          ← edit config here
     rules/
-    commands/
     skills/
     mcp/
         │
         └── sync-agents ──► .cursor/   (project rules, commands, skills)
                         ──► ~/.cursor/plugins/local/sync-agents/   (user rules, every repo)
                         ──► .claude/   (project or ~/.claude/)
+
+npx-skills.txt  ← marketplace skills, personal machines only
+        │
+        └── make install-skills ──► ~/.agents/skills/   (linked into every detected agent)
 ```
 
 `agent/` is the source of truth. `.cursor/` and `.claude/` are generated — never hand-edit them.
@@ -40,6 +43,8 @@ make hooks    # betterleaks secret scan + block Cursor agent commits (needs bett
 make install  # links sync-agents as a global command
 ```
 
+On a personal machine, export `DOTFILES_PROFILE=personal` before you sync or install skills (see [Machine profiles](#machine-profiles)). Leave it unset on a work laptop.
+
 **2. Sync from any project**
 
 ```bash
@@ -54,14 +59,14 @@ The interactive TUI lets you choose what to install and where:
 | `Csr-W` | `.cursor/` in the current project |
 | `Csr-U` | Every repo on this machine. Rules go to `~/.cursor/plugins/local/sync-agents/`. Commands and skills stay in `~/.cursor/`. |
 | `Cld-W` | `.claude/` in the current project |
-| `Cld-U` | `~/.claude/` — global, every project |
+| `Cld-U` | `~/.claude/` — global, every project. Rules go to `~/.claude/rules/` and are imported from `~/.claude/CLAUDE.md`. |
 
 **3. Add your own config**
 
 | What | Where |
 |------|-------|
 | Behaviour rules | `agent/rules/<name>.md` |
-| Slash commands | `agent/commands/<name>.md` |
+| Slash commands | `agent/commands/<name>.md` (create the folder; none ship yet) |
 | Skills | `agent/skills/<name>/SKILL.md` |
 | MCP servers | `agent/mcp/mcp.dev.json` |
 
@@ -85,7 +90,9 @@ Claude Code is only used on the personal laptop, so its user-level rules live un
 
 `npx-skills.txt` lists global skills installed with `npx skills add`, one `owner/repo@skill` per line. `make install-skills` installs them for every agent `npx skills` detects on the machine.
 
-These are marketplace skills, so they are for personal machines only. The `mattpocock/skills` and `find-skills` entries are the Cursor skills used on the personal laptop. `make install-skills` skips unless `DOTFILES_PROFILE=personal` is exported; the dotfiles repo sets that in its gitignored `zsh/local.zsh`. Leave it unset on a work laptop.
+These are marketplace skills, so they are for personal machines only. The list holds the skills used on the personal laptop: `mattpocock/skills`, `find-skills` and `simple-english`. They install to `~/.agents/skills/` and are linked into Cursor, Claude Code and the other agents found. `make install-skills` skips unless `DOTFILES_PROFILE=personal` is exported; the dotfiles repo sets that in its gitignored `zsh/local.zsh`. Leave it unset on a work laptop.
+
+To remove a skill, run `npx skills remove -g <skill>` and delete its line from `npx-skills.txt`. Otherwise the next `make install-skills` puts it back. Add `-a <agent>` (for example `-a claude-code`) to remove it from one agent only.
 
 Not everything in `npx skills ls -g` belongs in that list. Entries marked `Source: local` were copied in by something else: `sync-agents`, an employer tool, or an installer such as `deja install` (deja-vu itself is a Homebrew formula).
 
@@ -96,14 +103,16 @@ Not everything in `npx skills ls -g` belongs in that list. Entries marked `Sourc
 | Command | Description |
 |---------|-------------|
 | `make setup` | Create `.venv`, install Python dev deps, install CLI deps |
+| `make new NAME=../path` | Copy this repo as the starting point for a new project |
 | `make hooks` | Install git hooks: betterleaks secret scan, and a `commit-msg` check that rejects commits co-authored by the Cursor agent |
 | `make install` | Build CLI and link `sync-agents` as a global command |
 | `make uninstall` | Remove global `sync-agents` command |
 | `make sync-agents` | Run interactive TUI (workspace = this repo) |
 | `make validate-agents` | Dry-run sync — exits non-zero if files are out of date |
 | `make install-skills` | Install global skills listed in `npx-skills.txt` (only when `DOTFILES_PROFILE=personal`) |
-| `make lint` | Run linter |
-| `make test` | Run tests |
+| `make lint` | Run ruff on `tests/` |
+| `make test` | Run pytest on `tests/` (empty for now) |
+| `cd cli && pnpm test` | Run the `sync-agents` CLI tests (vitest) |
 
 ---
 
@@ -112,12 +121,13 @@ Not everything in `npx skills ls -g` belongs in that list. Entries marked `Sourc
 ```text
 ai-dotfiles/
 ├─ agent/                   ← source of truth
-│   ├─ commands/
 │   ├─ mcp/
 │   ├─ rules/
 │   └─ skills/
-├─ cli/                     ← sync-agents CLI (TypeScript/Ink)
+├─ cli/                     ← sync-agents CLI (TypeScript/Ink) and its tests
 ├─ docs/                    ← architecture, conventions, priming
+├─ scripts/                 ← setup, lint, test, new-project helpers
+├─ tests/                   ← Python tests (empty)
 ├─ .agent-sync.json         ← install manifest (what goes where)
 ├─ npx-skills.txt           ← global skills to install with npx skills
 ├─ .claude/                 ← generated — do not edit

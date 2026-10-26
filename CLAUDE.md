@@ -14,6 +14,7 @@ make install            # build CLI and link sync-agents as a global command
 make lint               # ruff lint + format check on tests/
 make test               # run pytest against tests/
 make test TEST=tests/path::node  # run a single test or node
+cd cli && pnpm test     # run the sync-agents CLI tests (vitest) — make test does not cover these
 make sync-agents        # interactive TUI: distribute agent/ into .cursor/ and .claude/ (workspace = this repo)
 make validate-agents    # dry-run sync — exits non-zero if tool files are out of date
 make hooks              # install git hooks: betterleaks secret scan + block Cursor agent commits

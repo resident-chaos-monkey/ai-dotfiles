@@ -8,7 +8,7 @@ Runtime project code lives in `src/` (empty in the baseline). Documentation live
 
 ## Source of truth and generated files
 
-`agent/` is the source of truth. `.cursor/` and `.claude/` are **generated outputs** — never edit them by hand. After changing anything under `agent/`, run `make sync-agents` and commit the regenerated tool directories alongside the source change.
+`agent/` is the source of truth. `.cursor/` and `.claude/` are **generated outputs** — never edit them by hand. After changing anything under `agent/`, run `make sync-agents`. The tool directories are gitignored, so commit only the `agent/` source change.
 
 `.agent-sync.json` controls which rules/skills/commands/MCP entries are installed per tool. Update it when adding new artifacts.
 
@@ -17,22 +17,23 @@ Runtime project code lives in `src/` (empty in the baseline). Documentation live
 | What | Where |
 |---|---|
 | Agent instructions | `AGENTS.md` |
-| Project orientation | `docs/project-brief.md` |
 | Architecture | `docs/architecture.md` |
 | Conventions | `docs/conventions.md` |
 | Rules source | `agent/rules/` |
 | Commands source | `agent/commands/` |
 | Skills source | `agent/skills/` |
 | MCP config source | `agent/mcp/` |
-| Runtime code | `src/` |
+| Runtime code | `src/` (not created yet) |
+| Marketplace skills (personal only) | `npx-skills.txt` |
 
 ## Commands
 
 ```bash
 make setup              # .venv + Python dev deps + pnpm install in cli/
-make lint               # ruff check + format check on src/ and tests/
+make lint               # ruff check + format check on tests/
 make test               # pytest (exit code 5 = no tests collected, treated as OK)
 make test TEST=path::node  # targeted test
+cd cli && pnpm test     # sync-agents CLI tests (vitest)
 make sync-agents        # interactive TUI: distribute agent/ to .cursor/ and .claude/
 make validate-agents    # dry-run sync; exits non-zero if out of date (use in CI)
 make new NAME=../path   # scaffold a new project from this baseline
@@ -67,7 +68,7 @@ Include this header in production-critical prompt files, and update it on every 
 
 ## When context is missing
 
-If the repo is partially checked out or the project brief is unfilled (`docs/project-brief.md` contains only the template):
+If the repo is partially checked out or the task is unclear:
 - State what you can and cannot verify.
 - Ask at most 3 questions that would change which files are touched or what approach is taken.
 - Otherwise proceed with conservative defaults and flag assumptions clearly.

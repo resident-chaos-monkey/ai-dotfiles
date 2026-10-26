@@ -7,7 +7,8 @@ Persistent workspace or project-level agent behavior rules.
 | File | Description |
 |------|-------------|
 | `agent-behavior.md` | Always-on execution discipline: evidence-driven, safe-by-default, structured response format, working strategy |
-| `project-overview.md` | Quick-reference for key paths and the sync-agents workflow — always-on |
+| `code-conventions.md` | Naming, module structure, and secret-handling conventions |
+| `testing.md` | Test runner conventions: check the project's own config for framework and paths |
 
 All rules selected in `.agent-sync.json` are distributed by `make sync-agents`. Workspace Cursor rules go to `.cursor/rules/*.mdc`. User-level Cursor rules go to `~/.cursor/plugins/local/sync-agents/rules/*.mdc`, which Cursor loads in every repo. Claude Code reads `AGENTS.md` directly (which points at this folder) for a workspace, and user-level Claude rules go to `~/.claude/rules/*.mdc`.
 

@@ -8,8 +8,10 @@ This baseline is intentionally agent-agnostic. Project code lives in `src/`; eve
 - `agent/` — coding-agent config installed into harnesses by `make sync-agents`:
   - `agent/commands/` → `.cursor/commands/`, `.claude/commands/`
   - `agent/mcp/` → `.cursor/mcp.json`, `.mcp.json`
-  - `agent/rules/` → `.cursor/rules/` in a workspace, or `~/.cursor/plugins/local/sync-agents/rules/` for every repo on this machine (Claude reads `AGENTS.md` directly)
+  - `agent/rules/` → `.cursor/rules/` in a workspace, or `~/.cursor/plugins/local/sync-agents/rules/` for every repo on this machine. For Claude Code, a workspace reads `AGENTS.md` directly, and user-level rules go to `~/.claude/rules/`.
   - `agent/skills/` → `.cursor/skills/`, `.claude/skills/`
+  - `.agent-sync.json` chooses what goes to each scope. Its `profiles` block adds items only on machines where `DOTFILES_PROFILE` matches.
+- `npx-skills.txt` — marketplace skills installed with `make install-skills` into `~/.agents/skills/`. Personal machines only.
 - `docs/` — stable, human-authored reference. Includes `docs/priming/` (system + developer prompts read by AGENTS.md and consumable as system prompts by any runtime you build).
 
 ## Reference Agent Loop
