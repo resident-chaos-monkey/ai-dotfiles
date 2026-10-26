@@ -5,8 +5,13 @@ export const AUTO_GEN_HEADER =
   '<!-- AUTO-GENERATED — do not edit by hand.\n' +
   '     Source of truth: agent/ directory. Run `make sync-agents` to regenerate. -->';
 
+/** Frontmatter must stay on line 1 or Cursor and Claude ignore it, so the header goes after it. */
 export function wrapWithHeader(content: string): string {
-  return `${AUTO_GEN_HEADER}\n\n${content.trimStart()}`;
+  const trimmed = content.trimStart();
+  const frontmatter = trimmed.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);
+  if (!frontmatter) return `${AUTO_GEN_HEADER}\n\n${trimmed}`;
+  const body = trimmed.slice(frontmatter[0].length).trimStart();
+  return `${frontmatter[0]}\n${AUTO_GEN_HEADER}\n\n${body}`;
 }
 
 export function parseFrontmatter(content: string): ParsedFile {
