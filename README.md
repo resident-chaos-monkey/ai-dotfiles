@@ -111,8 +111,8 @@ Not everything in `npx skills ls -g` belongs in that list. Entries marked `Sourc
 | `make validate-agents` | Dry-run sync — exits non-zero if files are out of date |
 | `make install-skills` | Install global skills listed in `npx-skills.txt` (only when `DOTFILES_PROFILE=personal`) |
 | `make lint` | Run ruff on `tests/` |
-| `make test` | Run pytest on `tests/` (empty for now) |
-| `cd cli && pnpm test` | Run the `sync-agents` CLI tests (vitest) |
+| `make test` | Run pytest on `tests/` (empty for now), then the `sync-agents` CLI tests (vitest) |
+| `make test TEST=tests/path::node` | Run one pytest target only |
 
 ---
 

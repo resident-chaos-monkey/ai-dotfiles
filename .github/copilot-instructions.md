@@ -31,9 +31,9 @@ Runtime project code lives in `src/` (empty in the baseline). Documentation live
 ```bash
 make setup              # .venv + Python dev deps + pnpm install in cli/
 make lint               # ruff check + format check on tests/
-make test               # pytest (exit code 5 = no tests collected, treated as OK)
-make test TEST=path::node  # targeted test
-cd cli && pnpm test     # sync-agents CLI tests (vitest)
+make test               # pytest (exit code 5 = no tests collected, treated as OK), then CLI tests
+make test TEST=path::node  # targeted pytest only
+cd cli && pnpm test     # sync-agents CLI tests (vitest) only
 make sync-agents        # interactive TUI: distribute agent/ to .cursor/ and .claude/
 make validate-agents    # dry-run sync; exits non-zero if out of date (use in CI)
 make new NAME=../path   # scaffold a new project from this baseline

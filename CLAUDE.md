@@ -12,9 +12,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 make setup              # create .venv + install Python dev deps + install CLI (pnpm install in cli/)
 make install            # build CLI and link sync-agents as a global command
 make lint               # ruff lint + format check on tests/
-make test               # run pytest against tests/
-make test TEST=tests/path::node  # run a single test or node
-cd cli && pnpm test     # run the sync-agents CLI tests (vitest) — make test does not cover these
+make test               # run pytest against tests/, then the sync-agents CLI tests (vitest)
+make test TEST=tests/path::node  # run a single pytest test or node (skips CLI tests)
+cd cli && pnpm test     # run only the CLI tests
 make sync-agents        # interactive TUI: distribute agent/ into .cursor/ and .claude/ (workspace = this repo)
 make validate-agents    # dry-run sync — exits non-zero if tool files are out of date
 make hooks              # install git hooks: betterleaks secret scan + block Cursor agent commits

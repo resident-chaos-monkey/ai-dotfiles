@@ -8,7 +8,7 @@ help:
 	@echo "  make install                           Build CLI and link as global 'sync-agents' command"
 	@echo "  make uninstall                         Remove global 'sync-agents' command"
 	@echo "  make lint                              Run ruff lint + format check"
-	@echo "  make test [TEST=path]                  Run pytest (TEST is optional)"
+	@echo "  make test [TEST=path]                  Run pytest + CLI tests (TEST runs only that pytest target)"
 	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
 	@echo "  make install-skills                    Install npx-skills.txt (only when DOTFILES_PROFILE=personal)"
@@ -40,6 +40,7 @@ lint:
 
 test:
 	./scripts/test.sh $(TEST)
+	@if [ -z "$(TEST)" ]; then cd cli && pnpm test; fi
 
 sync-agents:
 	cd cli && pnpm tsx src/index.ts

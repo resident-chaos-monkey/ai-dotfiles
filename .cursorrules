@@ -38,5 +38,6 @@ Production-critical prompts include: `<!-- version: X.Y.Z | updated: YYYY-MM-DD 
 - For risky actions (dependency upgrades, wide refactors, permission changes), ask for confirmation.
 
 ## Tests
-- Python: `make test` or `make test TEST=tests/path::node`. Exit code 5 = no tests collected (OK).
-- TypeScript CLI: `cd cli && pnpm test`.
+- All: `make test` runs pytest, then the TypeScript CLI tests. Pytest exit code 5 = no tests collected (OK).
+- Python only: `make test TEST=tests/path::node`.
+- TypeScript CLI only: `cd cli && pnpm test`.
