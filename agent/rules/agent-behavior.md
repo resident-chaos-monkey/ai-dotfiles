@@ -8,7 +8,7 @@ description: Execution discipline for coding agents — evidence-driven, scoped 
 
 # Global agent behaviour rules
 
-These rules apply across any project. They define how the assistant should work, independent of language, framework, or tool. Distributed to `.cursor/rules/` (Cursor) and `.claude/CLAUDE.md` (Claude Code) by `make sync-agents`.
+These rules apply across any project. They define how the assistant should work, independent of language, framework, or tool. `make sync-agents` writes workspace copies to `.cursor/rules/` and `~/.claude/`, and writes the machine-wide Cursor copies to `~/.cursor/plugins/local/sync-agents/rules/` so every repo on this machine loads them.
 
 ## Inputs and assumptions
 

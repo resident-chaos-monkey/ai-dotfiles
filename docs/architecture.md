@@ -8,7 +8,7 @@ This baseline is intentionally agent-agnostic. Project code lives in `src/`; eve
 - `agent/` — coding-agent config installed into harnesses by `make sync-agents`:
   - `agent/commands/` → `.cursor/commands/`, `.claude/commands/`
   - `agent/mcp/` → `.cursor/mcp.json`, `.mcp.json`
-  - `agent/rules/` → `.cursor/rules/` (Claude reads `AGENTS.md` directly)
+  - `agent/rules/` → `.cursor/rules/` in a workspace, or `~/.cursor/plugins/local/sync-agents/rules/` for every repo on this machine (Claude reads `AGENTS.md` directly)
   - `agent/skills/` → `.cursor/skills/`, `.claude/skills/`
 - `docs/` — stable, human-authored reference. Includes `docs/priming/` (system + developer prompts read by AGENTS.md and consumable as system prompts by any runtime you build).
 

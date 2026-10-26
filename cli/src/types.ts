@@ -29,6 +29,8 @@ export interface AgentSyncState {
   claude?: ToolConfig;
   'cursor-user'?: ToolConfig;
   'claude-user'?: ToolConfig;
+  /** Extra items per machine profile, added when DOTFILES_PROFILE matches the key. */
+  profiles?: Record<string, Partial<Record<ToolTarget, ToolConfig>>>;
 }
 
 export interface SyncResult {

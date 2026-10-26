@@ -16,7 +16,7 @@ describe('catalog scan', () => {
   let tmp: string;
 
   beforeEach(() => {
-    tmp = join(tmpdir(), `catalog-test-${Date.now()}`);
+    tmp = join(tmpdir(), `catalog-test-${Date.now()}-${Math.random().toString(16).slice(2)}`);
     mkdirSync(tmp, { recursive: true });
   });
 

@@ -31,5 +31,16 @@
     "commands": [],
     "skills": [],
     "mcp": []
+  },
+  "profiles": {
+    "personal": {
+      "claude-user": {
+        "rules": [
+          "agent-behavior",
+          "code-conventions",
+          "testing"
+        ]
+      }
+    }
   }
 }

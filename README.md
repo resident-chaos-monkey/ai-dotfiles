@@ -19,7 +19,8 @@ agent/          ← edit config here
     skills/
     mcp/
         │
-        └── sync-agents ──► .cursor/   (project or ~/.cursor/)
+        └── sync-agents ──► .cursor/   (project rules, commands, skills)
+                        ──► ~/.cursor/plugins/local/sync-agents/   (user rules, every repo)
                         ──► .claude/   (project or ~/.claude/)
 ```
 
@@ -51,7 +52,7 @@ The interactive TUI lets you choose what to install and where:
 | Column | Target |
 |--------|--------|
 | `Csr-W` | `.cursor/` in the current project |
-| `Csr-U` | `~/.cursor/` — global, every project |
+| `Csr-U` | Every repo on this machine. Rules go to `~/.cursor/plugins/local/sync-agents/`. Commands and skills stay in `~/.cursor/`. |
 | `Cld-W` | `.claude/` in the current project |
 | `Cld-U` | `~/.claude/` — global, every project |
 
@@ -66,13 +67,25 @@ The interactive TUI lets you choose what to install and where:
 
 Then update `.agent-sync.json` to include the new item and re-run `sync-agents`.
 
+### Machine profiles
+
+`.agent-sync.json` can hold a `profiles` block. When `DOTFILES_PROFILE` matches a profile name, `sync-agents` adds that profile's items to the base selection. Items outside `profiles` sync on every machine.
+
+```json
+"profiles": {
+  "personal": { "claude-user": { "rules": ["agent-behavior", "code-conventions", "testing"] } }
+}
+```
+
+Claude Code is only used on the personal laptop, so its user-level rules live under `profiles.personal`. The TUI edits the base selection only. Edit `profiles` by hand.
+
 ---
 
 ## Third-party skills
 
 `npx-skills.txt` lists global skills installed with `npx skills add`, one `owner/repo@skill` per line. `make install-skills` installs them for every agent `npx skills` detects on the machine.
 
-These are marketplace skills, so they are for personal machines only. `make install-skills` skips unless `DOTFILES_PROFILE=personal` is exported; the dotfiles repo sets that in its gitignored `zsh/local.zsh`. Leave it unset on a work laptop.
+These are marketplace skills, so they are for personal machines only. The `mattpocock/skills` and `find-skills` entries are the Cursor skills used on the personal laptop. `make install-skills` skips unless `DOTFILES_PROFILE=personal` is exported; the dotfiles repo sets that in its gitignored `zsh/local.zsh`. Leave it unset on a work laptop.
 
 Not everything in `npx skills ls -g` belongs in that list. Entries marked `Source: local` were copied in by something else: `sync-agents`, an employer tool, or an installer such as `deja install` (deja-vu itself is a Homebrew formula).
 

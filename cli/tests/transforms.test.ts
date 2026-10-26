@@ -30,6 +30,16 @@ describe('cursor transformFrontmatterForRule', () => {
     expect(out.alwaysApply).toBe(false);
   });
 
+  it('joins a glob list into one comma-separated pattern', () => {
+    const fm = {
+      description: 'A glob rule',
+      globs: ['**/*.py', '**/*.ts', '  ', 1],
+    };
+    const out = transformFrontmatterForRule(fm);
+    expect(out.globs).toBe('**/*.py, **/*.ts');
+    expect(out.alwaysApply).toBe(false);
+  });
+
   it('handles missing description gracefully', () => {
     const fm = { name: 'x', type: 'rule' };
     const out = transformFrontmatterForRule(fm);

@@ -8,7 +8,7 @@ describe('syncMcp', () => {
   let tmp: string;
 
   beforeEach(() => {
-    tmp = join(tmpdir(), `mcp-test-${Date.now()}`);
+    tmp = join(tmpdir(), `mcp-test-${Date.now()}-${Math.random().toString(16).slice(2)}`);
     mkdirSync(tmp, { recursive: true });
   });
 

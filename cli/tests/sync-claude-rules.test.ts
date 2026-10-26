@@ -32,7 +32,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
   let tmp: string;
 
   beforeEach(() => {
-    tmp = join(tmpdir(), `sync-test-${Date.now()}`);
+    tmp = join(tmpdir(), `sync-test-${Date.now()}-${Math.random().toString(16).slice(2)}`);
     mkdirSync(tmp, { recursive: true });
     makeRepo(tmp);
   });
@@ -116,7 +116,7 @@ describe('writeManagedSection', () => {
   let tmp: string;
 
   beforeEach(() => {
-    tmp = join(tmpdir(), `managed-test-${Date.now()}`);
+    tmp = join(tmpdir(), `managed-test-${Date.now()}-${Math.random().toString(16).slice(2)}`);
     mkdirSync(tmp, { recursive: true });
   });
 
@@ -189,7 +189,7 @@ describe('user-level claude-user rules → ~/.claude/ managed section', () => {
   let userDir: string;
 
   beforeEach(() => {
-    const base = join(tmpdir(), `user-sync-test-${Date.now()}`);
+    const base = join(tmpdir(), `user-sync-test-${Date.now()}-${Math.random().toString(16).slice(2)}`);
     tmp = join(base, 'repo');
     userDir = join(base, 'home');
     mkdirSync(tmp, { recursive: true });
@@ -217,6 +217,23 @@ describe('user-level claude-user rules → ~/.claude/ managed section', () => {
     expect(existsSync(join(userDir, '.claude', 'rules', 'my-rule.mdc'))).toBe(true);
     const claudeMd = readFileSync(join(userDir, '.claude', 'CLAUDE.md'), 'utf-8');
     expect(claudeMd).toContain('@rules/my-rule.mdc');
+  });
+
+  it('adds profile items only when that profile is active', () => {
+    writeRule(tmp, 'my-rule');
+    writeAgentSync(tmp, {
+      version: 1,
+      'claude-user': { rules: [], commands: [], skills: [], mcp: [] },
+      profiles: { personal: { 'claude-user': { rules: ['my-rule'] } } },
+    });
+    const rulePath = join(userDir, '.claude', 'rules', 'my-rule.mdc');
+
+    runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir, profile: 'work' });
+    expect(existsSync(rulePath)).toBe(false);
+
+    const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir, profile: 'personal' });
+    expect(result.errors).toEqual([]);
+    expect(existsSync(rulePath)).toBe(true);
   });
 
   it('preserves existing user content in ~/.claude/CLAUDE.md', () => {

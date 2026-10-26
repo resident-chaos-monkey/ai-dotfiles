@@ -68,7 +68,7 @@ describe('prune: removing items cleans up destination files', () => {
   let userDir: string;
 
   beforeEach(() => {
-    const base = join(tmpdir(), `prune-test-${Date.now()}`);
+    const base = join(tmpdir(), `prune-test-${Date.now()}-${Math.random().toString(16).slice(2)}`);
     tmp = join(base, 'repo');
     userDir = join(base, 'home');
     mkdirSync(tmp, { recursive: true });

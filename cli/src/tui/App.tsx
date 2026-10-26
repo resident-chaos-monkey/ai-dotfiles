@@ -102,6 +102,7 @@ function selectionToState(
     'cursor-user': { rules: cursorURules, commands: cursorUCommands, skills: cursorUSkills, mcp: original?.['cursor-user']?.mcp ?? [] },
     claude: { rules: claudeWRules, commands: claudeWCommands, skills: claudeWSkills, mcp: original?.claude?.mcp ?? [] },
     'claude-user': { rules: claudeURules, commands: claudeUCommands, skills: claudeUSkills, mcp: original?.['claude-user']?.mcp ?? [] },
+    ...(original?.profiles ? { profiles: original.profiles } : {}),
   };
 }
 

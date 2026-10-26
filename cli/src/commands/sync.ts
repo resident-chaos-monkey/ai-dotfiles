@@ -1,7 +1,7 @@
 import { join } from 'path';
 import { homedir } from 'os';
-import { existsSync, rmSync } from 'fs';
-import { readState } from '../core/state.js';
+import { existsSync, readdirSync, rmSync } from 'fs';
+import { readState, applyProfile } from '../core/state.js';
 import { scanRules, scanCommands, scanSkills } from '../core/catalog.js';
 import { syncMcp } from '../core/mcp.js';
 import { readManifest, writeManifest } from '../core/manifest.js';
@@ -17,6 +17,8 @@ export interface SyncOptions {
   userDir?: string;
   /** Skip the prune step (default: true — prune is on). */
   prune?: boolean;
+  /** Machine profile whose extra items are added (defaults to $DOTFILES_PROFILE). */
+  profile?: string;
 }
 
 function bucket(result: SyncResult, verb: string, path: string): void {
@@ -193,19 +195,56 @@ function syncClaudeTo(
   }
 }
 
+function syncCursorUserRules(
+  config: ToolConfig,
+  allRules: CatalogItem[],
+  userHome: string,
+  result: SyncResult,
+  dryRun: boolean,
+  prune: boolean,
+): void {
+  const pluginDir = cursor.cursorUserPluginRoot(userHome);
+  const ruleIds = config.rules ?? [];
+  const hasPrior = existsSync(join(pluginDir, '.sync-agents.json'));
+  if (ruleIds.length === 0 && !hasPrior) return;
+
+  syncCursorTo(
+    { rules: ruleIds, commands: [], skills: [], mcp: [] },
+    allRules,
+    [],
+    [],
+    pluginDir,
+    '~/.cursor/plugins/local/sync-agents',
+    result,
+    dryRun,
+    prune,
+  );
+
+  if (ruleIds.length > 0) {
+    const verb = cursor.writeCursorUserPluginManifest(pluginDir, { dryRun });
+    bucket(result, verb, '~/.cursor/plugins/local/sync-agents/.cursor-plugin/plugin.json');
+  }
+
+  const staleRulesDir = join(userHome, '.cursor', 'rules');
+  if (!dryRun && existsSync(staleRulesDir) && readdirSync(staleRulesDir).length === 0) {
+    rmSync(staleRulesDir, { recursive: true });
+  }
+}
+
 export function runSync(opts: SyncOptions): SyncResult {
   const { configRoot, workspaceRoot, check } = opts;
   const userHome = opts.userDir ?? homedir();
   const prune = opts.prune ?? true;
   const result: SyncResult = { created: [], updated: [], unchanged: [], removed: [], errors: [] };
 
-  const state = readState(configRoot);
-  if (!state) {
+  const baseState = readState(configRoot);
+  if (!baseState) {
     result.errors.push(
       'No .agent-sync.json found. Run `make sync-agents` (no args) to launch the picker.',
     );
     return result;
   }
+  const state = applyProfile(baseState, opts.profile ?? process.env.DOTFILES_PROFILE);
 
   const agentDir = join(configRoot, 'agent');
   const allRules = scanRules(agentDir);
@@ -220,8 +259,16 @@ export function runSync(opts: SyncOptions): SyncResult {
     join(workspaceRoot, '.claude'), '.claude', result, check, false, prune);
 
   // ── User-level installs ──────────────────────────────────────────────────────
-  syncCursorTo(state['cursor-user'], allRules, allCommands, allSkills,
+  // Commands and skills in ~/.cursor are loaded. Rules there are not, so user
+  // rules go to a local plugin Cursor reads in every workspace.
+  const cursorUser = state['cursor-user'];
+  syncCursorTo(
+    cursorUser === undefined ? undefined : { ...cursorUser, rules: [] },
+    allRules, allCommands, allSkills,
     join(userHome, '.cursor'), '~/.cursor', result, check, prune);
+  if (cursorUser) {
+    syncCursorUserRules(cursorUser, allRules, userHome, result, check, prune);
+  }
 
   syncClaudeTo(state['claude-user'], allRules, allCommands, allSkills,
     join(userHome, '.claude'), '~/.claude', result, check, true, prune);
