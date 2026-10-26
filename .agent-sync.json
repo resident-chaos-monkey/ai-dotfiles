@@ -27,11 +27,7 @@
     ]
   },
   "claude-user": {
-    "rules": [
-      "agent-behavior",
-      "code-conventions",
-      "testing"
-    ],
+    "rules": [],
     "commands": [],
     "skills": [],
     "mcp": []
