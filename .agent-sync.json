@@ -3,9 +3,7 @@
   "cursor": {
     "rules": [],
     "commands": [],
-    "skills": [
-      "ast-grep"
-    ],
+    "skills": [],
     "mcp": [
       "*"
     ]
@@ -16,32 +14,14 @@
       "code-conventions",
       "testing"
     ],
-    "commands": [
-      "code-review",
-      "create-rule",
-      "generate-agents-md",
-      "generate-rules",
-      "handoff",
-      "raise-pr",
-      "skill-creator",
-      "suggest-skill-from-history",
-      "test-and-fix"
-    ],
-    "skills": [
-      "handoff",
-      "readmify",
-      "skill-creator",
-      "summarize-file",
-      "tdd"
-    ],
+    "commands": [],
+    "skills": [],
     "mcp": []
   },
   "claude": {
     "rules": [],
     "commands": [],
-    "skills": [
-      "ast-grep"
-    ],
+    "skills": [],
     "mcp": [
       "*"
     ]
@@ -52,24 +32,8 @@
       "code-conventions",
       "testing"
     ],
-    "commands": [
-      "code-review",
-      "create-rule",
-      "generate-agents-md",
-      "generate-rules",
-      "handoff",
-      "raise-pr",
-      "skill-creator",
-      "suggest-skill-from-history",
-      "test-and-fix"
-    ],
-    "skills": [
-      "handoff",
-      "readmify",
-      "skill-creator",
-      "summarize-file",
-      "tdd"
-    ],
+    "commands": [],
+    "skills": [],
     "mcp": []
   }
 }

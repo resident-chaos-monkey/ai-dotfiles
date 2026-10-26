@@ -24,6 +24,7 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Test (targeted) | `make test TEST=tests/path::node` |
 | Distribute `agent/` to tool configs | `make sync-agents` |
 | Check tool configs are up to date | `make validate-agents` |
+| Install global `npx skills` | `make install-skills` |
 
 Run targeted tests during a task. Full suite only before final merge.
 
@@ -35,6 +36,7 @@ Run targeted tests during a task. Full suite only before final merge.
 | `agent/` | Source of truth for all coding-agent config: `commands/`, `mcp/`, `rules/`, `skills/` |
 | `docs/` | Stable reference docs, including `priming/system.md` and `priming/developer.md` |
 | `cli/` | TypeScript CLI behind `make sync-agents` (Node 18+, run `pnpm install` in `cli/` first) |
+| `npx-skills.txt` | Global skills installed with `npx skills add`; install with `make install-skills` |
 
 ---
 

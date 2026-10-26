@@ -67,6 +67,14 @@ Then update `.agent-sync.json` to include the new item and re-run `sync-agents`.
 
 ---
 
+## Third-party skills
+
+`npx-skills.txt` lists global skills installed with `npx skills add`, one `owner/repo@skill` per line. `make install-skills` installs them for every agent `npx skills` detects on the machine.
+
+Not everything in `npx skills ls -g` belongs in that list. Entries marked `Source: local` were copied in by something else: `sync-agents`, an employer tool, or an installer such as `deja install` (deja-vu itself is a Homebrew formula).
+
+---
+
 ## Commands
 
 | Command | Description |
@@ -76,6 +84,7 @@ Then update `.agent-sync.json` to include the new item and re-run `sync-agents`.
 | `make uninstall` | Remove global `sync-agents` command |
 | `make sync-agents` | Run interactive TUI (workspace = this repo) |
 | `make validate-agents` | Dry-run sync — exits non-zero if files are out of date |
+| `make install-skills` | Install global skills listed in `npx-skills.txt` |
 | `make lint` | Run linter |
 | `make test` | Run tests |
 
@@ -93,6 +102,7 @@ ai-dotfiles/
 ├─ cli/                     ← sync-agents CLI (TypeScript/Ink)
 ├─ docs/                    ← architecture, conventions, priming
 ├─ .agent-sync.json         ← install manifest (what goes where)
+├─ npx-skills.txt           ← global skills to install with npx skills
 ├─ .claude/                 ← generated — do not edit
 └─ .cursor/                 ← generated — do not edit
 ```

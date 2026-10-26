@@ -1,4 +1,4 @@
-.PHONY: help new setup install uninstall lint test sync-agents validate-agents
+.PHONY: help new setup install uninstall lint test sync-agents validate-agents install-skills
 
 help:
 	@echo "AI Agent Project Baseline commands:"
@@ -10,6 +10,7 @@ help:
 	@echo "  make test [TEST=path]                  Run pytest (TEST is optional)"
 	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
+	@echo "  make install-skills                    Install global skills listed in npx-skills.txt"
 
 new:
 	@if [ -z "$(NAME)" ]; then \
@@ -39,3 +40,8 @@ sync-agents:
 
 validate-agents:
 	cd cli && pnpm tsx src/index.ts sync --check
+
+install-skills:
+	@grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \
+		npx skills add "$$pkg" -g -y || exit 1; \
+	done
