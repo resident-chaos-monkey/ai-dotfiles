@@ -53,5 +53,5 @@ install-skills:
 		exit 0; \
 	fi; \
 	grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \
-		npx skills add "$$pkg" -g -y || exit 1; \
+		npx skills add "$$pkg" -g -y </dev/null || exit 1; \
 	done
