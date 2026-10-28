@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { transformFrontmatterForRule } from '../src/installers/cursor.js';
-import { transformFrontmatterForCommand } from '../src/installers/claude.js';
+import {
+  transformFrontmatterForCommand,
+  transformFrontmatterForRule as transformFrontmatterForClaudeRule,
+} from '../src/installers/claude.js';
 
 describe('cursor transformFrontmatterForRule', () => {
   it('keeps description and sets alwaysApply true when no globs', () => {
@@ -40,6 +43,23 @@ describe('cursor transformFrontmatterForRule', () => {
     expect(out.alwaysApply).toBe(false);
   });
 
+  it('lets a cursor: block override the shared keys', () => {
+    const fm = {
+      description: 'Shared',
+      globs: ['**/*.ts'],
+      cursor: { alwaysApply: true, globs: [], description: 'Cursor only' },
+    };
+    const out = transformFrontmatterForRule(fm);
+    expect(out).toEqual({ description: 'Cursor only', alwaysApply: true });
+  });
+
+  it('ignores a claude: block', () => {
+    const fm = { globs: '**/*.ts', claude: { globs: [] } };
+    const out = transformFrontmatterForRule(fm);
+    expect(out.globs).toBe('**/*.ts');
+    expect(out.claude).toBeUndefined();
+  });
+
   it('handles missing description gracefully', () => {
     const fm = { name: 'x', type: 'rule' };
     const out = transformFrontmatterForRule(fm);
@@ -67,5 +87,27 @@ describe('claude transformFrontmatterForCommand', () => {
     const fm = { name: 'x', type: 'command' };
     const out = transformFrontmatterForCommand(fm);
     expect(Object.keys(out)).toHaveLength(0);
+  });
+});
+
+describe('claude transformFrontmatterForRule', () => {
+  it('returns no frontmatter for a rule without globs', () => {
+    const out = transformFrontmatterForClaudeRule({ description: 'Always on', alwaysApply: true });
+    expect(out).toEqual({});
+  });
+
+  it('turns globs into a paths list', () => {
+    const out = transformFrontmatterForClaudeRule({ globs: '**/*.ts, **/*.py' });
+    expect(out).toEqual({ paths: ['**/*.ts', '**/*.py'] });
+  });
+
+  it('lets a claude: block override the shared globs', () => {
+    const fm = { globs: ['**/*.ts'], claude: { paths: ['src/**'] }, cursor: { globs: [] } };
+    expect(transformFrontmatterForClaudeRule(fm)).toEqual({ paths: ['src/**'] });
+  });
+
+  it('an empty claude.globs makes the rule always load', () => {
+    const fm = { globs: ['**/*.ts'], claude: { globs: [] } };
+    expect(transformFrontmatterForClaudeRule(fm)).toEqual({});
   });
 });

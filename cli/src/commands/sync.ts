@@ -135,21 +135,18 @@ function syncClaudeTo(
   const ruleIds = config?.rules ?? [];
 
   if (perFile) {
-    // User-level: write each rule as a separate .mdc file, then update the
-    // managed section in ~/.claude/CLAUDE.md so Claude Code can load them.
+    // User-level: write each rule as a separate .md file. Claude Code loads
+    // ~/.claude/rules/ by itself, so ~/.claude/CLAUDE.md is left alone.
     const rulesDir = join(baseDir, 'rules');
     for (const id of ruleIds) {
       const item = allRules.find((r) => r.id === id);
       if (!item) { result.errors.push(`${label}.rules: "${id}" not found in agent/rules/`); continue; }
-      const { verb } = cursor.writeRule(item.sourcePath, rulesDir, { dryRun });
-      bucket(result, verb, `${label}/rules/${id}.mdc`);
-      desiredFiles.add(`rules/${id}.mdc`);
+      const { verb } = claude.writeRule(item.sourcePath, rulesDir, { dryRun });
+      bucket(result, verb, `${label}/rules/${id}.md`);
+      desiredFiles.add(`rules/${id}.md`);
     }
-    const installedIds = ruleIds.filter((id) => allRules.some((r) => r.id === id));
-    const claudeMdPath = join(baseDir, 'CLAUDE.md');
-    const verb = claude.writeManagedSection(installedIds, claudeMdPath, { dryRun });
+    const verb = claude.removeManagedSection(join(baseDir, 'CLAUDE.md'), { dryRun });
     if (verb !== 'unchanged') bucket(result, verb, `${label}/CLAUDE.md`);
-    else result.unchanged.push(`${label}/CLAUDE.md`);
   } else {
     // Workspace-level: merge all rules into a single CLAUDE.md (auto-loaded every session)
     const rulePaths: string[] = [];
@@ -241,7 +238,7 @@ export function runSync(opts: SyncOptions): SyncResult {
   const baseState = readState(configRoot);
   if (!baseState) {
     result.errors.push(
-      'No .agent-sync.json found. Run `make sync-agents` (no args) to launch the picker.',
+      'No .agent-sync.json found. Create it in the repo root; see README.md.',
     );
     return result;
   }

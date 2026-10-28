@@ -8,7 +8,13 @@ import {
   statSync,
 } from 'fs';
 import { join, basename, dirname } from 'path';
-import { parseFrontmatter, emitFrontmatter, wrapWithHeader } from '../core/frontmatter.js';
+import {
+  parseFrontmatter,
+  emitFrontmatter,
+  wrapWithHeader,
+  globList,
+  withToolOverrides,
+} from '../core/frontmatter.js';
 import type { SyncVerb } from '../types.js';
 
 /** Local plugin Cursor loads in every workspace. `~/.cursor/rules` is not. */
@@ -98,23 +104,14 @@ function copyDir(sourceDir: string, targetDir: string): void {
 
 /** Cursor accepts several glob patterns as one comma-separated string. */
 export function normalizeGlobs(globs: unknown): string | undefined {
-  if (typeof globs === 'string') {
-    const trimmed = globs.trim();
-    return trimmed.length > 0 ? trimmed : undefined;
-  }
-  if (Array.isArray(globs)) {
-    const parts = globs
-      .filter((item): item is string => typeof item === 'string')
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
-    return parts.length > 0 ? parts.join(', ') : undefined;
-  }
-  return undefined;
+  const parts = globList(globs);
+  return parts.length > 0 ? parts.join(', ') : undefined;
 }
 
 export function transformFrontmatterForRule(
-  frontmatter: Record<string, unknown>,
+  source: Record<string, unknown>,
 ): Record<string, unknown> {
+  const frontmatter = withToolOverrides(source, 'cursor');
   const out: Record<string, unknown> = {};
   if (typeof frontmatter.description === 'string') {
     out.description = frontmatter.description;

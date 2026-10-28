@@ -50,17 +50,17 @@ On a personal machine, export `DOTFILES_PROFILE=personal` before you sync or ins
 
 ```bash
 cd ~/Code/some-project
-sync-agents
+sync-agents sync
 ```
 
-The interactive TUI lets you choose what to install and where:
+`.agent-sync.json` chooses what to install and where. Edit it by hand, then run `sync-agents sync`. `sync-agents list` shows every item and the scopes it syncs to. `sync-agents doctor` checks the file for mistakes.
 
-| Column | Target |
+| Scope (`.agent-sync.json` key) | Target |
 |--------|--------|
-| `Csr-W` | `.cursor/` in the current project |
-| `Csr-U` | Every repo on this machine. Rules go to `~/.cursor/plugins/local/sync-agents/`. Commands and skills stay in `~/.cursor/`. |
-| `Cld-W` | `.claude/` in the current project |
-| `Cld-U` | `~/.claude/` — global, every project. Rules go to `~/.claude/rules/` and are imported from `~/.claude/CLAUDE.md`. |
+| `cursor` | `.cursor/` in the current project |
+| `cursor-user` | Every repo on this machine. Rules go to `~/.cursor/plugins/local/sync-agents/`. Commands and skills stay in `~/.cursor/`. |
+| `claude` | `.claude/` in the current project |
+| `claude-user` | `~/.claude/` — global, every project. Rules go to `~/.claude/rules/*.md`, which Claude Code loads by itself. A rule with `globs` gets `paths:` frontmatter, so it loads only for matching files. `~/.claude/CLAUDE.md` is not touched. |
 
 **3. Add your own config**
 
@@ -71,7 +71,7 @@ The interactive TUI lets you choose what to install and where:
 | Skills | `agent/skills/<name>/SKILL.md` |
 | MCP servers | `agent/mcp/mcp.dev.json` |
 
-Then update `.agent-sync.json` to include the new item and re-run `sync-agents`.
+Then update `.agent-sync.json` to include the new item  and run `make sync-agents`. Run `make doctor` to check for typos in `.agent-sync.json` and bad rule frontmatter.
 
 ### Machine profiles
 
@@ -83,7 +83,7 @@ Then update `.agent-sync.json` to include the new item and re-run `sync-agents`.
 }
 ```
 
-Claude Code is only used on the personal laptop, so its user-level rules live under `profiles.personal`. The TUI edits the base selection only. Edit `profiles` by hand.
+Claude Code is only used on the personal laptop, so its user-level rules live under `profiles.personal`. `make list-agents` marks profile-only items with `P`.
 
 ---
 
@@ -108,8 +108,10 @@ Not everything in `npx skills ls -g` belongs in that list. Entries marked `Sourc
 | `make hooks` | Install git hooks: betterleaks secret scan, and a `commit-msg` check that rejects commits co-authored by an AI coding agent (Cursor, Claude, Copilot, Codex, Aider, Devin, Jules, Gemini, Windsurf) |
 | `make install` | Build CLI and link `sync-agents` as a global command |
 | `make uninstall` | Remove global `sync-agents` command |
-| `make sync-agents` | Run interactive TUI (workspace = this repo) |
+| `make sync-agents` | Sync from `.agent-sync.json` without prompts (workspace = this repo) |
+| `make list-agents` | Show each `agent/` item and which scopes it syncs to (profile applied) |
 | `make validate-agents` | Dry-run sync — exits non-zero if files are out of date |
+| `make doctor` | Read-only check of `.agent-sync.json`, `agent/` frontmatter and MCP target files |
 | `make install-skills` | Install `npx-skills.txt` and symlink those skills into `~/.cursor/skills` (only when `DOTFILES_PROFILE=personal`) |
 | `make lint` | Run ruff on `tests/` |
 | `make test` | Run pytest on `tests/` (empty for now), then the `sync-agents` CLI tests (vitest) |
@@ -125,7 +127,7 @@ ai-dotfiles/
 │   ├─ mcp/
 │   ├─ rules/
 │   └─ skills/
-├─ cli/                     ← sync-agents CLI (TypeScript/Ink) and its tests
+├─ cli/                     ← sync-agents CLI (TypeScript) and its tests
 ├─ docs/                    ← architecture, conventions, priming
 ├─ scripts/                 ← setup, lint, test, new-project helpers
 ├─ tests/                   ← Python tests (empty)

@@ -27,10 +27,11 @@ function mergeIntoTarget(
 ): void {
   let existing: McpConfig = {};
   if (existsSync(targetPath)) {
+    // Never overwrite a file we cannot read: ~/.claude.json holds far more than MCP servers.
     try {
       existing = JSON.parse(readFileSync(targetPath, 'utf-8')) as McpConfig;
-    } catch {
-      existing = {};
+    } catch (err) {
+      throw new Error(`${targetPath} is not valid JSON, left unchanged: ${(err as Error).message}`);
     }
   }
   const merged: McpConfig = {
@@ -51,10 +52,10 @@ export function getWorkspaceMcpPaths(workspaceRoot: string): { cursor: string; c
   };
 }
 
-export function getUserMcpPaths(): { cursor: string; claude: string } {
+export function getUserMcpPaths(userHome = homedir()): { cursor: string; claude: string } {
   return {
-    cursor: join(homedir(), '.cursor', 'mcp.json'),
-    claude: join(homedir(), '.claude.json'),
+    cursor: join(userHome, '.cursor', 'mcp.json'),
+    claude: join(userHome, '.claude.json'),
   };
 }
 

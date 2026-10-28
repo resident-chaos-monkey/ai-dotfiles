@@ -7,7 +7,13 @@ import {
   rmSync,
 } from 'fs';
 import { join, basename, dirname } from 'path';
-import { parseFrontmatter, emitFrontmatter, wrapWithHeader } from '../core/frontmatter.js';
+import {
+  parseFrontmatter,
+  emitFrontmatter,
+  wrapWithHeader,
+  globList,
+  withToolOverrides,
+} from '../core/frontmatter.js';
 import type { SyncVerb } from '../types.js';
 
 interface WriteOptions {
@@ -111,50 +117,51 @@ export function writeCommand(
   return { id, verb: writeFile(targetPath, output, opts.dryRun ?? false) };
 }
 
-const MANAGED_BEGIN = '<!-- sync-agents:begin -->';
+/** Claude Code loads `.md` files in `rules/` by itself. `paths` limits a rule to matching files. */
+export function transformFrontmatterForRule(
+  source: Record<string, unknown>,
+): Record<string, unknown> {
+  const frontmatter = withToolOverrides(source, 'claude');
+  const paths = globList(frontmatter.paths ?? frontmatter.globs);
+  return paths.length > 0 ? { paths } : {};
+}
+
+export function writeRule(
+  sourcePath: string,
+  targetDir: string,
+  opts: WriteOptions = {},
+): { id: string; verb: SyncVerb } {
+  const { frontmatter, body } = parseFrontmatter(readFileSync(sourcePath, 'utf-8'));
+  const id = basename(sourcePath, '.md');
+  const targetPath = join(targetDir, `${id}.md`);
+
+  const transformedFm = transformFrontmatterForRule(frontmatter);
+  const hasPaths = Object.keys(transformedFm).length > 0;
+  const output = wrapWithHeader(hasPaths ? emitFrontmatter(transformedFm, body) : body);
+
+  return { id, verb: writeFile(targetPath, output, opts.dryRun ?? false) };
+}
+
+/** Older syncs imported `rules/*.mdc` from this block in ~/.claude/CLAUDE.md. */
+export const MANAGED_BEGIN = '<!-- sync-agents:begin -->';
 const MANAGED_END = '<!-- sync-agents:end -->';
 
-export function writeManagedSection(
-  ruleIds: string[],
+/** Removes the old import block. Content outside the block is kept. */
+export function removeManagedSection(
   claudeMdPath: string,
   opts: WriteOptions = {},
 ): SyncVerb {
-  const existing = existsSync(claudeMdPath) ? readFileSync(claudeMdPath, 'utf-8') : '';
-
-  const block =
-    ruleIds.length === 0
-      ? ''
-      : [
-          MANAGED_BEGIN,
-          ...ruleIds.map((id) => `@rules/${id}.mdc`),
-          MANAGED_END,
-        ].join('\n') + '\n';
-
-  let output: string;
+  if (!existsSync(claudeMdPath)) return 'unchanged';
+  const existing = readFileSync(claudeMdPath, 'utf-8');
   const beginIdx = existing.indexOf(MANAGED_BEGIN);
   const endIdx = existing.indexOf(MANAGED_END);
+  if (beginIdx === -1 || endIdx < beginIdx) return 'unchanged';
 
-  if (beginIdx !== -1 && endIdx !== -1 && endIdx > beginIdx) {
-    // Replace existing managed block
-    const before = existing.slice(0, beginIdx);
-    const after = existing.slice(endIdx + MANAGED_END.length).replace(/^\n/, '');
-    output = block
-      ? before + block + (after.length > 0 ? '\n' + after : after)
-      : (before + after).replace(/\n{3,}/g, '\n\n').trimEnd() + (before + after ? '\n' : '');
-  } else if (block) {
-    // Prepend managed block to any existing user content
-    output = existing.length > 0 ? block + '\n' + existing : block;
-  } else {
-    // No block needed, nothing to change
-    output = existing;
-  }
-
-  if (output === existing) return 'unchanged';
-  if (!opts.dryRun) {
-    mkdirSync(dirname(claudeMdPath), { recursive: true });
-    writeFileSync(claudeMdPath, output, 'utf-8');
-  }
-  return existing.length === 0 ? 'created' : 'updated';
+  const before = existing.slice(0, beginIdx);
+  const after = existing.slice(endIdx + MANAGED_END.length);
+  const rest = (before + after).replace(/\n{3,}/g, '\n\n').trim();
+  if (!opts.dryRun) writeFileSync(claudeMdPath, rest ? rest + '\n' : '', 'utf-8');
+  return 'updated';
 }
 
 export function writeSkill(

@@ -88,11 +88,3 @@ export function scanSkills(agentDir: string): CatalogItem[] {
       };
     });
 }
-
-export function scanAll(agentDir: string): CatalogItem[] {
-  return [
-    ...scanRules(agentDir),
-    ...scanCommands(agentDir),
-    ...scanSkills(agentDir),
-  ];
-}

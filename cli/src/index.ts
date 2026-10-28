@@ -5,6 +5,8 @@ import { resolve, join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { homedir } from 'os';
 import { runSync } from './commands/sync.js';
+import { runDoctor } from './commands/doctor.js';
+import { runList, formatList } from './commands/list.js';
 import { asSyncPaths, readCursorSkillLinks } from './core/link-cursor-skills.js';
 import type { SyncResult } from './types.js';
 
@@ -70,6 +72,31 @@ program
   });
 
 program
+  .command('list')
+  .description('Show every agent/ item and which scopes it syncs to (read-only)')
+  .action(() => {
+    const result = runList({ configRoot });
+    if (result.error) {
+      console.error(`sync-agents list: ${result.error}`);
+      process.exit(1);
+    }
+    console.log(formatList(result));
+  });
+
+program
+  .command('doctor')
+  .description('Check .agent-sync.json, agent/ frontmatter and MCP targets for mistakes (read-only)')
+  .action(() => {
+    const { errors, warnings } = runDoctor({ configRoot, workspaceRoot });
+    if (warnings.length) console.log(`Warnings:\n  ${warnings.join('\n  ')}`);
+    if (errors.length) {
+      console.error(`Errors:\n  ${errors.join('\n  ')}`);
+      process.exit(1);
+    }
+    console.log(`sync-agents doctor: no errors${warnings.length ? `, ${warnings.length} warning(s)` : ''}`);
+  });
+
+program
   .command('link-cursor-skills')
   .description('Symlink npx-skills.txt entries from ~/.agents/skills into ~/.cursor/skills')
   .action(() => {
@@ -87,12 +114,5 @@ program
     reportSyncResult(asSyncPaths(linked), false);
   });
 
-// No subcommand → launch interactive TUI
-if (process.argv.length === 2) {
-  const { render } = await import('ink');
-  const React = (await import('react')).default;
-  const { App } = await import('./tui/App.js');
-  render(React.createElement(App, { configRoot, workspaceRoot }));
-} else {
-  program.parse();
-}
+if (process.argv.length === 2) program.help();
+program.parse();

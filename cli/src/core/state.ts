@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import type { AgentSyncState, ToolConfig, ToolTarget } from '../types.js';
 
@@ -12,11 +12,6 @@ export function readState(repoRoot: string): AgentSyncState | null {
   } catch (err) {
     throw new Error(`Failed to parse ${STATE_FILE}: ${(err as Error).message}`);
   }
-}
-
-export function writeState(repoRoot: string, state: AgentSyncState): void {
-  const path = join(repoRoot, STATE_FILE);
-  writeFileSync(path, JSON.stringify(state, null, 2) + '\n', 'utf-8');
 }
 
 const TARGETS: ToolTarget[] = ['cursor', 'cursor-user', 'claude', 'claude-user'];

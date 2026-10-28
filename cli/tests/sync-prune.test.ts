@@ -81,23 +81,23 @@ describe('prune: removing items cleans up destination files', () => {
     return runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir });
   }
 
-  it('removes a claude-user rule .mdc when unticked', () => {
+  it('removes a claude-user rule .md when unticked', () => {
     writeRule(tmp, 'rule-a');
     writeRule(tmp, 'rule-b');
     sync(userState(['rule-a', 'rule-b']));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.mdc'))).toBe(true);
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.md'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.md'))).toBe(true);
 
     const result = sync(userState(['rule-a']));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.mdc'))).toBe(true);
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.mdc'))).toBe(false);
-    expect(result.removed).toContain('~/.claude/rules/rule-b.mdc');
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.md'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.md'))).toBe(false);
+    expect(result.removed).toContain('~/.claude/rules/rule-b.md');
   });
 
   it('removes old file and creates new file when rule is renamed', () => {
     writeRule(tmp, 'old-rule');
     sync(userState(['old-rule']));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'old-rule.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'old-rule.md'))).toBe(true);
 
     // Rename source file
     const oldPath = join(tmp, 'agent', 'rules', 'old-rule.md');
@@ -105,10 +105,10 @@ describe('prune: removing items cleans up destination files', () => {
     writeFileSync(newPath, readFileSync(oldPath));
 
     const result = sync(userState(['new-rule']));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'new-rule.mdc'))).toBe(true);
-    expect(existsSync(join(userDir, '.claude', 'rules', 'old-rule.mdc'))).toBe(false);
-    expect(result.removed).toContain('~/.claude/rules/old-rule.mdc');
-    expect(result.created).toContain('~/.claude/rules/new-rule.mdc');
+    expect(existsSync(join(userDir, '.claude', 'rules', 'new-rule.md'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'old-rule.md'))).toBe(false);
+    expect(result.removed).toContain('~/.claude/rules/old-rule.md');
+    expect(result.created).toContain('~/.claude/rules/new-rule.md');
   });
 
   it('removes a cursor workspace command when unticked', () => {
@@ -142,51 +142,51 @@ describe('prune: removing items cleans up destination files', () => {
     sync(userState(['rule-a']));
 
     // User creates their own file outside the manifest
-    writeFileSync(join(userDir, '.claude', 'rules', 'manual.mdc'), '# manual\n');
+    writeFileSync(join(userDir, '.claude', 'rules', 'manual.md'), '# manual\n');
 
     sync(userState(['rule-a']));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'manual.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'manual.md'))).toBe(true);
   });
 
   it('--check mode reports removed paths and does not delete them', () => {
     writeRule(tmp, 'rule-a');
     writeRule(tmp, 'rule-b');
     sync(userState(['rule-a', 'rule-b']));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.md'))).toBe(true);
 
     writeAgentSync(tmp, userState(['rule-a']));
     const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: true, userDir });
-    expect(result.removed).toContain('~/.claude/rules/rule-b.mdc');
+    expect(result.removed).toContain('~/.claude/rules/rule-b.md');
     // File must still be there — check mode is read-only
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.md'))).toBe(true);
   });
 
   it('does not prune anything on first run with no manifest', () => {
     // Manually plant a stale file before any sync
     mkdirSync(join(userDir, '.claude', 'rules'), { recursive: true });
-    writeFileSync(join(userDir, '.claude', 'rules', 'stale.mdc'), '# stale\n');
+    writeFileSync(join(userDir, '.claude', 'rules', 'stale.md'), '# stale\n');
 
     writeRule(tmp, 'rule-a');
     const result = sync(userState(['rule-a']));
 
-    expect(existsSync(join(userDir, '.claude', 'rules', 'stale.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'stale.md'))).toBe(true);
     expect(result.removed).toHaveLength(0);
   });
 
   it('prunes all tracked files when config has empty arrays', () => {
     writeRule(tmp, 'rule-a');
     sync(userState(['rule-a']));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.md'))).toBe(true);
 
     const result = sync(userState([]));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.mdc'))).toBe(false);
-    expect(result.removed).toContain('~/.claude/rules/rule-a.mdc');
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.md'))).toBe(false);
+    expect(result.removed).toContain('~/.claude/rules/rule-a.md');
   });
 
   it('does not prune when scope key is absent from .agent-sync.json', () => {
     writeRule(tmp, 'rule-a');
     sync(userState(['rule-a']));
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.md'))).toBe(true);
 
     // Sync with 'claude-user' key entirely absent
     writeAgentSync(tmp, {
@@ -196,7 +196,7 @@ describe('prune: removing items cleans up destination files', () => {
     });
     const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir });
 
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-a.md'))).toBe(true);
     expect(result.removed).toHaveLength(0);
   });
 
@@ -210,10 +210,10 @@ describe('prune: removing items cleans up destination files', () => {
     runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir, prune: false });
 
     // Orphan is preserved
-    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.mdc'))).toBe(true);
+    expect(existsSync(join(userDir, '.claude', 'rules', 'rule-b.md'))).toBe(true);
     // Manifest still shows both (unchanged because prune was skipped)
     const manifest = readManifest(join(userDir, '.claude'));
-    expect(manifest.files).toContain('rules/rule-b.mdc');
+    expect(manifest.files).toContain('rules/rule-b.md');
   });
 
   it('updates manifest after each sync', () => {
@@ -222,13 +222,13 @@ describe('prune: removing items cleans up destination files', () => {
     sync(userState(['rule-a', 'rule-b']));
 
     let manifest = readManifest(join(userDir, '.claude'));
-    expect(manifest.files).toContain('rules/rule-a.mdc');
-    expect(manifest.files).toContain('rules/rule-b.mdc');
+    expect(manifest.files).toContain('rules/rule-a.md');
+    expect(manifest.files).toContain('rules/rule-b.md');
 
     sync(userState(['rule-a']));
     manifest = readManifest(join(userDir, '.claude'));
-    expect(manifest.files).toContain('rules/rule-a.mdc');
-    expect(manifest.files).not.toContain('rules/rule-b.mdc');
+    expect(manifest.files).toContain('rules/rule-a.md');
+    expect(manifest.files).not.toContain('rules/rule-b.md');
   });
 
   it('manifest is written under .sync-agents.json at scope base', () => {
@@ -238,6 +238,6 @@ describe('prune: removing items cleans up destination files', () => {
     expect(existsSync(manifestPath)).toBe(true);
     const raw = JSON.parse(readFileSync(manifestPath, 'utf-8'));
     expect(raw.version).toBe(1);
-    expect(raw.files).toContain('rules/rule-a.mdc');
+    expect(raw.files).toContain('rules/rule-a.md');
   });
 });

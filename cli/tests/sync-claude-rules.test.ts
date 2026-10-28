@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { runSync } from '../src/commands/sync.js';
-import { writeManagedSection } from '../src/installers/claude.js';
+import { removeManagedSection } from '../src/installers/claude.js';
 
 function makeRepo(base: string): string {
   mkdirSync(join(base, 'agent', 'rules'), { recursive: true });
@@ -112,7 +112,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
   });
 });
 
-describe('writeManagedSection', () => {
+describe('removeManagedSection', () => {
   let tmp: string;
 
   beforeEach(() => {
@@ -120,71 +120,40 @@ describe('writeManagedSection', () => {
     mkdirSync(tmp, { recursive: true });
   });
 
-  it('creates CLAUDE.md with managed block when file does not exist', () => {
-    const target = join(tmp, 'CLAUDE.md');
-    const verb = writeManagedSection(['rule-a', 'rule-b'], target);
+  const block = '<!-- sync-agents:begin -->\n@rules/rule-a.mdc\n<!-- sync-agents:end -->\n';
 
-    expect(verb).toBe('created');
-    const content = readFileSync(target, 'utf-8');
-    expect(content).toContain('<!-- sync-agents:begin -->');
-    expect(content).toContain('@rules/rule-a.mdc');
-    expect(content).toContain('@rules/rule-b.mdc');
-    expect(content).toContain('<!-- sync-agents:end -->');
+  it('removes the old import block and keeps user content', () => {
+    const target = join(tmp, 'CLAUDE.md');
+    writeFileSync(target, `${block}\nMy notes.\n`);
+
+    expect(removeManagedSection(target)).toBe('updated');
+    expect(readFileSync(target, 'utf-8')).toBe('My notes.\n');
   });
 
-  it('preserves user content outside the managed block', () => {
-    const target = join(tmp, 'CLAUDE.md');
-    writeFileSync(target, 'My custom instructions.\n');
-
-    writeManagedSection(['rule-a'], target);
-
-    const content = readFileSync(target, 'utf-8');
-    expect(content).toContain('My custom instructions.');
-    expect(content).toContain('@rules/rule-a.mdc');
-  });
-
-  it('replaces existing managed block without duplicating it', () => {
-    const target = join(tmp, 'CLAUDE.md');
-    writeManagedSection(['rule-a'], target);
-    writeManagedSection(['rule-a', 'rule-b'], target);
-
-    const content = readFileSync(target, 'utf-8');
-    const beginCount = (content.match(/<!-- sync-agents:begin -->/g) ?? []).length;
-    expect(beginCount).toBe(1);
-    expect(content).toContain('@rules/rule-b.mdc');
-  });
-
-  it('is idempotent', () => {
-    const target = join(tmp, 'CLAUDE.md');
-    writeManagedSection(['rule-a'], target);
-    const after1 = readFileSync(target, 'utf-8');
-    const verb = writeManagedSection(['rule-a'], target);
-
-    expect(verb).toBe('unchanged');
-    expect(readFileSync(target, 'utf-8')).toBe(after1);
-  });
-
-  it('removes managed block when rule list is empty', () => {
+  it('leaves a file without the block unchanged', () => {
     const target = join(tmp, 'CLAUDE.md');
     writeFileSync(target, 'My notes.\n');
-    writeManagedSection(['rule-a'], target);
-    writeManagedSection([], target);
 
-    const content = readFileSync(target, 'utf-8');
-    expect(content).not.toContain('sync-agents:begin');
-    expect(content).toContain('My notes.');
+    expect(removeManagedSection(target)).toBe('unchanged');
+    expect(readFileSync(target, 'utf-8')).toBe('My notes.\n');
+  });
+
+  it('does nothing when the file does not exist', () => {
+    const target = join(tmp, 'CLAUDE.md');
+    expect(removeManagedSection(target)).toBe('unchanged');
+    expect(existsSync(target)).toBe(false);
   });
 
   it('check mode does not write the file', () => {
     const target = join(tmp, 'CLAUDE.md');
-    const verb = writeManagedSection(['rule-a'], target, { dryRun: true });
+    writeFileSync(target, block);
 
-    expect(verb).toBe('created');
-    expect(existsSync(target)).toBe(false);
+    expect(removeManagedSection(target, { dryRun: true })).toBe('updated');
+    expect(readFileSync(target, 'utf-8')).toBe(block);
   });
 });
 
-describe('user-level claude-user rules → ~/.claude/ managed section', () => {
+describe('user-level claude-user rules → ~/.claude/rules/*.md', () => {
   let tmp: string;
   let userDir: string;
 
@@ -207,16 +176,55 @@ describe('user-level claude-user rules → ~/.claude/ managed section', () => {
     });
   }
 
-  it('writes .mdc files and managed section in CLAUDE.md', () => {
+  it('writes .md files and does not touch ~/.claude/CLAUDE.md', () => {
     writeRule(tmp, 'my-rule');
     agentSync(['my-rule']);
 
     const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir });
 
     expect(result.errors).toEqual([]);
-    expect(existsSync(join(userDir, '.claude', 'rules', 'my-rule.mdc'))).toBe(true);
-    const claudeMd = readFileSync(join(userDir, '.claude', 'CLAUDE.md'), 'utf-8');
-    expect(claudeMd).toContain('@rules/my-rule.mdc');
+    const content = readFileSync(join(userDir, '.claude', 'rules', 'my-rule.md'), 'utf-8');
+    expect(content).toContain('Rule body.');
+    expect(content).not.toContain('alwaysApply');
+    expect(existsSync(join(userDir, '.claude', 'CLAUDE.md'))).toBe(false);
+  });
+
+  it('turns globs into Claude paths frontmatter', () => {
+    writeFileSync(
+      join(tmp, 'agent', 'rules', 'scoped.md'),
+      '---\nname: scoped\ndescription: Scoped\nglobs:\n  - "**/*.ts"\n  - "**/*.py"\n---\n\nBody.\n',
+    );
+    agentSync(['scoped']);
+
+    runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir });
+
+    const content = readFileSync(join(userDir, '.claude', 'rules', 'scoped.md'), 'utf-8');
+    expect(content.startsWith('---\npaths:\n  - "**/*.ts"\n  - "**/*.py"\n---\n')).toBe(true);
+    expect(content).not.toContain('globs');
+  });
+
+  it('migrates an old .mdc install: prunes the .mdc file and removes the import block', () => {
+    writeRule(tmp, 'my-rule');
+    agentSync(['my-rule']);
+    const claudeDir = join(userDir, '.claude');
+    mkdirSync(join(claudeDir, 'rules'), { recursive: true });
+    writeFileSync(join(claudeDir, 'rules', 'my-rule.mdc'), 'old');
+    writeFileSync(
+      join(claudeDir, '.sync-agents.json'),
+      JSON.stringify({ version: 1, files: ['rules/my-rule.mdc'], dirs: [] }),
+    );
+    writeFileSync(
+      join(claudeDir, 'CLAUDE.md'),
+      '<!-- sync-agents:begin -->\n@rules/my-rule.mdc\n<!-- sync-agents:end -->\n\nMy notes.\n',
+    );
+
+    const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir });
+
+    expect(result.errors).toEqual([]);
+    expect(result.removed).toContain('~/.claude/rules/my-rule.mdc');
+    expect(existsSync(join(claudeDir, 'rules', 'my-rule.mdc'))).toBe(false);
+    expect(existsSync(join(claudeDir, 'rules', 'my-rule.md'))).toBe(true);
+    expect(readFileSync(join(claudeDir, 'CLAUDE.md'), 'utf-8')).toBe('My notes.\n');
   });
 
   it('adds profile items only when that profile is active', () => {
@@ -226,7 +234,7 @@ describe('user-level claude-user rules → ~/.claude/ managed section', () => {
       'claude-user': { rules: [], commands: [], skills: [], mcp: [] },
       profiles: { personal: { 'claude-user': { rules: ['my-rule'] } } },
     });
-    const rulePath = join(userDir, '.claude', 'rules', 'my-rule.mdc');
+    const rulePath = join(userDir, '.claude', 'rules', 'my-rule.md');
 
     runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir, profile: 'work' });
     expect(existsSync(rulePath)).toBe(false);
@@ -236,27 +244,13 @@ describe('user-level claude-user rules → ~/.claude/ managed section', () => {
     expect(existsSync(rulePath)).toBe(true);
   });
 
-  it('preserves existing user content in ~/.claude/CLAUDE.md', () => {
-    mkdirSync(join(userDir, '.claude'), { recursive: true });
-    writeFileSync(join(userDir, '.claude', 'CLAUDE.md'), 'My personal notes.\n');
-    writeRule(tmp, 'my-rule');
-    agentSync(['my-rule']);
-
-    runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir });
-
-    const content = readFileSync(join(userDir, '.claude', 'CLAUDE.md'), 'utf-8');
-    expect(content).toContain('My personal notes.');
-    expect(content).toContain('@rules/my-rule.mdc');
-  });
-
-  it('check mode reports CLAUDE.md as created without writing it', () => {
+  it('check mode reports the rule as created without writing it', () => {
     writeRule(tmp, 'my-rule');
     agentSync(['my-rule']);
 
     const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: true, userDir });
 
-    expect(result.created).toContain('~/.claude/CLAUDE.md');
-    expect(existsSync(join(userDir, '.claude', 'CLAUDE.md'))).toBe(false);
+    expect(result.created).toContain('~/.claude/rules/my-rule.md');
+    expect(existsSync(join(userDir, '.claude', 'rules', 'my-rule.md'))).toBe(false);
   });
 });
-

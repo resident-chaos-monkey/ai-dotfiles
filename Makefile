@@ -1,4 +1,4 @@
-.PHONY: help new setup hooks install uninstall lint test sync-agents validate-agents install-skills
+.PHONY: help new setup hooks install uninstall lint test sync-agents list-agents validate-agents doctor install-skills
 
 help:
 	@echo "AI Agent Project Baseline commands:"
@@ -9,8 +9,10 @@ help:
 	@echo "  make uninstall                         Remove global 'sync-agents' command"
 	@echo "  make lint                              Run ruff lint + format check"
 	@echo "  make test [TEST=path]                  Run pytest + CLI tests (TEST runs only that pytest target)"
-	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/"
+	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/ (no prompts)"
+	@echo "  make list-agents                       Show each agent/ item and which scopes it syncs to"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
+	@echo "  make doctor                            Check .agent-sync.json, agent/ frontmatter and MCP files for mistakes"
 	@echo "  make install-skills                    Install npx-skills.txt and link them into ~/.cursor/skills (personal profile only)"
 
 new:
@@ -43,10 +45,16 @@ test:
 	@if [ -z "$(TEST)" ]; then cd cli && pnpm test; fi
 
 sync-agents:
-	cd cli && pnpm tsx src/index.ts
+	cd cli && pnpm tsx src/index.ts sync
+
+list-agents:
+	cd cli && pnpm tsx src/index.ts list
 
 validate-agents:
 	cd cli && pnpm tsx src/index.ts sync --check
+
+doctor:
+	cd cli && pnpm tsx src/index.ts doctor
 
 install-skills:
 	@if [ "$$DOTFILES_PROFILE" != "personal" ]; then \

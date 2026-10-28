@@ -24,6 +24,25 @@ export function parseFrontmatter(content: string): ParsedFile {
   return { frontmatter, body };
 }
 
+/** Glob patterns as a list. Accepts a YAML list or one comma-separated string. */
+export function globList(globs: unknown): string[] {
+  const items = typeof globs === 'string' ? globs.split(',') : Array.isArray(globs) ? globs : [];
+  return items
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+/** A rule's `cursor:` or `claude:` block overrides the shared keys for that tool only. */
+export function withToolOverrides(
+  frontmatter: Record<string, unknown>,
+  tool: 'cursor' | 'claude',
+): Record<string, unknown> {
+  const block = frontmatter[tool];
+  if (!block || typeof block !== 'object' || Array.isArray(block)) return frontmatter;
+  return { ...frontmatter, ...(block as Record<string, unknown>) };
+}
+
 export function emitFrontmatter(
   frontmatter: Record<string, unknown>,
   body: string,

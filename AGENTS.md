@@ -24,8 +24,10 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Test (full: pytest + CLI) | `make test` |
 | Test (targeted pytest) | `make test TEST=tests/path::node` |
 | Test the sync-agents CLI only | `cd cli && pnpm test` |
-| Distribute `agent/` to tool configs | `make sync-agents` |
+| Distribute `agent/` to tool configs (no prompts) | `make sync-agents` |
+| Show which scopes each `agent/` item syncs to | `make list-agents` |
 | Check tool configs are up to date | `make validate-agents` |
+| Check `.agent-sync.json` and `agent/` frontmatter for mistakes | `make doctor` |
 | Install global `npx skills` and link them into `~/.cursor/skills` (personal machines only) | `make install-skills` |
 
 Run targeted tests during a task. Full suite only before final merge.
