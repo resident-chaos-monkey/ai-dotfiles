@@ -74,12 +74,20 @@ describe('syncMcp', () => {
     expect(result).toBeNull();
   });
 
-  it('handles missing mcp.dev.json gracefully (no servers)', () => {
-    // No source file — should write empty mcpServers
-    syncMcp(tmp, ['*']);
-    const cursorMcp = JSON.parse(
-      readFileSync(join(tmp, '.cursor', 'mcp.json'), 'utf-8'),
-    );
-    expect(cursorMcp.mcpServers).toEqual({});
+  it('writes no files when there are no servers to merge', () => {
+    // No source file, so "*" matches nothing
+    expect(syncMcp(tmp, ['*'])).toBeNull();
+    expect(existsSync(join(tmp, '.cursor', 'mcp.json'))).toBe(false);
+    expect(existsSync(join(tmp, '.mcp.json'))).toBe(false);
+  });
+
+  it('leaves an existing target untouched when the filter matches no server', () => {
+    const sourceDir = join(tmp, 'agent', 'mcp');
+    mkdirSync(sourceDir, { recursive: true });
+    writeFileSync(join(sourceDir, 'mcp.dev.json'), JSON.stringify({ servers: { a: { command: 'x' } } }));
+    writeFileSync(join(tmp, '.mcp.json'), '{"mcpServers":{"mine":{}}}');
+
+    expect(syncMcp(tmp, ['other'])).toBeNull();
+    expect(readFileSync(join(tmp, '.mcp.json'), 'utf-8')).toBe('{"mcpServers":{"mine":{}}}');
   });
 });

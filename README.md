@@ -115,7 +115,7 @@ This file selects the items for each scope. It has one block for each scope and 
 }
 ```
 
-Each list holds item IDs. An ID is the file name or the folder name without the extension. `"mcp": ["*"]` selects every server in `mcp.dev.json`. If a scope key is absent, sync does not touch that scope. If a scope key has empty lists, sync removes the files that it installed there before.
+Each list holds item IDs. An ID is the file name or the folder name without the extension. `"mcp": ["*"]` selects every server in `mcp.dev.json`. If a scope key is absent, sync does not touch that scope. If a scope key has empty lists, sync removes the files that it installed there before and writes no new files. It is safe to run `sync-agents sync` in a project that selects nothing.
 
 ### Scopes
 
@@ -126,7 +126,7 @@ Each list holds item IDs. An ID is the file name or the folder name without the 
 | `claude` | `.claude/` in the project. Sync merges all the rules into one `.claude/CLAUDE.md`. |
 | `claude-user` | `~/.claude/`. Each rule is a separate file in `~/.claude/rules/`. Claude Code loads that folder without an import. A rule with `globs` loads only for files that match. Sync does not edit `~/.claude/CLAUDE.md`. |
 
-Sync merges MCP servers into the existing MCP files. It keeps servers that you added by hand. If an MCP file is not valid JSON, sync stops and does not change the file.
+Sync merges MCP servers into the existing MCP files. It keeps servers that you added by hand. If no server in `mcp.dev.json` matches the selection, sync does not create or change an MCP file. If an MCP file is not valid JSON, sync stops and does not change the file.
 
 ### Machine profiles
 

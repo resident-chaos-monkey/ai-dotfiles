@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import type { Manifest } from '../types.js';
 
@@ -25,9 +25,14 @@ export function readManifest(baseDir: string): Manifest {
   return { ...EMPTY_MANIFEST };
 }
 
+/** An empty manifest is not written, and an old one is removed, so an unused scope leaves no files. */
 export function writeManifest(baseDir: string, manifest: Manifest, dryRun: boolean): void {
   if (dryRun) return;
   const path = join(baseDir, MANIFEST_FILENAME);
+  if (manifest.files.length === 0 && manifest.dirs.length === 0) {
+    rmSync(path, { force: true });
+    return;
+  }
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
 }

@@ -70,16 +70,14 @@ export function syncMcp(
   const sourcePath = join(configRoot, 'agent', 'mcp', 'mcp.dev.json');
   const servers = readSourceServers(sourcePath);
 
-  if (Object.keys(servers).length === 0 && !mcpFilter.includes('*')) {
-    return null;
-  }
-
   const filtered =
     mcpFilter.includes('*')
       ? servers
       : Object.fromEntries(
           Object.entries(servers).filter(([k]) => mcpFilter.includes(k)),
         );
+  // Nothing to merge: leave existing files alone and create none.
+  if (Object.keys(filtered).length === 0) return null;
 
   const paths =
     scope === 'user'

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { runSync } from '../src/commands/sync.js';
@@ -239,5 +239,54 @@ describe('prune: removing items cleans up destination files', () => {
     const raw = JSON.parse(readFileSync(manifestPath, 'utf-8'));
     expect(raw.version).toBe(1);
     expect(raw.files).toContain('rules/rule-a.md');
+  });
+});
+
+describe('empty scopes write nothing', () => {
+  let repo: string;
+  let project: string;
+  let userDir: string;
+
+  beforeEach(() => {
+    const base = join(tmpdir(), `empty-scope-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+    repo = join(base, 'repo');
+    project = join(base, 'project');
+    userDir = join(base, 'home');
+    for (const dir of ['rules', 'commands', 'skills', 'mcp']) {
+      mkdirSync(join(repo, 'agent', dir), { recursive: true });
+    }
+    mkdirSync(project, { recursive: true });
+    mkdirSync(userDir, { recursive: true });
+    writeFileSync(join(repo, 'agent', 'mcp', 'mcp.dev.json'), JSON.stringify({ servers: {} }));
+    writeFileSync(join(repo, 'agent', 'rules', 'rule-a.md'), '---\ndescription: A\n---\n\nA.\n');
+  });
+
+  function writeAgentSync(state: object): void {
+    writeFileSync(join(repo, '.agent-sync.json'), JSON.stringify(state));
+  }
+
+  it('creates no files in a project when its scopes select nothing', () => {
+    writeAgentSync({
+      version: 1,
+      cursor: { rules: [], commands: [], skills: [], mcp: ['*'] },
+      claude: { rules: [], commands: [], skills: [], mcp: ['*'] },
+    });
+
+    const result = runSync({ configRoot: repo, workspaceRoot: project, check: false, userDir });
+
+    expect(result.errors).toEqual([]);
+    expect(readdirSync(project)).toEqual([]);
+  });
+
+  it('removes the manifest once a scope is emptied', () => {
+    writeAgentSync({ version: 1, cursor: { rules: ['rule-a'] } });
+    runSync({ configRoot: repo, workspaceRoot: project, check: false, userDir });
+    expect(existsSync(join(project, '.cursor', MANIFEST_FILENAME))).toBe(true);
+
+    writeAgentSync({ version: 1, cursor: { rules: [] } });
+    const result = runSync({ configRoot: repo, workspaceRoot: project, check: false, userDir });
+
+    expect(result.removed).toContain('.cursor/rules/rule-a.mdc');
+    expect(existsSync(join(project, '.cursor', MANIFEST_FILENAME))).toBe(false);
   });
 });
