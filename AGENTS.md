@@ -26,7 +26,7 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Test the sync-agents CLI only | `cd cli && pnpm test` |
 | Distribute `agent/` to tool configs | `make sync-agents` |
 | Check tool configs are up to date | `make validate-agents` |
-| Install global `npx skills` (personal machines only) | `make install-skills` |
+| Install global `npx skills` and link them into `~/.cursor/skills` (personal machines only) | `make install-skills` |
 
 Run targeted tests during a task. Full suite only before final merge.
 
@@ -38,7 +38,7 @@ Run targeted tests during a task. Full suite only before final merge.
 | `agent/` | Source of truth for all coding-agent config: `mcp/`, `rules/`, `skills/` (and `commands/` when one is added) |
 | `docs/` | Stable reference docs, including `priming/system.md` and `priming/developer.md` |
 | `cli/` | TypeScript CLI behind `make sync-agents` (Node 18+, run `pnpm install` in `cli/` first) |
-| `npx-skills.txt` | Global skills installed with `npx skills add`; install with `make install-skills` |
+| `npx-skills.txt` | Global skills installed with `npx skills add`. `make install-skills` installs them. Personal `sync-agents` symlinks them into `~/.cursor/skills` |
 | `.agent-sync.json` | What `sync-agents` installs per scope; `profiles.<name>` adds items only when `DOTFILES_PROFILE` matches |
 
 ---

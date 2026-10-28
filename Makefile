@@ -11,7 +11,7 @@ help:
 	@echo "  make test [TEST=path]                  Run pytest + CLI tests (TEST runs only that pytest target)"
 	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
-	@echo "  make install-skills                    Install npx-skills.txt (only when DOTFILES_PROFILE=personal)"
+	@echo "  make install-skills                    Install npx-skills.txt and link them into ~/.cursor/skills (personal profile only)"
 
 new:
 	@if [ -z "$(NAME)" ]; then \
@@ -55,4 +55,5 @@ install-skills:
 	fi; \
 	grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \
 		npx skills add "$$pkg" -g -y </dev/null || exit 1; \
-	done
+	done; \
+	cd cli && pnpm tsx src/index.ts link-cursor-skills

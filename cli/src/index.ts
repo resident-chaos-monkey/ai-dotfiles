@@ -3,7 +3,10 @@ import { Command } from 'commander';
 import { existsSync } from 'fs';
 import { resolve, join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { homedir } from 'os';
 import { runSync } from './commands/sync.js';
+import { asSyncPaths, readCursorSkillLinks } from './core/link-cursor-skills.js';
+import type { SyncResult } from './types.js';
 
 function findRootFrom(start: string): string {
   let dir = start;
@@ -28,6 +31,28 @@ program
   .description('Distribute canonical agent/ config to .cursor/ and .claude/')
   .version('1.0.0');
 
+function reportSyncResult(result: SyncResult, check: boolean): void {
+  if (check) {
+    const changes = result.created.length + result.updated.length + result.removed.length;
+    if (changes > 0) {
+      console.error(`sync-agents: ${changes} file(s) out of sync. Run \`make sync-agents\`.`);
+      process.exit(1);
+    }
+    console.log('sync-agents: all files up to date');
+    return;
+  }
+
+  if (result.created.length) console.log(`Created:\n  ${result.created.join('\n  ')}`);
+  if (result.updated.length) console.log(`Updated:\n  ${result.updated.join('\n  ')}`);
+  if (result.removed.length) console.log(`Removed:\n  ${result.removed.join('\n  ')}`);
+  if (result.unchanged.length)
+    console.log(`Unchanged: ${result.unchanged.length} file(s)`);
+  if (result.errors.length) {
+    console.error(`Errors:\n  ${result.errors.join('\n  ')}`);
+    process.exit(1);
+  }
+}
+
 program
   .command('sync')
   .description('Regenerate all target files from .agent-sync.json')
@@ -41,25 +66,25 @@ program
       prune: opts.prune ?? true,
     });
 
-    if (opts.check) {
-      const changes = result.created.length + result.updated.length + result.removed.length;
-      if (changes > 0) {
-        console.error(`sync-agents: ${changes} file(s) out of sync. Run \`make sync-agents\`.`);
-        process.exit(1);
-      }
-      console.log('sync-agents: all files up to date');
+    reportSyncResult(result, opts.check ?? false);
+  });
+
+program
+  .command('link-cursor-skills')
+  .description('Symlink npx-skills.txt entries from ~/.agents/skills into ~/.cursor/skills')
+  .action(() => {
+    if (process.env.DOTFILES_PROFILE !== 'personal') {
+      console.log(
+        'link-cursor-skills: skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal)',
+      );
       return;
     }
-
-    if (result.created.length) console.log(`Created:\n  ${result.created.join('\n  ')}`);
-    if (result.updated.length) console.log(`Updated:\n  ${result.updated.join('\n  ')}`);
-    if (result.removed.length) console.log(`Removed:\n  ${result.removed.join('\n  ')}`);
-    if (result.unchanged.length)
-      console.log(`Unchanged: ${result.unchanged.length} file(s)`);
-    if (result.errors.length) {
-      console.error(`Errors:\n  ${result.errors.join('\n  ')}`);
+    const linked = readCursorSkillLinks(configRoot, homedir(), false);
+    if (!linked) {
+      console.error('link-cursor-skills: npx-skills.txt not found');
       process.exit(1);
     }
+    reportSyncResult(asSyncPaths(linked), false);
   });
 
 // No subcommand → launch interactive TUI

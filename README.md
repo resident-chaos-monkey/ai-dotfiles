@@ -24,7 +24,8 @@ agent/          ← edit config here
 
 npx-skills.txt  ← marketplace skills, personal machines only
         │
-        └── make install-skills ──► ~/.agents/skills/   (linked into every detected agent)
+        └── make install-skills ──► ~/.agents/skills/
+        └── sync-agents (personal) ──► ~/.cursor/skills/   (symlink for each listed skill)
 ```
 
 `agent/` is the source of truth. `.cursor/` and `.claude/` are generated — never hand-edit them.
@@ -90,9 +91,9 @@ Claude Code is only used on the personal laptop, so its user-level rules live un
 
 `npx-skills.txt` lists global skills installed with `npx skills add`, one `owner/repo@skill` per line. `make install-skills` installs them for every agent `npx skills` detects on the machine.
 
-These are marketplace skills, so they are for personal machines only. The list holds the skills used on the personal laptop: `mattpocock/skills`, `find-skills` and `simple-english`. They install to `~/.agents/skills/` and are linked into Cursor, Claude Code and the other agents found. `make install-skills` skips unless `DOTFILES_PROFILE=personal` is exported; the dotfiles repo sets that in its gitignored `zsh/local.zsh`. Leave it unset on a work laptop.
+These are marketplace skills, so they are for personal machines only. The list holds the skills used on the personal laptop: `mattpocock/skills`, `find-skills` and `simple-english`. They install to `~/.agents/skills/`. `npx skills` links Claude Code and the other agents that keep their own skills folder. It does not fill `~/.cursor/skills/`, which is the folder Cursor reads. On a personal machine, `sync-agents` and `make install-skills` symlink each listed skill from `~/.agents/skills/` into `~/.cursor/skills/`. Both skip unless `DOTFILES_PROFILE=personal` is exported; the dotfiles repo sets that in its gitignored `zsh/local.zsh`. Leave it unset on a work laptop.
 
-To remove a skill, run `npx skills remove -g <skill>` and delete its line from `npx-skills.txt`. Otherwise the next `make install-skills` puts it back. Add `-a <agent>` (for example `-a claude-code`) to remove it from one agent only.
+To remove a skill, run `npx skills remove -g <skill>` and delete its line from `npx-skills.txt`. The next personal sync removes the `~/.cursor/skills` symlink. Otherwise the next `make install-skills` puts the skill back. Add `-a <agent>` (for example `-a claude-code`) to remove it from one agent only.
 
 Not everything in `npx skills ls -g` belongs in that list. Entries marked `Source: local` were copied in by something else: `sync-agents`, an employer tool, or an installer such as `deja install` (deja-vu itself is a Homebrew formula).
 
@@ -109,7 +110,7 @@ Not everything in `npx skills ls -g` belongs in that list. Entries marked `Sourc
 | `make uninstall` | Remove global `sync-agents` command |
 | `make sync-agents` | Run interactive TUI (workspace = this repo) |
 | `make validate-agents` | Dry-run sync — exits non-zero if files are out of date |
-| `make install-skills` | Install global skills listed in `npx-skills.txt` (only when `DOTFILES_PROFILE=personal`) |
+| `make install-skills` | Install `npx-skills.txt` and symlink those skills into `~/.cursor/skills` (only when `DOTFILES_PROFILE=personal`) |
 | `make lint` | Run ruff on `tests/` |
 | `make test` | Run pytest on `tests/` (empty for now), then the `sync-agents` CLI tests (vitest) |
 | `make test TEST=tests/path::node` | Run one pytest target only |

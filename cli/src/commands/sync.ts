@@ -5,6 +5,7 @@ import { readState, applyProfile } from '../core/state.js';
 import { scanRules, scanCommands, scanSkills } from '../core/catalog.js';
 import { syncMcp } from '../core/mcp.js';
 import { readManifest, writeManifest } from '../core/manifest.js';
+import { asSyncPaths, readCursorSkillLinks } from '../core/link-cursor-skills.js';
 import * as cursor from '../installers/cursor.js';
 import * as claude from '../installers/claude.js';
 import type { SyncResult, ToolConfig, CatalogItem, Manifest } from '../types.js';
@@ -244,7 +245,8 @@ export function runSync(opts: SyncOptions): SyncResult {
     );
     return result;
   }
-  const state = applyProfile(baseState, opts.profile ?? process.env.DOTFILES_PROFILE);
+  const profile = opts.profile ?? process.env.DOTFILES_PROFILE;
+  const state = applyProfile(baseState, profile);
 
   const agentDir = join(configRoot, 'agent');
   const allRules = scanRules(agentDir);
@@ -297,6 +299,20 @@ export function runSync(opts: SyncOptions): SyncResult {
       } catch (err) {
         result.errors.push(`mcp (user): ${(err as Error).message}`);
       }
+    }
+  }
+
+  // Marketplace skills live in ~/.agents/skills. Cursor reads ~/.cursor/skills.
+  // npx skills does not create that link for Cursor, so personal sync does.
+  if (profile === 'personal') {
+    const linked = readCursorSkillLinks(configRoot, userHome, check);
+    if (linked) {
+      const paths = asSyncPaths(linked);
+      result.created.push(...paths.created);
+      result.updated.push(...paths.updated);
+      result.unchanged.push(...paths.unchanged);
+      result.removed.push(...paths.removed);
+      result.errors.push(...paths.errors);
     }
   }
 
