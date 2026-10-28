@@ -52,6 +52,13 @@ These rules apply across any project. They define how the assistant should work,
 - Follow repo, team, or domain instructions when they are more specific than this global rule.
 - If a conflict is ambiguous, state the conflict, list the options, and ask which one to follow.
 
+## Language
+
+- Use Australian English spelling in prose you write: docs, comments, commit messages, and replies (analyse, organise, behaviour, centre).
+- This overrides the default spelling of any skill or style guide, such as the American spelling in simple-english.
+- If a project documents its own spelling convention, follow the project.
+- Never change spelling in code identifiers, file names, APIs, quoted text, or verbatim quotes.
+
 ## Response format
 
 Default to terse: state what changed, why, and a one-line verify command. Reference `file:line-range` instead of pasting code. Use `git diff --stat` instead of pasting diffs.
