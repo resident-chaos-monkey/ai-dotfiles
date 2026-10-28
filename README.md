@@ -4,118 +4,183 @@
 ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat&logo=cursor&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=anthropic&logoColor=white)
 
-> Rules, skills, slash commands, and MCP config for Cursor and Claude Code — maintained in one place, synced anywhere.
+> Rules, skills, slash commands and MCP configuration for Cursor and Claude Code, kept in one repo and synced to any project or to every project on a machine.
 
-One repo to hold all your AI coding-tool config. Push it to a specific project or install it globally across every repo on your machine.
+You write each rule, skill and command once, in `agent/`. The `sync-agents` CLI writes copies in the format that each tool reads.
 
 ---
 
 ## How it works
 
-```
-agent/          ← edit config here
-    rules/
-    skills/
-    mcp/
-        │
-        └── sync-agents ──► .cursor/   (project rules, commands, skills)
-                        ──► ~/.cursor/plugins/local/sync-agents/   (user rules, every repo)
-                        ──► .claude/   (project or ~/.claude/)
+```mermaid
+flowchart LR
+  subgraph source["Source: this repo"]
+    agent["agent/<br/>rules, skills, commands, mcp"]
+    selection[".agent-sync.json<br/>what goes where"]
+  end
+  profile(["DOTFILES_PROFILE"]) -.adds profile items.-> sync
+  agent --> sync(["sync-agents sync"])
+  selection --> sync
 
-npx-skills.txt  ← marketplace skills, personal machines only
-        │
-        └── make install-skills ──► ~/.agents/skills/
-        └── sync-agents (personal) ──► ~/.cursor/skills/   (symlink for each listed skill)
+  subgraph project["One project"]
+    cw[".cursor/rules, commands, skills"]
+    clw[".claude/CLAUDE.md, commands, skills"]
+    mw[".cursor/mcp.json, .mcp.json"]
+  end
+  subgraph machine["Every project on this machine"]
+    cu["~/.cursor/plugins/local/sync-agents/rules<br/>~/.cursor/commands, skills"]
+    clu["~/.claude/rules/*.md<br/>~/.claude/commands, skills"]
+    mu["~/.cursor/mcp.json, ~/.claude.json"]
+  end
+
+  sync --> cw & clw & mw
+  sync --> cu & clu & mu
 ```
 
-`agent/` is the source of truth. `.cursor/` and `.claude/` are generated — never hand-edit them.
+`agent/` is the source of truth. `.agent-sync.json` selects the items for each scope. Sync generates every file on the right. Do not edit the generated files, because the next sync replaces them.
+
+Marketplace skills follow a separate path. They are for personal machines only:
+
+```mermaid
+flowchart LR
+  list["npx-skills.txt"] --> install(["make install-skills"])
+  install --> store["~/.agents/skills/"]
+  store --> agents["Claude Code and other agents<br/>(linked by npx skills)"]
+  store -.symlink, personal sync only.-> cursor["~/.cursor/skills/"]
+```
 
 ---
 
 ## Getting started
 
-**1. Clone and install**
+1. Clone the repo and install the CLI:
 
-```bash
-git clone https://github.com/resident-chaos-monkey/ai-dotfiles.git
-cd ai-dotfiles
-make setup    # Python venv + CLI deps
-make hooks    # betterleaks secret scan + block AI agent commits (needs betterleaks + pre-commit)
-make install  # links sync-agents as a global command
-```
+   ```bash
+   git clone https://github.com/resident-chaos-monkey/ai-dotfiles.git
+   cd ai-dotfiles
+   make setup    # Python venv and CLI dependencies
+   make hooks    # git hooks (needs betterleaks and pre-commit from Homebrew)
+   make install  # builds the CLI and links sync-agents as a global command
+   ```
 
-On a personal machine, export `DOTFILES_PROFILE=personal` before you sync or install skills (see [Machine profiles](#machine-profiles)). Leave it unset on a work laptop.
+2. If the machine is a personal machine, export `DOTFILES_PROFILE=personal` in your shell profile. On a work laptop, do not set it. [Machine profiles](#machine-profiles) explains the effect.
+3. Sync into this repo and into your home folder:
 
-**2. Sync from any project**
+   ```bash
+   make sync-agents
+   ```
 
-```bash
-cd ~/Code/some-project
-sync-agents sync
-```
+4. To sync into a different project, run the global command from that project:
 
-`.agent-sync.json` chooses what to install and where. Edit it by hand, then run `sync-agents sync`. `sync-agents list` shows every item and the scopes it syncs to. `sync-agents doctor` checks the file for mistakes.
-
-| Scope (`.agent-sync.json` key) | Target |
-|--------|--------|
-| `cursor` | `.cursor/` in the current project |
-| `cursor-user` | Every repo on this machine. Rules go to `~/.cursor/plugins/local/sync-agents/`. Commands and skills stay in `~/.cursor/`. |
-| `claude` | `.claude/` in the current project |
-| `claude-user` | `~/.claude/` — global, every project. Rules go to `~/.claude/rules/*.md`, which Claude Code loads by itself. A rule with `globs` gets `paths:` frontmatter, so it loads only for matching files. `~/.claude/CLAUDE.md` is not touched. |
-
-**3. Add your own config**
-
-| What | Where |
-|------|-------|
-| Behaviour rules | `agent/rules/<name>.md` |
-| Slash commands | `agent/commands/<name>.md` (create the folder; none ship yet) |
-| Skills | `agent/skills/<name>/SKILL.md` |
-| MCP servers | `agent/mcp/mcp.dev.json` |
-
-Then update `.agent-sync.json` to include the new item  and run `make sync-agents`. Run `make doctor` to check for typos in `.agent-sync.json` and bad rule frontmatter.
-
-### Machine profiles
-
-`.agent-sync.json` can hold a `profiles` block. When `DOTFILES_PROFILE` matches a profile name, `sync-agents` adds that profile's items to the base selection. Items outside `profiles` sync on every machine.
-
-```json
-"profiles": {
-  "personal": { "claude-user": { "rules": ["agent-behavior", "code-conventions", "testing"] } }
-}
-```
-
-Claude Code is only used on the personal laptop, so its user-level rules live under `profiles.personal`. `make list-agents` marks profile-only items with `P`.
+   ```bash
+   cd ~/Code/some-project
+   sync-agents sync
+   ```
 
 ---
 
-## Third-party skills
+## Everyday workflow
 
-`npx-skills.txt` lists global skills installed with `npx skills add`, one `owner/repo@skill` per line. `make install-skills` installs them for every agent `npx skills` detects on the machine.
+1. Add or edit an item in `agent/`. The table below shows where each kind of item goes.
+2. Add the item ID to the scopes that need it in `.agent-sync.json`.
+3. Run `make doctor`. It finds unknown IDs, bad frontmatter and MCP files that do not parse. It changes nothing.
+4. Run `make list-agents` to see each item and the scopes that it syncs to.
+5. Run `make sync-agents`.
 
-These are marketplace skills, so they are for personal machines only. The list holds the skills used on the personal laptop: `mattpocock/skills`, `find-skills` and `simple-english`. They install to `~/.agents/skills/`. `npx skills` links Claude Code and the other agents that keep their own skills folder. It does not fill `~/.cursor/skills/`, which is the folder Cursor reads. On a personal machine, `sync-agents` and `make install-skills` symlink each listed skill from `~/.agents/skills/` into `~/.cursor/skills/`. Both skip unless `DOTFILES_PROFILE=personal` is exported; the dotfiles repo sets that in its gitignored `zsh/local.zsh`. Leave it unset on a work laptop.
+| Item | Location in `agent/` |
+|------|----------------------|
+| Rule | `agent/rules/<name>.md`. Frontmatter, globs and per-tool overrides are in [`agent/rules/README.md`](agent/rules/README.md). |
+| Skill | `agent/skills/<name>/SKILL.md`. See [`agent/skills/README.md`](agent/skills/README.md). |
+| Slash command | `agent/commands/<name>.md`. Create the folder first. No commands ship yet. |
+| MCP server | `agent/mcp/mcp.dev.json` |
 
-To remove a skill, run `npx skills remove -g <skill>` and delete its line from `npx-skills.txt`. The next personal sync removes the `~/.cursor/skills` symlink. Otherwise the next `make install-skills` puts the skill back. Add `-a <agent>` (for example `-a claude-code`) to remove it from one agent only.
+---
 
-Not everything in `npx skills ls -g` belongs in that list. Entries marked `Source: local` were copied in by something else: `sync-agents`, an employer tool, or an installer such as `deja install` (deja-vu itself is a Homebrew formula).
+## Configuration
+
+### `.agent-sync.json`
+
+This file selects the items for each scope. It has one block for each scope and an optional `profiles` block:
+
+```json
+{
+  "version": 1,
+  "cursor":      { "rules": [], "commands": [], "skills": [], "mcp": ["*"] },
+  "cursor-user": { "rules": ["agent-behavior", "code-conventions", "testing"] },
+  "claude":      { "rules": [], "mcp": ["*"] },
+  "claude-user": { "rules": [] },
+  "profiles": {
+    "personal": { "claude-user": { "rules": ["agent-behavior", "code-conventions", "testing"] } }
+  }
+}
+```
+
+Each list holds item IDs. An ID is the file name or the folder name without the extension. `"mcp": ["*"]` selects every server in `mcp.dev.json`. If a scope key is absent, sync does not touch that scope. If a scope key has empty lists, sync removes the files that it installed there before.
+
+### Scopes
+
+| Scope | Where sync writes |
+|-------|-------------------|
+| `cursor` | `.cursor/` in the project |
+| `cursor-user` | Rules go to `~/.cursor/plugins/local/sync-agents/rules/`. Cursor loads that local plugin in every project. It does not load rules from `~/.cursor/rules/`. Commands and skills go to `~/.cursor/`. |
+| `claude` | `.claude/` in the project. Sync merges all the rules into one `.claude/CLAUDE.md`. |
+| `claude-user` | `~/.claude/`. Each rule is a separate file in `~/.claude/rules/`. Claude Code loads that folder without an import. A rule with `globs` loads only for files that match. Sync does not edit `~/.claude/CLAUDE.md`. |
+
+Sync merges MCP servers into the existing MCP files. It keeps servers that you added by hand. If an MCP file is not valid JSON, sync stops and does not change the file.
+
+### Machine profiles
+
+A profile adds items on some machines only. When `DOTFILES_PROFILE` matches a key in `profiles`, sync adds the items in that key to the base selection. Items outside `profiles` sync on every machine.
+
+This repo uses one profile, `personal`. Claude Code runs only on the personal laptop, so the Claude user rules are in `profiles.personal`. Marketplace skills are also personal only. In the output of `make list-agents`, `P` marks an item that the active profile adds.
+
+---
+
+## Marketplace skills
+
+`npx-skills.txt` lists global skills from the skills marketplace, one `owner/repo@skill` on each line. The list holds the skills for the personal laptop: `mattpocock/skills`, `find-skills` and `simple-english`.
+
+These skills install only when `DOTFILES_PROFILE=personal`. The personal dotfiles repo sets that variable in its gitignored `zsh/local.zsh`.
+
+To install the skills:
+
+1. Run `make install-skills`. `npx skills` installs each skill to `~/.agents/skills/` and links it for Claude Code and the other agents that it detects.
+2. `npx skills` does not link skills into `~/.cursor/skills/`, the folder that Cursor reads. `make install-skills` and each personal sync add a symlink there for each listed skill.
+
+To remove a skill:
+
+1. Run `npx skills remove -g <skill>`. To remove it from one agent only, add `-a <agent>`, for example `-a claude-code`.
+2. Delete its line from `npx-skills.txt`. If you do not, the next `make install-skills` installs it again.
+3. Run `make sync-agents`. Sync removes the symlink in `~/.cursor/skills/`.
+
+Some entries in `npx skills ls -g` do not belong in the list. An entry marked `Source: local` came from a different installer, such as `sync-agents`, an employer tool or `deja install`.
 
 ---
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `make setup` | Create `.venv`, install Python dev deps, install CLI deps |
-| `make new NAME=../path` | Copy this repo as the starting point for a new project |
-| `make hooks` | Install git hooks: betterleaks secret scan, and a `commit-msg` check that rejects commits co-authored by an AI coding agent (Cursor, Claude, Copilot, Codex, Aider, Devin, Jules, Gemini, Windsurf) |
-| `make install` | Build CLI and link `sync-agents` as a global command |
-| `make uninstall` | Remove global `sync-agents` command |
-| `make sync-agents` | Sync from `.agent-sync.json` without prompts (workspace = this repo) |
-| `make list-agents` | Show each `agent/` item and which scopes it syncs to (profile applied) |
-| `make validate-agents` | Dry-run sync — exits non-zero if files are out of date |
-| `make doctor` | Read-only check of `.agent-sync.json`, `agent/` frontmatter and MCP target files |
-| `make install-skills` | Install `npx-skills.txt` and symlink those skills into `~/.cursor/skills` (only when `DOTFILES_PROFILE=personal`) |
-| `make lint` | Run ruff on `tests/` |
-| `make test` | Run pytest on `tests/` (empty for now), then the `sync-agents` CLI tests (vitest) |
-| `make test TEST=tests/path::node` | Run one pytest target only |
+### Use the configuration
+
+| Command | What it does |
+|---------|--------------|
+| `make sync-agents` | Syncs into this repo and the home folder from `.agent-sync.json` |
+| `sync-agents sync` | Syncs into the current project. Needs `make install`. |
+| `make list-agents` | Shows each `agent/` item and its scopes, with the active profile applied |
+| `make doctor` | Finds mistakes in `.agent-sync.json`, `agent/` frontmatter and MCP files. Changes nothing. |
+| `make validate-agents` | Exits non-zero if a generated file is out of date. Changes nothing. |
+| `make install-skills` | Installs `npx-skills.txt` and links the skills for Cursor. Personal profile only. |
+
+### Develop this repo
+
+| Command | What it does |
+|---------|--------------|
+| `make setup` | Creates `.venv` and installs the Python and CLI dependencies |
+| `make hooks` | Installs a betterleaks secret scan and a `commit-msg` check. The check rejects commits co-authored by an AI coding agent (Cursor, Claude, Copilot, Codex, Aider, Devin, Jules, Gemini, Windsurf). |
+| `make install` / `make uninstall` | Links or unlinks `sync-agents` as a global command |
+| `make lint` | Runs ruff on `tests/` |
+| `make test` | Runs pytest on `tests/` (empty for now), then the CLI tests (vitest) |
+| `make test TEST=tests/path::node` | Runs one pytest target only |
+| `make new NAME=../path` | Copies this repo as the start of a new project |
 
 ---
 
@@ -131,10 +196,10 @@ ai-dotfiles/
 ├─ docs/                    ← architecture, conventions, priming
 ├─ scripts/                 ← setup, lint, test, new-project helpers
 ├─ tests/                   ← Python tests (empty)
-├─ .agent-sync.json         ← install manifest (what goes where)
-├─ npx-skills.txt           ← global skills to install with npx skills
-├─ .claude/                 ← generated — do not edit
-└─ .cursor/                 ← generated — do not edit
+├─ .agent-sync.json         ← what goes to each scope
+├─ npx-skills.txt           ← marketplace skills for personal machines
+├─ .claude/                 ← generated, do not edit
+└─ .cursor/                 ← generated, do not edit
 ```
 
 > **Coding agents:** read `AGENTS.md` instead of this file.

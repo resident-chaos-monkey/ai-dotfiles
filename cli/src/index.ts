@@ -23,8 +23,10 @@ function findRootFrom(start: string): string {
 
 // Config source: this repo (walk up from CLI file location).
 const configRoot = findRootFrom(dirname(fileURLToPath(import.meta.url)));
-// Workspace target: wherever the user has cd'd into.
-const workspaceRoot = process.cwd();
+// Workspace target: wherever the user has cd'd into, unless --workspace says otherwise.
+// make runs the CLI from cli/, so the Makefile passes the repo root explicitly.
+const WORKSPACE_OPTION = ['--workspace <dir>', 'Project to sync into (default: current directory)'] as const;
+const workspaceFrom = (opts: { workspace?: string }): string => resolve(opts.workspace ?? process.cwd());
 
 const program = new Command();
 
@@ -60,10 +62,11 @@ program
   .description('Regenerate all target files from .agent-sync.json')
   .option('--check', 'Dry-run: exit non-zero if anything would change')
   .option('--no-prune', 'Skip removal of stale files no longer in source')
-  .action((opts: { check?: boolean; prune?: boolean }) => {
+  .option(...WORKSPACE_OPTION)
+  .action((opts: { check?: boolean; prune?: boolean; workspace?: string }) => {
     const result = runSync({
       configRoot,
-      workspaceRoot,
+      workspaceRoot: workspaceFrom(opts),
       check: opts.check ?? false,
       prune: opts.prune ?? true,
     });
@@ -86,8 +89,9 @@ program
 program
   .command('doctor')
   .description('Check .agent-sync.json, agent/ frontmatter and MCP targets for mistakes (read-only)')
-  .action(() => {
-    const { errors, warnings } = runDoctor({ configRoot, workspaceRoot });
+  .option(...WORKSPACE_OPTION)
+  .action((opts: { workspace?: string }) => {
+    const { errors, warnings } = runDoctor({ configRoot, workspaceRoot: workspaceFrom(opts) });
     if (warnings.length) console.log(`Warnings:\n  ${warnings.join('\n  ')}`);
     if (errors.length) {
       console.error(`Errors:\n  ${errors.join('\n  ')}`);

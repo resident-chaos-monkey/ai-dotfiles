@@ -45,16 +45,16 @@ test:
 	@if [ -z "$(TEST)" ]; then cd cli && pnpm test; fi
 
 sync-agents:
-	cd cli && pnpm tsx src/index.ts sync
+	cd cli && pnpm tsx src/index.ts sync --workspace "$(CURDIR)"
 
 list-agents:
 	cd cli && pnpm tsx src/index.ts list
 
 validate-agents:
-	cd cli && pnpm tsx src/index.ts sync --check
+	cd cli && pnpm tsx src/index.ts sync --check --workspace "$(CURDIR)"
 
 doctor:
-	cd cli && pnpm tsx src/index.ts doctor
+	cd cli && pnpm tsx src/index.ts doctor --workspace "$(CURDIR)"
 
 install-skills:
 	@if [ "$$DOTFILES_PROFILE" != "personal" ]; then \
