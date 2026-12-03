@@ -6,12 +6,13 @@ This baseline is intentionally agent-agnostic. Project code lives in `src/`; eve
 
 - `src/` — your project's runtime code. Empty in the baseline. Add subfolders (e.g. `src/core/`, `src/orchestration/`, `src/tools/`) when concrete code lands. Don't pre-create empty folders.
 - `agent/` — coding-agent config installed into harnesses by `make sync-agents`:
-  - `agent/commands/` → `.cursor/commands/`, `.claude/commands/`
-  - `agent/mcp/` → `.cursor/mcp.json`, `.mcp.json`
-  - `agent/rules/` → `.cursor/rules/` in a workspace, or `~/.cursor/plugins/local/sync-agents/rules/` for every repo on this machine. For Claude Code, a workspace reads `AGENTS.md` directly, and user-level rules go to `~/.claude/rules/*.md` (globs become `paths:`).
-  - `agent/skills/` → `.cursor/skills/`, `.claude/skills/`
+  - Grok Build has two surfaces, the desktop app (formerly Cursor) and the CLI (`grok`). The `grok` scopes write for both; see the table in `README.md`.
+  - `agent/commands/` → `.claude/commands/`; for Grok Build, `.agents/skills/<id>/SKILL.md` (a skill run only as `/<id>`)
+  - `agent/mcp/` → `.cursor/mcp.json` (both Grok Build surfaces read it), `.mcp.json` (Claude Code)
+  - `agent/rules/` → for the Grok Build desktop app, `.cursor/rules/*.mdc` in a workspace (committed, so Grok Bot and cloud agents working on a clone see it) or the local plugin `~/.cursor/plugins/local/sync-agents/rules/` for every repo; for the Grok Build CLI, `.grok/rules/*.md` or a managed block in `~/.grok/AGENTS.md`. For Claude Code, a workspace reads `AGENTS.md` directly, and user-level rules go to `~/.claude/rules/*.md` (globs become `paths:`).
+  - `agent/skills/` → `.agents/skills/` (both Grok Build surfaces read it; committed, so Grok Bot and cloud agents working on a clone see it), `.claude/skills/`
   - `.agent-sync.json` chooses what goes to each scope. Its `profiles` block adds items only on machines where `DOTFILES_PROFILE` matches.
-- `npx-skills.txt` — marketplace skills installed with `make install-skills` into `~/.agents/skills/`. Personal machines only. `sync-agents` symlinks each listed skill into `~/.cursor/skills/`, because that is the folder Cursor reads.
+- `npx-skills.txt` — marketplace skills installed with `make install-skills` into `~/.agents/skills/`. Personal machines only. Both Grok Build surfaces read that folder directly, and `npx skills` links each skill into `~/.claude/skills/` for Claude Code.
 - `docs/` — stable, human-authored reference. Includes `docs/priming/` (system + developer prompts read by AGENTS.md and consumable as system prompts by any runtime you build).
 
 ## Reference Agent Loop

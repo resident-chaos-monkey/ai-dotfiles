@@ -20,7 +20,7 @@ function makeRepo(base: string): string {
 function writeRule(repoRoot: string, name: string): void {
   writeFileSync(
     join(repoRoot, 'agent', 'rules', `${name}.md`),
-    `---\nname: ${name}\ndescription: Test rule\ntype: rule\ncompatible_tools:\n  - cursor\n---\n\n# ${name}\n`,
+    `---\nname: ${name}\ndescription: Test rule\ntype: rule\ncompatible_tools:\n  - grok\n---\n\n# ${name}\n`,
   );
 }
 
@@ -46,19 +46,19 @@ function writeAgentSync(repoRoot: string, state: object): void {
 function userState(rules: string[], commands: string[] = [], skills: string[] = []) {
   return {
     version: 1,
-    cursor: { rules: [], commands: [], skills: [], mcp: [] },
+    grok: { rules: [], commands: [], skills: [], mcp: [] },
     claude: { rules: [], commands: [], skills: [], mcp: [] },
-    'cursor-user': { rules: [], commands: [], skills: [], mcp: [] },
+    'grok-user': { rules: [], commands: [], skills: [], mcp: [] },
     'claude-user': { rules, commands, skills, mcp: [] },
   };
 }
 
-function cursorWsState(rules: string[], commands: string[] = [], skills: string[] = []) {
+function grokWsState(rules: string[], commands: string[] = [], skills: string[] = []) {
   return {
     version: 1,
-    cursor: { rules, commands, skills, mcp: [] },
+    grok: { rules, commands, skills, mcp: [] },
     claude: { rules: [], commands: [], skills: [], mcp: [] },
-    'cursor-user': { rules: [], commands: [], skills: [], mcp: [] },
+    'grok-user': { rules: [], commands: [], skills: [], mcp: [] },
     'claude-user': { rules: [], commands: [], skills: [], mcp: [] },
   };
 }
@@ -111,17 +111,17 @@ describe('prune: removing items cleans up destination files', () => {
     expect(result.created).toContain('~/.claude/rules/new-rule.md');
   });
 
-  it('removes a cursor workspace command when unticked', () => {
+  it('removes a grok workspace command (written as a skill) when unticked', () => {
     writeCommand(tmp, 'cmd-a');
     writeCommand(tmp, 'cmd-b');
-    sync(cursorWsState([], ['cmd-a', 'cmd-b']));
-    expect(existsSync(join(tmp, '.cursor', 'commands', 'cmd-a.md'))).toBe(true);
-    expect(existsSync(join(tmp, '.cursor', 'commands', 'cmd-b.md'))).toBe(true);
+    sync(grokWsState([], ['cmd-a', 'cmd-b']));
+    expect(existsSync(join(tmp, '.agents', 'skills', 'cmd-a', 'SKILL.md'))).toBe(true);
+    expect(existsSync(join(tmp, '.agents', 'skills', 'cmd-b', 'SKILL.md'))).toBe(true);
 
-    const result = sync(cursorWsState([], ['cmd-a']));
-    expect(existsSync(join(tmp, '.cursor', 'commands', 'cmd-a.md'))).toBe(true);
-    expect(existsSync(join(tmp, '.cursor', 'commands', 'cmd-b.md'))).toBe(false);
-    expect(result.removed).toContain('.cursor/commands/cmd-b.md');
+    const result = sync(grokWsState([], ['cmd-a']));
+    expect(existsSync(join(tmp, '.agents', 'skills', 'cmd-a'))).toBe(true);
+    expect(existsSync(join(tmp, '.agents', 'skills', 'cmd-b'))).toBe(false);
+    expect(result.removed).toContain('.agents/skills/cmd-b');
   });
 
   it('removes a skill directory recursively when unticked', () => {
@@ -191,7 +191,7 @@ describe('prune: removing items cleans up destination files', () => {
     // Sync with 'claude-user' key entirely absent
     writeAgentSync(tmp, {
       version: 1,
-      cursor: { rules: [], commands: [], skills: [], mcp: [] },
+      grok: { rules: [], commands: [], skills: [], mcp: [] },
       claude: { rules: [], commands: [], skills: [], mcp: [] },
     });
     const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false, userDir });
@@ -268,7 +268,7 @@ describe('empty scopes write nothing', () => {
   it('creates no files in a project when its scopes select nothing', () => {
     writeAgentSync({
       version: 1,
-      cursor: { rules: [], commands: [], skills: [], mcp: ['*'] },
+      grok: { rules: [], commands: [], skills: [], mcp: ['*'] },
       claude: { rules: [], commands: [], skills: [], mcp: ['*'] },
     });
 
@@ -279,11 +279,11 @@ describe('empty scopes write nothing', () => {
   });
 
   it('removes the manifest once a scope is emptied', () => {
-    writeAgentSync({ version: 1, cursor: { rules: ['rule-a'] } });
+    writeAgentSync({ version: 1, grok: { rules: ['rule-a'] } });
     runSync({ configRoot: repo, workspaceRoot: project, check: false, userDir });
     expect(existsSync(join(project, '.cursor', MANIFEST_FILENAME))).toBe(true);
 
-    writeAgentSync({ version: 1, cursor: { rules: [] } });
+    writeAgentSync({ version: 1, grok: { rules: [] } });
     const result = runSync({ configRoot: repo, workspaceRoot: project, check: false, userDir });
 
     expect(result.removed).toContain('.cursor/rules/rule-a.mdc');

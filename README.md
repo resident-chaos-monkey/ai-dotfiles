@@ -1,10 +1,19 @@
 # ai-dotfiles
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
-![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat&logo=cursor&logoColor=white)
+![Grok Build](https://img.shields.io/badge/Grok_Build-000000?style=flat)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=anthropic&logoColor=white)
 
-> Rules, skills, slash commands and MCP configuration for Cursor and Claude Code, kept in one repo and synced to any project or to every project on a machine.
+> Rules, skills, slash commands and MCP configuration for Grok Build and Claude Code, kept in one repo and synced to any project or to every project on a machine.
+
+**Grok Build.** Cursor was renamed Grok Build on 30 November 2026. Grok Build has two surfaces: the **desktop app** (the Agents Window, formerly Cursor) and the **CLI** (`grok`, the terminal UI). They read partly different folders, so the `grok` scopes write to both:
+
+| | Desktop app | CLI | sync-agents writes |
+|---|---|---|---|
+| Rules | `.cursor/rules/*.mdc` (frontmatter applies) | `.grok/rules/*.md`, `~/.grok/AGENTS.md` (frontmatter ignored) | both forms |
+| Skills | `.agents/skills`, `.cursor/skills`, `.claude/skills` | `.agents/skills`, `.claude/skills`, `.cursor/skills` | `.agents/skills`, read by both |
+| Commands | `~/.cursor/commands` | none; a skill runs as `/<name>` | a skill with `disable-model-invocation: true` |
+| MCP | `.cursor/mcp.json` | `config.toml`, and `.cursor/mcp.json` for compatibility | `.cursor/mcp.json`, read by both |
 
 You write each rule, skill and command once, in `agent/`. The `sync-agents` CLI writes copies in the format that each tool reads.
 
@@ -23,18 +32,16 @@ flowchart LR
   selection --> sync
 
   subgraph project["One project"]
-    cw[".cursor/rules, commands, skills"]
-    clw[".claude/CLAUDE.md, commands, skills"]
-    mw[".cursor/mcp.json, .mcp.json"]
+    gw[".cursor/rules/*.mdc, .grok/rules/*.md<br/>.agents/skills, .cursor/mcp.json"]
+    clw[".claude/CLAUDE.md, commands, skills<br/>.mcp.json"]
   end
   subgraph machine["Every project on this machine"]
-    cu["~/.cursor/plugins/local/sync-agents/rules<br/>~/.cursor/commands, skills"]
-    clu["~/.claude/rules/*.md<br/>~/.claude/commands, skills"]
-    mu["~/.cursor/mcp.json, ~/.claude.json"]
+    gu["~/.cursor/plugins/local/sync-agents/rules<br/>~/.grok/AGENTS.md (managed block)<br/>~/.agents/skills, ~/.cursor/mcp.json"]
+    clu["~/.claude/rules/*.md, commands, skills<br/>~/.claude.json"]
   end
 
-  sync --> cw & clw & mw
-  sync --> cu & clu & mu
+  sync --> gw & clw
+  sync --> gu & clu
 ```
 
 `agent/` is the source of truth. `.agent-sync.json` selects the items for each scope. Sync generates every file on the right. Do not edit the generated files, because the next sync replaces them.
@@ -45,8 +52,8 @@ Marketplace skills follow a separate path. They are for personal machines only:
 flowchart LR
   list["npx-skills.txt"] --> install(["make install-skills"])
   install --> store["~/.agents/skills/"]
-  store --> agents["Claude Code and other agents<br/>(linked by npx skills)"]
-  store -.symlink, personal sync only.-> cursor["~/.cursor/skills/"]
+  store --> grok["Grok Build desktop and CLI<br/>(read ~/.agents/skills directly)"]
+  store --> claude["Claude Code<br/>(linked into ~/.claude/skills by npx skills)"]
 ```
 
 ---
@@ -105,8 +112,8 @@ This file selects the items for each scope. It has one block for each scope and 
 ```json
 {
   "version": 1,
-  "cursor":      { "rules": [], "commands": [], "skills": [], "mcp": ["*"] },
-  "cursor-user": { "rules": ["agent-behavior", "code-conventions", "testing"] },
+  "grok":        { "rules": [], "commands": [], "skills": [], "mcp": ["*"] },
+  "grok-user":   { "rules": ["agent-behavior", "code-conventions", "testing"] },
   "claude":      { "rules": [], "mcp": ["*"] },
   "claude-user": { "rules": [] },
   "profiles": {
@@ -121,10 +128,19 @@ Each list holds item IDs. An ID is the file name or the folder name without the 
 
 | Scope | Where sync writes |
 |-------|-------------------|
-| `cursor` | `.cursor/` in the project |
-| `cursor-user` | Rules go to `~/.cursor/plugins/local/sync-agents/rules/`. Cursor loads that local plugin in every project. It does not load rules from `~/.cursor/rules/`. Commands and skills go to `~/.cursor/`. |
-| `claude` | `.claude/` in the project. Sync merges all the rules into one `.claude/CLAUDE.md`. |
-| `claude-user` | `~/.claude/`. Each rule is a separate file in `~/.claude/rules/`. Claude Code loads that folder without an import. A rule with `globs` loads only for files that match. Sync does not edit `~/.claude/CLAUDE.md`. |
+| `grok` | Grok Build, in the project. Rules: `.cursor/rules/<id>.mdc` for the desktop app and `.grok/rules/<id>.md` for the CLI. Skills: `.agents/skills/<id>/`. Commands: `.agents/skills/<id>/SKILL.md` (see below). MCP: `.cursor/mcp.json`. |
+| `grok-user` | Grok Build, every project. Rules: `~/.cursor/plugins/local/sync-agents/rules/<id>.mdc`, a local plugin the desktop app loads everywhere (it has no file-based user rules), and a block between `<!-- sync-agents:begin -->` and `<!-- sync-agents:end -->` in `~/.grok/AGENTS.md` for the CLI; text outside the block is kept. Skills and commands: `~/.agents/skills/<id>/`. MCP: `~/.cursor/mcp.json`. |
+| `claude` | `.claude/` in the project. Sync merges all the rules into one `.claude/CLAUDE.md`. MCP: `.mcp.json`. |
+| `claude-user` | `~/.claude/`. Each rule is a separate file in `~/.claude/rules/`. Claude Code loads that folder without an import. A rule with `globs` loads only for files that match. Sync does not edit `~/.claude/CLAUDE.md`. MCP: `~/.claude.json`. |
+
+Notes on the `grok` scopes:
+
+- **Rule frontmatter.** The desktop app applies `description`, `globs` and `alwaysApply`; a `grok:` block in a rule overrides them for it. The CLI ignores frontmatter, so a rule with `globs` loads in every CLI session (`make doctor` warns).
+- **Commit `.cursor/rules/` and `.agents/skills/`.** Grok Bot and Grok Build cloud agents work on a clone of the repo, so they see only committed rules and skills. Commit both folders, with their `.cursor/.sync-agents.json` and `.agents/.sync-agents.json` manifests, which let sync remove what you deselect in any clone. Keep the rest of `.cursor/` ignored (for example `.cursor/mcp.json`, which can hold server settings). `.grok/rules/` can stay ignored: it is for the local CLI, and cloud agents read `.cursor/rules`. `make doctor` warns when a project ignores either folder. Example `.gitignore`: `.cursor/*`, `!.cursor/rules/`, `!.cursor/.sync-agents.json`.
+- **Shared skills folder.** `.agents/skills` also holds skills that other tools installed, such as marketplace skills. Sync tracks what it installed, removes only those, and refuses to overwrite a skill folder it did not create.
+- **Commands become skills.** The CLI has no commands folder, so each command is written as a skill with `name`, `description` and `disable-model-invocation: true`, which both surfaces run only as `/<name>`. A command needs a `description` and a lowercase-hyphenated file name, and cannot share an id with a selected skill.
+- **Loading twice.** Both surfaces also read Claude Code's skill folders, and the CLI reads Claude Code's MCP config by default. A skill or server selected for both `grok` and `claude` at the same level loads twice (`make doctor` warns). Select it for `claude` alone if Claude Code needs it too.
+- Run `grok inspect` in a project to see which rules the CLI loaded.
 
 Sync merges MCP servers into the existing MCP files. It keeps servers that you added by hand. If no server in `mcp.dev.json` matches the selection, sync does not create or change an MCP file. If an MCP file is not valid JSON, sync stops and does not change the file.
 
@@ -132,7 +148,7 @@ Sync merges MCP servers into the existing MCP files. It keeps servers that you a
 
 A profile adds items on some machines only. When `DOTFILES_PROFILE` matches a key in `profiles`, sync adds the items in that key to the base selection. Items outside `profiles` sync on every machine.
 
-This repo uses one profile, `personal`. Claude Code runs only on the personal laptop, so the Claude user rules are in `profiles.personal`. Marketplace skills are also personal only. In the output of `make list-agents`, `P` marks an item that the active profile adds.
+This repo uses one profile, `personal`. Claude Code runs only on personal machines, so the Claude Code user rules are in `profiles.personal`; Grok Build gets the same rules on every machine. Marketplace skills are also personal only. In the output of `make list-agents`, `P` marks an item that the active profile adds.
 
 ---
 
@@ -144,14 +160,12 @@ These skills install only when `DOTFILES_PROFILE=personal`. The personal dotfile
 
 To install the skills:
 
-1. Run `make install-skills`. `npx skills` installs each skill to `~/.agents/skills/` and links it for Claude Code and the other agents that it detects.
-2. `npx skills` does not link skills into `~/.cursor/skills/`, the folder that Cursor reads. `make install-skills` and each personal sync add a symlink there for each listed skill.
+1. Run `make install-skills`. `npx skills` installs each skill to `~/.agents/skills/`, which both Grok Build surfaces read directly, and links it into `~/.claude/skills/` for Claude Code.
 
 To remove a skill:
 
 1. Run `npx skills remove -g <skill>`. To remove it from one agent only, add `-a <agent>`, for example `-a claude-code`.
 2. Delete its line from `npx-skills.txt`. If you do not, the next `make install-skills` installs it again.
-3. Run `make sync-agents`. Sync removes the symlink in `~/.cursor/skills/`.
 
 Some entries in `npx skills ls -g` do not belong in the list. An entry marked `Source: local` came from a different installer, such as `sync-agents`, an employer tool or `deja install`.
 
@@ -168,17 +182,17 @@ Some entries in `npx skills ls -g` do not belong in the list. An entry marked `S
 | `make list-agents` | Shows each `agent/` item and its scopes, with the active profile applied |
 | `make doctor` | Finds mistakes in `.agent-sync.json`, `agent/` frontmatter and MCP files. Changes nothing. |
 | `make validate-agents` | Exits non-zero if a generated file is out of date. Changes nothing. |
-| `make install-skills` | Installs `npx-skills.txt` and links the skills for Cursor. Personal profile only. |
+| `make install-skills` | Installs `npx-skills.txt` into `~/.agents/skills/`. Personal profile only. |
 
 ### Develop this repo
 
 | Command | What it does |
 |---------|--------------|
 | `make setup` | Creates `.venv` and installs the Python and CLI dependencies |
-| `make hooks` | Installs a betterleaks secret scan and a `commit-msg` check. The check rejects commits co-authored by an AI coding agent (Cursor, Claude, Copilot, Codex, Aider, Devin, Jules, Gemini, Windsurf). |
+| `make hooks` | Installs a betterleaks secret scan and a `commit-msg` check. The check rejects commits co-authored by an AI coding agent (Grok Build, Cursor, Claude, Copilot, Codex, Aider, Devin, Jules, Gemini, Windsurf). |
 | `make install` / `make uninstall` | Links or unlinks `sync-agents` as a global command |
 | `make lint` | Runs ruff on `tests/` |
-| `make test` | Runs pytest on `tests/` (empty for now), then the CLI tests (vitest) |
+| `make test` | Runs pytest on `tests/` (empty for now), then type-checks the CLI (`pnpm typecheck`) and runs its tests (vitest) |
 | `make test TEST=tests/path::node` | Runs one pytest target only |
 | `make new NAME=../path` | Copies this repo as the start of a new project |
 

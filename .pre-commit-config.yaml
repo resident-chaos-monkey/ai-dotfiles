@@ -14,6 +14,6 @@ repos:
         name: Block commits made by AI coding agents (commit yourself)
         # Matches the co-author trailers and footers agents add. An agent that adds
         # neither is not caught; AGENTS.md is the rule, this is the backstop.
-        entry: '(?i)^co-authored-by:.*(cursor|anthropic|claude|copilot|openai|codex|aider|devin|jules|gemini|windsurf|codeium)|generated with \[claude code\]'
+        entry: '(?i)^co-authored-by:.*(cursor|grok|x\.ai|anthropic|claude|copilot|openai|codex|aider|devin|jules|gemini|windsurf|codeium)|generated with \[claude code\]'
         language: pygrep
         stages: [commit-msg]

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "cursor": {
+  "grok": {
     "rules": [],
     "commands": [],
     "skills": [],
@@ -8,7 +8,7 @@
       "*"
     ]
   },
-  "cursor-user": {
+  "grok-user": {
     "rules": [
       "agent-behavior",
       "code-conventions",

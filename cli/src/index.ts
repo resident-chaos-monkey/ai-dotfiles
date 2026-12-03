@@ -7,7 +7,6 @@ import { homedir } from 'os';
 import { runSync } from './commands/sync.js';
 import { runDoctor } from './commands/doctor.js';
 import { runList, formatList } from './commands/list.js';
-import { asSyncPaths, readCursorSkillLinks } from './core/link-cursor-skills.js';
 import type { SyncResult } from './types.js';
 
 function findRootFrom(start: string): string {
@@ -32,7 +31,7 @@ const program = new Command();
 
 program
   .name('sync-agents')
-  .description('Distribute canonical agent/ config to .cursor/ and .claude/')
+  .description('Distribute canonical agent/ config to Grok Build (desktop app and CLI) and Claude Code')
   .version('1.0.0');
 
 function reportSyncResult(result: SyncResult, check: boolean): void {
@@ -98,24 +97,6 @@ program
       process.exit(1);
     }
     console.log(`sync-agents doctor: no errors${warnings.length ? `, ${warnings.length} warning(s)` : ''}`);
-  });
-
-program
-  .command('link-cursor-skills')
-  .description('Symlink npx-skills.txt entries from ~/.agents/skills into ~/.cursor/skills')
-  .action(() => {
-    if (process.env.DOTFILES_PROFILE !== 'personal') {
-      console.log(
-        'link-cursor-skills: skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal)',
-      );
-      return;
-    }
-    const linked = readCursorSkillLinks(configRoot, homedir(), false);
-    if (!linked) {
-      console.error('link-cursor-skills: npx-skills.txt not found');
-      process.exit(1);
-    }
-    reportSyncResult(asSyncPaths(linked), false);
   });
 
 if (process.argv.length === 2) program.help();

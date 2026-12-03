@@ -9,11 +9,11 @@ help:
 	@echo "  make uninstall                         Remove global 'sync-agents' command"
 	@echo "  make lint                              Run ruff lint + format check"
 	@echo "  make test [TEST=path]                  Run pytest + CLI tests (TEST runs only that pytest target)"
-	@echo "  make sync-agents                       Distribute agent/ config to .cursor/ and .claude/ (no prompts)"
+	@echo "  make sync-agents                       Distribute agent/ config to Grok Build and Claude Code (no prompts)"
 	@echo "  make list-agents                       Show each agent/ item and which scopes it syncs to"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
 	@echo "  make doctor                            Check .agent-sync.json, agent/ frontmatter and MCP files for mistakes"
-	@echo "  make install-skills                    Install npx-skills.txt and link them into ~/.cursor/skills (personal profile only)"
+	@echo "  make install-skills                    Install npx-skills.txt into ~/.agents/skills (personal profile only)"
 
 new:
 	@if [ -z "$(NAME)" ]; then \
@@ -42,7 +42,7 @@ lint:
 
 test:
 	./scripts/test.sh $(TEST)
-	@if [ -z "$(TEST)" ]; then cd cli && pnpm test; fi
+	@if [ -z "$(TEST)" ]; then cd cli && pnpm typecheck && pnpm test; fi
 
 sync-agents:
 	cd cli && pnpm tsx src/index.ts sync --workspace "$(CURDIR)"
@@ -63,5 +63,4 @@ install-skills:
 	fi; \
 	grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \
 		npx skills add "$$pkg" -g -y </dev/null || exit 1; \
-	done; \
-	cd cli && pnpm tsx src/index.ts link-cursor-skills
+	done

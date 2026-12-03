@@ -14,7 +14,7 @@ export function readState(repoRoot: string): AgentSyncState | null {
   }
 }
 
-const TARGETS: ToolTarget[] = ['cursor', 'cursor-user', 'claude', 'claude-user'];
+const TARGETS: ToolTarget[] = ['grok', 'grok-user', 'claude', 'claude-user'];
 const KINDS: (keyof ToolConfig)[] = ['rules', 'commands', 'skills', 'mcp'];
 
 /** Adds the named profile's items to the base state. Unknown or missing profile is a no-op. */

@@ -30,8 +30,8 @@ describe('runDoctor', () => {
   const doctor = () => runDoctor({ configRoot: repo, workspaceRoot: repo, userDir });
 
   it('passes a clean setup', () => {
-    writeRule('ok', 'description: Fine\ncompatible_tools: [cursor, claude]');
-    writeAgentSync({ version: 1, cursor: { rules: ['ok'] }, 'claude-user': { rules: ['ok'] } });
+    writeRule('ok', 'description: Fine\ncompatible_tools: [grok, claude]');
+    writeAgentSync({ version: 1, grok: { rules: ['ok'] }, 'claude-user': { rules: ['ok'] } });
 
     expect(doctor()).toEqual({ errors: [], warnings: [] });
   });
@@ -43,45 +43,55 @@ describe('runDoctor', () => {
   it('reports ids that do not exist, in base scopes and profiles', () => {
     writeAgentSync({
       version: 1,
-      cursor: { rules: ['nope'], mcp: ['ghost'] },
+      grok: { rules: ['nope'], mcp: ['ghost'] },
       profiles: { personal: { 'claude-user': { skills: ['missing'] } } },
     });
 
     const { errors } = doctor();
-    expect(errors).toContain('cursor.rules: "nope" not found in agent/rules/');
-    expect(errors).toContain('cursor.mcp: "ghost" not found in agent/mcp/mcp.dev.json');
+    expect(errors).toContain('grok.rules: "nope" not found in agent/rules/');
+    expect(errors).toContain('grok.mcp: "ghost" not found in agent/mcp/mcp.dev.json');
     expect(errors).toContain('profiles.personal.claude-user.skills: "missing" not found in agent/skills/');
   });
 
   it('warns when a rule is selected for a tool outside its compatible_tools', () => {
-    writeRule('cursor-only', 'description: X\ncompatible_tools: [cursor]');
-    writeAgentSync({ version: 1, claude: { rules: ['cursor-only'] } });
+    writeRule('grok-only', 'description: X\ncompatible_tools: [grok]');
+    writeAgentSync({ version: 1, claude: { rules: ['grok-only'] } });
 
     expect(doctor().warnings).toContain(
-      'claude.rules: "cursor-only" lists compatible_tools [cursor], not claude',
+      'claude.rules: "grok-only" lists compatible_tools [grok], not claude',
     );
   });
 
   it('warns about unknown keys in .agent-sync.json', () => {
-    writeAgentSync({ version: 1, cursr: {}, cursor: { rule: [] }, profiles: { personal: { codex: {} } } });
+    writeAgentSync({ version: 1, grk: {}, grok: { rule: [] }, profiles: { personal: { codex: {} } } });
 
     const { warnings } = doctor();
-    expect(warnings).toContain('.agent-sync.json: unknown key "cursr", ignored by sync-agents');
-    expect(warnings).toContain('cursor.rule: unknown key, ignored by sync-agents');
+    expect(warnings).toContain('.agent-sync.json: unknown key "grk", ignored by sync-agents');
+    expect(warnings).toContain('grok.rule: unknown key, ignored by sync-agents');
     expect(warnings).toContain('profiles.personal.codex: unknown scope, ignored by sync-agents');
   });
 
   it('checks rule frontmatter and per-tool blocks', () => {
-    writeRule('bad', 'globs: 3\nalwaysApply: "yes"\ncursor: [1]\nclaude:\n  alwaysApply: true\n  paths: 4');
+    writeRule('bad', 'globs: 3\nalwaysApply: "yes"\ngrok: [1]\nclaude:\n  alwaysApply: true\n  paths: 4');
     writeAgentSync({ version: 1 });
 
     const { errors, warnings } = doctor();
-    expect(warnings).toContain('agent/rules/bad.md: no description (Cursor shows it in the rule picker)');
+    expect(warnings).toContain('agent/rules/bad.md: no description (Grok Build desktop shows it in the rule picker)');
     expect(errors).toContain('agent/rules/bad.md: globs must be a string or a list of strings');
     expect(errors).toContain('agent/rules/bad.md: alwaysApply must be true or false');
-    expect(errors).toContain('agent/rules/bad.md: cursor must be a block of keys');
+    expect(errors).toContain('agent/rules/bad.md: grok must be a block of keys');
     expect(warnings).toContain('agent/rules/bad.md: claude.alwaysApply is not used by sync-agents');
     expect(errors).toContain('agent/rules/bad.md: claude.paths must be a string or a list of strings');
+  });
+
+  it('points old Cursor keys and blocks at their Grok names', () => {
+    writeRule('old', 'description: X\ncursor:\n  alwaysApply: true');
+    writeAgentSync({ version: 1, cursor: {}, 'cursor-user': {} });
+
+    const { errors } = doctor();
+    expect(errors).toContain('.agent-sync.json: "cursor" is now "grok" (Cursor became Grok Build)');
+    expect(errors).toContain('.agent-sync.json: "cursor-user" is now "grok-user" (Cursor became Grok Build)');
+    expect(errors).toContain('agent/rules/old.md: the cursor: block is now grok: (Cursor became Grok Build)');
   });
 
   it('reports a skill folder without SKILL.md', () => {

@@ -12,7 +12,7 @@ describe('syncMcp', () => {
     mkdirSync(tmp, { recursive: true });
   });
 
-  it('writes mcpServers from source to both targets', () => {
+  it('writes mcpServers from source to every target given', () => {
     const sourceDir = join(tmp, 'agent', 'mcp');
     mkdirSync(sourceDir, { recursive: true });
     writeFileSync(
@@ -22,7 +22,7 @@ describe('syncMcp', () => {
       }),
     );
 
-    syncMcp(tmp, ['*']);
+    syncMcp(tmp, ['*'], [join(tmp, '.cursor', 'mcp.json'), join(tmp, '.mcp.json')]);
 
     const cursorMcp = JSON.parse(
       readFileSync(join(tmp, '.cursor', 'mcp.json'), 'utf-8'),
@@ -49,7 +49,7 @@ describe('syncMcp', () => {
       JSON.stringify({ mcpServers: { existingServer: { command: 'python' } } }),
     );
 
-    syncMcp(tmp, ['*']);
+    syncMcp(tmp, ['*'], [join(tmp, '.cursor', 'mcp.json'), join(tmp, '.mcp.json')]);
 
     const cursorMcp = JSON.parse(
       readFileSync(join(tmp, '.cursor', 'mcp.json'), 'utf-8'),
@@ -65,18 +65,18 @@ describe('syncMcp', () => {
     mkdirSync(join(tmp, '.cursor'), { recursive: true });
     writeFileSync(join(tmp, '.cursor', 'mcp.json'), '{ not json');
 
-    expect(() => syncMcp(tmp, ['*'])).toThrow(/not valid JSON/);
+    expect(() => syncMcp(tmp, ['*'], [join(tmp, '.cursor', 'mcp.json')])).toThrow(/not valid JSON/);
     expect(readFileSync(join(tmp, '.cursor', 'mcp.json'), 'utf-8')).toBe('{ not json');
   });
 
   it('returns null when filter is empty', () => {
-    const result = syncMcp(tmp, []);
+    const result = syncMcp(tmp, [], [join(tmp, '.mcp.json')]);
     expect(result).toBeNull();
   });
 
   it('writes no files when there are no servers to merge', () => {
     // No source file, so "*" matches nothing
-    expect(syncMcp(tmp, ['*'])).toBeNull();
+    expect(syncMcp(tmp, ['*'], [join(tmp, '.cursor', 'mcp.json'), join(tmp, '.mcp.json')])).toBeNull();
     expect(existsSync(join(tmp, '.cursor', 'mcp.json'))).toBe(false);
     expect(existsSync(join(tmp, '.mcp.json'))).toBe(false);
   });
@@ -87,7 +87,7 @@ describe('syncMcp', () => {
     writeFileSync(join(sourceDir, 'mcp.dev.json'), JSON.stringify({ servers: { a: { command: 'x' } } }));
     writeFileSync(join(tmp, '.mcp.json'), '{"mcpServers":{"mine":{}}}');
 
-    expect(syncMcp(tmp, ['other'])).toBeNull();
+    expect(syncMcp(tmp, ['other'], [join(tmp, '.mcp.json')])).toBeNull();
     expect(readFileSync(join(tmp, '.mcp.json'), 'utf-8')).toBe('{"mcpServers":{"mine":{}}}');
   });
 });

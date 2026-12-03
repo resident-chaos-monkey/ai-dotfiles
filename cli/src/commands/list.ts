@@ -27,7 +27,7 @@ export interface ListResult {
   error?: string;
 }
 
-const TARGETS: ToolTarget[] = ['cursor', 'cursor-user', 'claude', 'claude-user'];
+const TARGETS: ToolTarget[] = ['grok', 'grok-user', 'claude', 'claude-user'];
 const KINDS: (keyof ToolConfig)[] = ['rules', 'commands', 'skills', 'mcp'];
 
 function mcpServerIds(configRoot: string): string[] {
@@ -46,7 +46,7 @@ function selected(state: AgentSyncState, target: ToolTarget, kind: keyof ToolCon
   return ids.includes(id) || (kind === 'mcp' && ids.includes('*'));
 }
 
-/** Every catalog item, and every selected id, against the four scopes. */
+/** Every catalog item, and every selected id, against every scope. */
 export function runList(opts: ListOptions): ListResult {
   const profile = opts.profile ?? process.env.DOTFILES_PROFILE;
   let base: AgentSyncState | null;

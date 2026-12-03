@@ -1,17 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { transformFrontmatterForRule } from '../src/installers/cursor.js';
+import { transformFrontmatterForRule } from '../src/installers/grok-desktop.js';
 import {
   transformFrontmatterForCommand,
   transformFrontmatterForRule as transformFrontmatterForClaudeRule,
 } from '../src/installers/claude.js';
 
-describe('cursor transformFrontmatterForRule', () => {
+describe('grok desktop transformFrontmatterForRule', () => {
   it('keeps description and sets alwaysApply true when no globs', () => {
     const fm = {
       title: 'My Rule',
       name: 'my-rule',
       type: 'rule',
-      compatible_tools: ['cursor', 'claude'],
+      compatible_tools: ['grok', 'claude'],
       description: 'A useful rule',
     };
     const out = transformFrontmatterForRule(fm);
@@ -43,14 +43,14 @@ describe('cursor transformFrontmatterForRule', () => {
     expect(out.alwaysApply).toBe(false);
   });
 
-  it('lets a cursor: block override the shared keys', () => {
+  it('lets a grok: block override the shared keys', () => {
     const fm = {
       description: 'Shared',
       globs: ['**/*.ts'],
-      cursor: { alwaysApply: true, globs: [], description: 'Cursor only' },
+      grok: { alwaysApply: true, globs: [], description: 'Grok only' },
     };
     const out = transformFrontmatterForRule(fm);
-    expect(out).toEqual({ description: 'Cursor only', alwaysApply: true });
+    expect(out).toEqual({ description: 'Grok only', alwaysApply: true });
   });
 
   it('ignores a claude: block', () => {
@@ -74,7 +74,7 @@ describe('claude transformFrontmatterForCommand', () => {
       title: 'My Command',
       name: 'my-command',
       type: 'command',
-      compatible_tools: ['cursor', 'claude'],
+      compatible_tools: ['grok', 'claude'],
       description: 'Run this command',
       globs: '*.ts',
     };

@@ -45,47 +45,47 @@ function mergeIntoTarget(
   writeFileSync(targetPath, JSON.stringify(merged, null, 2) + '\n', 'utf-8');
 }
 
-export function getWorkspaceMcpPaths(workspaceRoot: string): { cursor: string; claude: string } {
+/** Grok Build desktop and CLI both read `.cursor/mcp.json`; Claude Code reads `.mcp.json`. */
+export function getWorkspaceMcpPaths(workspaceRoot: string): { grok: string; claude: string } {
   return {
-    cursor: join(workspaceRoot, '.cursor', 'mcp.json'),
+    grok: join(workspaceRoot, '.cursor', 'mcp.json'),
     claude: join(workspaceRoot, '.mcp.json'),
   };
 }
 
-export function getUserMcpPaths(userHome = homedir()): { cursor: string; claude: string } {
+/** Grok Build desktop and CLI both read `~/.cursor/mcp.json`; Claude Code reads `~/.claude.json`. */
+export function getUserMcpPaths(userHome = homedir()): { grok: string; claude: string } {
   return {
-    cursor: join(userHome, '.cursor', 'mcp.json'),
+    grok: join(userHome, '.cursor', 'mcp.json'),
     claude: join(userHome, '.claude.json'),
   };
 }
 
+/** The servers in agent/mcp/mcp.dev.json that `mcpFilter` selects (`*` selects all). */
+export function selectMcpServers(
+  configRoot: string,
+  mcpFilter: string[],
+): Record<string, unknown> {
+  const servers = readSourceServers(join(configRoot, 'agent', 'mcp', 'mcp.dev.json'));
+  if (mcpFilter.includes('*')) return servers;
+  return Object.fromEntries(
+    Object.entries(servers).filter(([k]) => mcpFilter.includes(k)),
+  );
+}
+
+/**
+ * Merges the selected servers into each target file and returns the files written,
+ * or null when nothing was selected. Servers already in a target are kept.
+ */
 export function syncMcp(
   configRoot: string,
   mcpFilter: string[],
-  scope: 'workspace' | 'user',
-  workspaceRoot?: string,
-): { cursor: string; claude: string } | null {
+  targetPaths: string[],
+): string[] | null {
   if (mcpFilter.length === 0) return null;
-
-  const sourcePath = join(configRoot, 'agent', 'mcp', 'mcp.dev.json');
-  const servers = readSourceServers(sourcePath);
-
-  const filtered =
-    mcpFilter.includes('*')
-      ? servers
-      : Object.fromEntries(
-          Object.entries(servers).filter(([k]) => mcpFilter.includes(k)),
-        );
+  const filtered = selectMcpServers(configRoot, mcpFilter);
   // Nothing to merge: leave existing files alone and create none.
   if (Object.keys(filtered).length === 0) return null;
-
-  const paths =
-    scope === 'user'
-      ? getUserMcpPaths()
-      : getWorkspaceMcpPaths(workspaceRoot ?? configRoot);
-
-  mergeIntoTarget(paths.cursor, filtered);
-  mergeIntoTarget(paths.claude, filtered);
-
-  return paths;
+  for (const path of targetPaths) mergeIntoTarget(path, filtered);
+  return targetPaths;
 }

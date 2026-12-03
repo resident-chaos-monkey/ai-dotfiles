@@ -1,4 +1,4 @@
-export type ToolTarget = 'cursor' | 'claude' | 'cursor-user' | 'claude-user';
+export type ToolTarget = 'grok' | 'grok-user' | 'claude' | 'claude-user';
 export type ArtifactType = 'rule' | 'command' | 'skill';
 export type SyncVerb = 'created' | 'updated' | 'unchanged';
 
@@ -25,10 +25,12 @@ export interface CatalogItem {
 
 export interface AgentSyncState {
   version: number;
-  cursor?: ToolConfig;
   claude?: ToolConfig;
-  'cursor-user'?: ToolConfig;
   'claude-user'?: ToolConfig;
+  /** Grok Build (desktop app and CLI), workspace. */
+  grok?: ToolConfig;
+  /** Grok Build (desktop app and CLI), user level. */
+  'grok-user'?: ToolConfig;
   /** Extra items per machine profile, added when DOTFILES_PROFILE matches the key. */
   profiles?: Record<string, Partial<Record<ToolTarget, ToolConfig>>>;
 }

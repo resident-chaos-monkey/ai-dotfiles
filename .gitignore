@@ -23,4 +23,9 @@ cli/dist/
 
 # Generated outputs (run `make sync-agents` to regenerate)
 .claude/
-.cursor/
+.grok/
+# Committed: .cursor/rules and .agents/skills (with their sync manifests). Grok Bot and
+# Grok Build cloud agents work on a clone, so they only see committed rules and skills.
+.cursor/*
+!.cursor/rules/
+!.cursor/.sync-agents.json

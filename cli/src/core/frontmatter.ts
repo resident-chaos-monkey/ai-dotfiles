@@ -5,7 +5,7 @@ export const AUTO_GEN_HEADER =
   '<!-- AUTO-GENERATED — do not edit by hand.\n' +
   '     Source of truth: agent/ directory. Run `make sync-agents` to regenerate. -->';
 
-/** Frontmatter must stay on line 1 or Cursor and Claude ignore it, so the header goes after it. */
+/** Frontmatter must stay on line 1 or the Grok Build desktop app and Claude Code ignore it, so the header goes after it. */
 export function wrapWithHeader(content: string): string {
   const trimmed = content.trimStart();
   const frontmatter = trimmed.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);
@@ -36,7 +36,7 @@ export function globList(globs: unknown): string[] {
 /** A rule's `cursor:` or `claude:` block overrides the shared keys for that tool only. */
 export function withToolOverrides(
   frontmatter: Record<string, unknown>,
-  tool: 'cursor' | 'claude',
+  tool: 'grok' | 'claude',
 ): Record<string, unknown> {
   const block = frontmatter[tool];
   if (!block || typeof block !== 'object' || Array.isArray(block)) return frontmatter;

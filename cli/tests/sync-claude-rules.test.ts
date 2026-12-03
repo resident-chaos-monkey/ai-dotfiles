@@ -20,7 +20,7 @@ function makeRepo(base: string): string {
 function writeRule(repoRoot: string, name: string, body = `# ${name}\n\nRule body.\n`): void {
   writeFileSync(
     join(repoRoot, 'agent', 'rules', `${name}.md`),
-    `---\nname: ${name}\ndescription: Test rule\ntype: rule\ncompatible_tools:\n  - cursor\n---\n\n${body}`,
+    `---\nname: ${name}\ndescription: Test rule\ntype: rule\ncompatible_tools:\n  - grok\n---\n\n${body}`,
   );
 }
 
@@ -41,7 +41,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
     writeRule(tmp, 'my-rule', 'Do the thing.\n');
     writeAgentSync(tmp, {
       version: 1,
-      cursor: { rules: [], commands: [], skills: [], mcp: [] },
+      grok: { rules: [], commands: [], skills: [], mcp: [] },
       claude: { rules: ['my-rule'], commands: [], skills: [], mcp: [] },
     });
 
@@ -61,7 +61,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
     writeRule(tmp, 'rule-b', 'Body B.\n');
     writeAgentSync(tmp, {
       version: 1,
-      cursor: { rules: [], commands: [], skills: [], mcp: [] },
+      grok: { rules: [], commands: [], skills: [], mcp: [] },
       claude: { rules: ['rule-a', 'rule-b'], commands: [], skills: [], mcp: [] },
     });
 
@@ -76,7 +76,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
   it('reports error for missing rule id', () => {
     writeAgentSync(tmp, {
       version: 1,
-      cursor: { rules: [], commands: [], skills: [], mcp: [] },
+      grok: { rules: [], commands: [], skills: [], mcp: [] },
       claude: { rules: ['missing-rule'], commands: [], skills: [], mcp: [] },
     });
 
@@ -88,7 +88,7 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
     writeRule(tmp, 'my-rule');
     writeAgentSync(tmp, {
       version: 1,
-      cursor: { rules: [], commands: [], skills: [], mcp: [] },
+      grok: { rules: [], commands: [], skills: [], mcp: [] },
       claude: { rules: ['my-rule'], commands: [], skills: [], mcp: [] },
     });
 
@@ -97,17 +97,18 @@ describe('sync claude.rules → .claude/CLAUDE.md', () => {
     expect(existsSync(join(tmp, '.claude', 'CLAUDE.md'))).toBe(false);
   });
 
-  it('cursor rules still write to .cursor/rules/ and not .claude/CLAUDE.md', () => {
+  it('grok rules write to .cursor/rules/ (desktop) and .grok/rules/ (CLI), not .claude/CLAUDE.md', () => {
     writeRule(tmp, 'my-rule');
     writeAgentSync(tmp, {
       version: 1,
-      cursor: { rules: ['my-rule'], commands: [], skills: [], mcp: [] },
+      grok: { rules: ['my-rule'], commands: [], skills: [], mcp: [] },
       claude: { rules: [], commands: [], skills: [], mcp: [] },
     });
 
     const result = runSync({ configRoot: tmp, workspaceRoot: tmp, check: false });
     expect(result.errors).toEqual([]);
     expect(existsSync(join(tmp, '.cursor', 'rules', 'my-rule.mdc'))).toBe(true);
+    expect(existsSync(join(tmp, '.grok', 'rules', 'my-rule.md'))).toBe(true);
     expect(existsSync(join(tmp, '.claude', 'CLAUDE.md'))).toBe(false);
   });
 });
@@ -169,9 +170,9 @@ describe('user-level claude-user rules → ~/.claude/rules/*.md', () => {
   function agentSync(rules: string[]) {
     writeAgentSync(tmp, {
       version: 1,
-      cursor: { rules: [], commands: [], skills: [], mcp: [] },
+      grok: { rules: [], commands: [], skills: [], mcp: [] },
       claude: { rules: [], commands: [], skills: [], mcp: [] },
-      'cursor-user': { rules: [], commands: [], skills: [], mcp: [] },
+      'grok-user': { rules: [], commands: [], skills: [], mcp: [] },
       'claude-user': { rules, commands: [], skills: [], mcp: [] },
     });
   }

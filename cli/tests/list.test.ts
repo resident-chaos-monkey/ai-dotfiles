@@ -27,7 +27,7 @@ describe('runList', () => {
   it('marks base selections, profile-only selections, and unselected items', () => {
     writeAgentSync({
       version: 1,
-      'cursor-user': { rules: ['alpha'] },
+      'grok-user': { rules: ['alpha'] },
       'claude-user': { rules: [] },
       profiles: { personal: { 'claude-user': { rules: ['alpha'] } } },
     });
@@ -35,12 +35,12 @@ describe('runList', () => {
     const { rows } = runList({ configRoot: repo, profile: 'personal' });
     const alpha = rows.find((r) => r.id === 'alpha')!;
     expect(alpha.scopes).toEqual({
-      cursor: null,
-      'cursor-user': 'base',
+      grok: null,
+      'grok-user': 'base',
       claude: null,
       'claude-user': 'profile',
     });
-    expect(rows.find((r) => r.id === 'beta')!.scopes['cursor-user']).toBeNull();
+    expect(rows.find((r) => r.id === 'beta')!.scopes['grok-user']).toBeNull();
   });
 
   it('ignores profile items when that profile is not active', () => {
@@ -51,11 +51,11 @@ describe('runList', () => {
   });
 
   it('expands mcp "*" to each server in mcp.dev.json', () => {
-    writeAgentSync({ version: 1, cursor: { mcp: ['*'] } });
+    writeAgentSync({ version: 1, grok: { mcp: ['*'] } });
 
     const { rows } = runList({ configRoot: repo });
     expect(rows.find((r) => r.kind === 'mcp')).toMatchObject({ id: 'docs', exists: true });
-    expect(rows.find((r) => r.kind === 'mcp')!.scopes.cursor).toBe('base');
+    expect(rows.find((r) => r.kind === 'mcp')!.scopes.grok).toBe('base');
   });
 
   it('includes selected ids that agent/ does not have', () => {
@@ -72,7 +72,7 @@ describe('runList', () => {
   it('formats an aligned table with the profile legend', () => {
     writeAgentSync({
       version: 1,
-      cursor: { rules: ['alpha'] },
+      grok: { rules: ['alpha'] },
       profiles: { personal: { claude: { rules: ['ghost'] } } },
     });
 
@@ -81,11 +81,11 @@ describe('runList', () => {
       [
         'Profile: personal (P = added by this profile only)',
         '',
-        'TYPE   ITEM                   CURSOR  CURSOR-USER  CLAUDE  CLAUDE-USER',
-        'rules  alpha                  ✓       ·            ·       ·',
-        'rules  beta                   ·       ·            ·       ·',
-        'rules  ghost (not in agent/)  ·       ·            P       ·',
-        'mcp    docs                   ·       ·            ·       ·',
+        'TYPE   ITEM                   GROK  GROK-USER  CLAUDE  CLAUDE-USER',
+        'rules  alpha                  ✓     ·          ·       ·',
+        'rules  beta                   ·     ·          ·       ·',
+        'rules  ghost (not in agent/)  ·     ·          P       ·',
+        'mcp    docs                   ·     ·          ·       ·',
       ].join('\n'),
     );
   });
