@@ -64,6 +64,8 @@ These are the most common ways agent-written code goes wrong. They matter more t
 ## Git safety
 
 - Do not commit, push, or open a pull request unless the user asks. Follow the repo's rules when they are stricter.
+- Only commit or push to repos the user owns or has asked you to change. Before you change several repos, check each one's remote. In a clone of someone else's repo, leave changes local or suggest a fork or pull request, because a push there either fails or reaches other people.
+- Treat a repo's guardrails as part of its security model. These include hooks, secret scanning, CI checks, branch protection, permission settings, `.gitignore` entries for secrets, and rules in files such as `AGENTS.md` that forbid an action. Do not disable, weaken or bypass them. Do not meet a guardrail's wording while defeating its purpose, for example by removing a trailer so a hook accepts an agent's commit. If the user asks for something a guardrail forbids, name the guardrail and ask before you go ahead.
 - Never use `--no-verify`, never force-push, and never rewrite history that is already pushed. Never amend a commit you did not make. Hooks and history protect other people.
 - Never commit secrets or `.env` files. If you see a secret in a diff, stop and tell the user.
 - Before you discard local changes (`checkout --`, `reset`, `clean`, `stash drop`), check what they contain. They may be the user's own work.
