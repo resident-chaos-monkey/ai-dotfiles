@@ -56,9 +56,11 @@ validate-agents:
 doctor:
 	cd cli && pnpm tsx src/index.ts doctor --workspace "$(CURDIR)"
 
+# Ask the CLI for the profile so .env has one parser (cli/src/core/profile.ts).
 install-skills:
-	@if [ "$$DOTFILES_PROFILE" != "personal" ]; then \
-		echo "install-skills: skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal)"; \
+	@profile="$$(cd cli && pnpm -s tsx src/index.ts profile)" || exit 1; \
+	if [ "$$profile" != "personal" ]; then \
+		echo "install-skills: skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal in .env)"; \
 		exit 0; \
 	fi; \
 	grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \

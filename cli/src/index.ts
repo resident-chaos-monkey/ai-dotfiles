@@ -7,6 +7,7 @@ import { homedir } from 'os';
 import { runSync } from './commands/sync.js';
 import { runDoctor } from './commands/doctor.js';
 import { runList, formatList } from './commands/list.js';
+import { resolveProfile } from './core/profile.js';
 import type { SyncResult } from './types.js';
 
 function findRootFrom(start: string): string {
@@ -83,6 +84,20 @@ program
       process.exit(1);
     }
     console.log(formatList(result));
+  });
+
+program
+  .command('profile')
+  .description('Print the active machine profile, or nothing when none is set (read-only)')
+  .action(() => {
+    // The Makefile reads the profile through this command, so .env has exactly one parser.
+    try {
+      const profile = resolveProfile(configRoot);
+      if (profile) console.log(profile);
+    } catch (err) {
+      console.error(`sync-agents profile: ${(err as Error).message}`);
+      process.exit(1);
+    }
   });
 
 program

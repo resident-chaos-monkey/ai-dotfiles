@@ -25,17 +25,17 @@ if [ -e "$TARGET_PATH" ]; then
   exit 1
 fi
 
-mkdir -p "$(dirname "$TARGET_PATH")"
-cp -R "$SOURCE_ROOT" "$TARGET_PATH"
-
-# Safety: if the baseline itself is in git, do not copy nested git metadata.
-rm -rf "$TARGET_PATH/.git"
-
-PROJECT_NAME="$(basename "$TARGET_PATH")"
-
-if [ -f "$TARGET_PATH/.env.example" ]; then
-  sed -i '' "s/^PROJECT_NAME=.*/PROJECT_NAME=$PROJECT_NAME/" "$TARGET_PATH/.env.example"
+if ! git -C "$SOURCE_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "Error: baseline is not a git work tree: $SOURCE_ROOT"
+  exit 1
 fi
+
+# Copy only git-tracked files, as they are in the working tree. This leaves out
+# .git, machine-local files such as .env and .venv, dependencies and generated output.
+mkdir -p "$TARGET_PATH"
+git -C "$SOURCE_ROOT" ls-files -z \
+  | (cd "$SOURCE_ROOT" && tar --null -T - -cf -) \
+  | tar -xf - -C "$TARGET_PATH"
 
 echo "Created project baseline at: $TARGET_PATH"
 echo "Next steps:"

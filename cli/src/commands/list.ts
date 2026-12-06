@@ -1,12 +1,13 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { readState, applyProfile } from '../core/state.js';
+import { resolveProfile } from '../core/profile.js';
 import { scanRules, scanCommands, scanSkills } from '../core/catalog.js';
 import type { AgentSyncState, ToolConfig, ToolTarget } from '../types.js';
 
 export interface ListOptions {
   configRoot: string;
-  /** Machine profile whose extra items are shown (defaults to $DOTFILES_PROFILE). */
+  /** Machine profile whose extra items are shown (defaults to $DOTFILES_PROFILE, then the repo's .env). */
   profile?: string;
 }
 
@@ -48,9 +49,10 @@ function selected(state: AgentSyncState, target: ToolTarget, kind: keyof ToolCon
 
 /** Every catalog item, and every selected id, against every scope. */
 export function runList(opts: ListOptions): ListResult {
-  const profile = opts.profile ?? process.env.DOTFILES_PROFILE;
+  let profile = opts.profile;
   let base: AgentSyncState | null;
   try {
+    profile ??= resolveProfile(opts.configRoot);
     base = readState(opts.configRoot);
   } catch (err) {
     return { profile, rows: [], error: (err as Error).message };
@@ -99,7 +101,7 @@ export function formatList(result: ListResult): string {
 
   const profileNote = result.profile
     ? `Profile: ${result.profile} (P = added by this profile only)`
-    : 'Profile: none (set DOTFILES_PROFILE to include profile items)';
+    : 'Profile: none (set DOTFILES_PROFILE in .env to include profile items)';
   const table = body.length > 0 ? [line(header), ...body.map(line)] : ['Nothing in agent/ and nothing selected.'];
   return [profileNote, '', ...table].join('\n');
 }

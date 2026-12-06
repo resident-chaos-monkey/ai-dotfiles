@@ -21,6 +21,7 @@ This baseline is intentionally agent-agnostic. Project code lives in `src/`; eve
 
 - `cli/src/core/catalog.ts` — scans `agent/rules/`, `agent/commands/` and `agent/skills/` into `CatalogItem[]`
 - `cli/src/core/state.ts` — reads and writes `.agent-sync.json`; `applyProfile` adds `profiles.<DOTFILES_PROFILE>` items (personal-only selections) at sync time
+- `cli/src/core/profile.ts` — resolves the machine profile: an exported `DOTFILES_PROFILE`, else the repo's gitignored `.env`
 - `cli/src/installers/claude.ts` — writes `.claude/CLAUDE.md` (rules merged, workspace) or `~/.claude/rules/*.md` (user), plus `.claude/commands/` and `.claude/skills/`
 - `cli/src/installers/grok-desktop.ts` — Grok Build desktop rules: `.cursor/rules/*.mdc` (workspace) or the local plugin `~/.cursor/plugins/local/sync-agents/rules/*.mdc` (user)
 - `cli/src/installers/grok-cli.ts` — Grok Build CLI rules: `.grok/rules/*.md` (workspace) or a managed block in `~/.grok/AGENTS.md` (user)

@@ -45,6 +45,7 @@ Run targeted tests while you work. Run `make lint && make test` before you repor
 | `cli/` | TypeScript CLI behind `make sync-agents` (Node 18+, run `pnpm install` in `cli/` first) |
 | `npx-skills.txt` | Global skills installed with `npx skills add`. `make install-skills` installs them into `~/.agents/skills`, which Grok Build reads directly |
 | `.agent-sync.json` | What `sync-agents` installs per scope; `profiles.<name>` adds items only when `DOTFILES_PROFILE` matches |
+| `.env` | Gitignored, per machine. Sets `DOTFILES_PROFILE` (see `.env.example`); an exported variable overrides it |
 
 ---
 
@@ -60,7 +61,7 @@ Run targeted tests while you work. Run `make lint && make test` before you repor
 ---
 
 ## What this repo may contain
-This is a private personal repo that may be cloned on an employer-managed laptop. Keep it portable and employer-neutral:
+This is a public personal repo: anyone can read it, and it may be cloned on an employer-managed laptop. Keep it portable and employer-neutral, and never reference private repos, machines or accounts:
 - No employer code, credentials, internal URLs, hostnames, network details, people's names or emails, or customer data. Skills or rules about how an employer works belong in that employer's repos, not here.
 - Skills in `agent/skills/` are instructions only (`SKILL.md` plus reference text). Anything with scripts, hooks, MCP config, or access to credentials or data sources needs a security review before it is added.
 - Rules here become user-level rules in every workspace, so keep them general. Never add anything that loosens safety, such as auto-running commands or skipping approval prompts.

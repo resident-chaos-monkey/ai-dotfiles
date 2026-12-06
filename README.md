@@ -70,7 +70,7 @@ flowchart LR
    make install  # builds the CLI and links sync-agents as a global command
    ```
 
-2. If the machine is a personal machine, export `DOTFILES_PROFILE=personal` in your shell profile. On a work laptop, do not set it. [Machine profiles](#machine-profiles) explains the effect.
+2. Copy `.env.example` to `.env`. If the machine is a personal machine, set `DOTFILES_PROFILE=personal` in it. On a work laptop, leave it empty. `.env` is gitignored, so the value stays on this machine. [Machine profiles](#machine-profiles) explains the effect.
 3. Sync into this repo and into your home folder:
 
    ```bash
@@ -148,6 +148,8 @@ Sync merges MCP servers into the existing MCP files. It keeps servers that you a
 
 A profile adds items on some machines only. When `DOTFILES_PROFILE` matches a key in `profiles`, sync adds the items in that key to the base selection. Items outside `profiles` sync on every machine.
 
+Sync reads `DOTFILES_PROFILE` from the repo's gitignored `.env` file. A `DOTFILES_PROFILE` exported in your shell overrides the file. The global `sync-agents` command reads the same `.env`, because it finds this repo from its own install location.
+
 This repo uses one profile, `personal`. Claude Code runs only on personal machines, so the Claude Code user rules are in `profiles.personal`; Grok Build gets the same rules on every machine. Marketplace skills are also personal only. In the output of `make list-agents`, `P` marks an item that the active profile adds.
 
 ---
@@ -156,7 +158,7 @@ This repo uses one profile, `personal`. Claude Code runs only on personal machin
 
 `npx-skills.txt` lists global skills from the skills marketplace, one `owner/repo@skill` on each line. The list holds the skills for the personal laptop: `mattpocock/skills`, `find-skills` and `simple-english`.
 
-These skills install only when `DOTFILES_PROFILE=personal`. The personal dotfiles repo sets that variable in its gitignored `zsh/local.zsh`.
+These skills install only when `DOTFILES_PROFILE=personal`, set in `.env` or exported in your shell (see [Machine profiles](#machine-profiles)).
 
 To install the skills:
 
@@ -181,6 +183,7 @@ Some entries in `npx skills ls -g` do not belong in the list. An entry marked `S
 | `sync-agents sync` | Syncs into the current project. Needs `make install`. |
 | `make list-agents` | Shows each `agent/` item and its scopes, with the active profile applied |
 | `make doctor` | Finds mistakes in `.agent-sync.json`, `agent/` frontmatter and MCP files. Changes nothing. |
+| `sync-agents profile` | Prints the active machine profile, or nothing when none is set. `make install-skills` uses it. |
 | `make validate-agents` | Exits non-zero if a generated file is out of date. Changes nothing. |
 | `make install-skills` | Installs `npx-skills.txt` into `~/.agents/skills/`. Personal profile only. |
 
@@ -194,7 +197,7 @@ Some entries in `npx skills ls -g` do not belong in the list. An entry marked `S
 | `make lint` | Runs ruff on `tests/` |
 | `make test` | Runs pytest on `tests/` (empty for now), then type-checks the CLI (`pnpm typecheck`) and runs its tests (vitest) |
 | `make test TEST=tests/path::node` | Runs one pytest target only |
-| `make new NAME=../path` | Copies this repo as the start of a new project |
+| `make new NAME=../path` | Copies this repo's git-tracked files as the start of a new project |
 
 ---
 

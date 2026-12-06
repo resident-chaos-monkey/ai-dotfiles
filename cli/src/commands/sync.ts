@@ -2,6 +2,7 @@ import { join } from 'path';
 import { homedir } from 'os';
 import { existsSync, rmSync } from 'fs';
 import { readState, applyProfile } from '../core/state.js';
+import { resolveProfile } from '../core/profile.js';
 import { scanRules, scanCommands, scanSkills } from '../core/catalog.js';
 import { syncMcp, getUserMcpPaths, getWorkspaceMcpPaths } from '../core/mcp.js';
 import { readManifest, writeManifest } from '../core/manifest.js';
@@ -19,7 +20,7 @@ export interface SyncOptions {
   userDir?: string;
   /** Skip the prune step (default: true — prune is on). */
   prune?: boolean;
-  /** Machine profile whose extra items are added (defaults to $DOTFILES_PROFILE). */
+  /** Machine profile whose extra items are added (defaults to $DOTFILES_PROFILE, then the repo's .env). */
   profile?: string;
 }
 
@@ -290,7 +291,7 @@ export function runSync(opts: SyncOptions): SyncResult {
     );
     return result;
   }
-  const profile = opts.profile ?? process.env.DOTFILES_PROFILE;
+  const profile = opts.profile ?? resolveProfile(configRoot);
   const state = applyProfile(baseState, profile);
 
   const agentDir = join(configRoot, 'agent');
