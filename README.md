@@ -164,6 +164,12 @@ To install the skills:
 
 1. Run `make install-skills`. `npx skills` installs each skill to `~/.agents/skills/`, which both Grok Build surfaces read directly, and links it into `~/.claude/skills/` for Claude Code.
 
+To update the installed skills:
+
+1. Run `make update-skills`.
+
+The `Makefile` pins the version of the `skills` tool in `SKILLS_CLI`, so every machine runs the same version and npx never asks to download it. You do not need to install `skills` globally. To move to a newer version of the tool, change `SKILLS_CLI`, run `make update-skills`, and commit the change. To run the tool by hand, use the same version, for example `npx -y skills@1.10.1 ls -g`.
+
 To remove a skill:
 
 1. Run `npx skills remove -g <skill>`. To remove it from one agent only, add `-a <agent>`, for example `-a claude-code`.
@@ -186,6 +192,7 @@ Some entries in `npx skills ls -g` do not belong in the list. An entry marked `S
 | `sync-agents profile` | Prints the active machine profile, or nothing when none is set. `make install-skills` uses it. |
 | `make validate-agents` | Exits non-zero if a generated file is out of date. Changes nothing. |
 | `make install-skills` | Installs `npx-skills.txt` into `~/.agents/skills/`. Personal profile only. |
+| `make update-skills` | Updates the installed global skills to their latest versions. Personal profile only. |
 
 ### Develop this repo
 

@@ -1,4 +1,8 @@
-.PHONY: help new setup hooks install uninstall lint test sync-agents list-agents validate-agents doctor install-skills
+.PHONY: help new setup hooks install uninstall lint test sync-agents list-agents validate-agents doctor install-skills update-skills
+
+# The skills CLI version every machine runs. Pinned rather than @latest so a new
+# npm release is never run unreviewed; bump it on purpose and commit.
+SKILLS_CLI := skills@1.10.1
 
 help:
 	@echo "AI Agent Project Baseline commands:"
@@ -14,6 +18,7 @@ help:
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
 	@echo "  make doctor                            Check .agent-sync.json, agent/ frontmatter and MCP files for mistakes"
 	@echo "  make install-skills                    Install npx-skills.txt into ~/.agents/skills (personal profile only)"
+	@echo "  make update-skills                     Update installed global skills to their latest versions (personal profile only)"
 
 new:
 	@if [ -z "$(NAME)" ]; then \
@@ -57,12 +62,21 @@ doctor:
 	cd cli && pnpm tsx src/index.ts doctor --workspace "$(CURDIR)"
 
 # Ask the CLI for the profile so .env has one parser (cli/src/core/profile.ts).
-install-skills:
-	@profile="$$(cd cli && pnpm -s tsx src/index.ts profile)" || exit 1; \
+# $(1) is the target name, used in the skip message.
+define require_personal_profile
+profile="$$(cd cli && pnpm -s tsx src/index.ts profile)" || exit 1; \
 	if [ "$$profile" != "personal" ]; then \
-		echo "install-skills: skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal in .env)"; \
+		echo "$(1): skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal in .env)"; \
 		exit 0; \
-	fi; \
+	fi
+endef
+
+install-skills:
+	@$(call require_personal_profile,install-skills); \
 	grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \
-		npx skills add "$$pkg" -g -y </dev/null || exit 1; \
+		npx -y $(SKILLS_CLI) add "$$pkg" -g -y </dev/null || exit 1; \
 	done
+
+update-skills:
+	@$(call require_personal_profile,update-skills); \
+	npx -y $(SKILLS_CLI) update -g </dev/null

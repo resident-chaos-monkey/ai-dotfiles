@@ -30,6 +30,7 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Check tool configs are up to date | `make validate-agents` |
 | Check `.agent-sync.json` and `agent/` frontmatter for mistakes | `make doctor` |
 | Install global `npx skills` into `~/.agents/skills` (personal machines only) | `make install-skills` |
+| Update installed global skills (personal machines only) | `make update-skills` |
 
 Toolchain: Python 3.11+ in `.venv` (created by `scripts/setup.sh`; use `.venv/bin/python` or `source .venv/bin/activate`). The CLI needs Node 18+ and pnpm, and runs TypeScript with `tsx`; if `make setup` was not run, run `cd cli && pnpm install` first.
 
@@ -43,7 +44,7 @@ Run targeted tests while you work. Run `make lint && make test` before you repor
 | `agent/` | Source of truth for all coding-agent config: `mcp/`, `rules/`, `skills/` (and `commands/` when one is added) |
 | `docs/` | Stable reference docs, including `priming/system.md` and `priming/developer.md` |
 | `cli/` | TypeScript CLI behind `make sync-agents` (Node 18+, run `pnpm install` in `cli/` first) |
-| `npx-skills.txt` | Global skills installed with `npx skills add`. `make install-skills` installs them into `~/.agents/skills`, which Grok Build reads directly |
+| `npx-skills.txt` | Global skills installed with `npx skills add`. `make install-skills` installs them into `~/.agents/skills`, which Grok Build reads directly. The `skills` tool version is pinned in `SKILLS_CLI` in the `Makefile` |
 | `.agent-sync.json` | What `sync-agents` installs per scope; `profiles.<name>` adds items only when `DOTFILES_PROFILE` matches |
 | `.env` | Gitignored, per machine. Sets `DOTFILES_PROFILE` (see `.env.example`); an exported variable overrides it |
 
