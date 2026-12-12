@@ -39,20 +39,20 @@ function reportSyncResult(result: SyncResult, check: boolean): void {
   if (check) {
     const changes = result.created.length + result.updated.length + result.removed.length;
     if (changes > 0) {
-      console.error(`sync-agents: ${changes} file(s) out of sync. Run \`make sync-agents\`.`);
+      console.error(`❌ sync-agents: ${changes} file(s) out of sync. Run \`make sync-agents\`.`);
       process.exit(1);
     }
-    console.log('sync-agents: all files up to date');
+    console.log('✅ sync-agents: all files up to date');
     return;
   }
 
-  if (result.created.length) console.log(`Created:\n  ${result.created.join('\n  ')}`);
-  if (result.updated.length) console.log(`Updated:\n  ${result.updated.join('\n  ')}`);
-  if (result.removed.length) console.log(`Removed:\n  ${result.removed.join('\n  ')}`);
+  if (result.created.length) console.log(`✨ Created:\n  ${result.created.join('\n  ')}`);
+  if (result.updated.length) console.log(`🔄 Updated:\n  ${result.updated.join('\n  ')}`);
+  if (result.removed.length) console.log(`🗑️  Removed:\n  ${result.removed.join('\n  ')}`);
   if (result.unchanged.length)
-    console.log(`Unchanged: ${result.unchanged.length} file(s)`);
+    console.log(`💤 Unchanged: ${result.unchanged.length} file(s)`);
   if (result.errors.length) {
-    console.error(`Errors:\n  ${result.errors.join('\n  ')}`);
+    console.error(`❌ Errors:\n  ${result.errors.join('\n  ')}`);
     process.exit(1);
   }
 }
@@ -80,7 +80,7 @@ program
   .action(() => {
     const result = runList({ configRoot });
     if (result.error) {
-      console.error(`sync-agents list: ${result.error}`);
+      console.error(`❌ sync-agents list: ${result.error}`);
       process.exit(1);
     }
     console.log(formatList(result));
@@ -95,7 +95,7 @@ program
       const profile = resolveProfile(configRoot);
       if (profile) console.log(profile);
     } catch (err) {
-      console.error(`sync-agents profile: ${(err as Error).message}`);
+      console.error(`❌ sync-agents profile: ${(err as Error).message}`);
       process.exit(1);
     }
   });
@@ -106,12 +106,12 @@ program
   .option(...WORKSPACE_OPTION)
   .action((opts: { workspace?: string }) => {
     const { errors, warnings } = runDoctor({ configRoot, workspaceRoot: workspaceFrom(opts) });
-    if (warnings.length) console.log(`Warnings:\n  ${warnings.join('\n  ')}`);
+    if (warnings.length) console.log(`⚠️  Warnings:\n  ${warnings.join('\n  ')}`);
     if (errors.length) {
-      console.error(`Errors:\n  ${errors.join('\n  ')}`);
+      console.error(`❌ Errors:\n  ${errors.join('\n  ')}`);
       process.exit(1);
     }
-    console.log(`sync-agents doctor: no errors${warnings.length ? `, ${warnings.length} warning(s)` : ''}`);
+    console.log(`🩺 sync-agents doctor: no errors${warnings.length ? `, ${warnings.length} warning(s)` : ''}`);
   });
 
 if (process.argv.length === 2) program.help();

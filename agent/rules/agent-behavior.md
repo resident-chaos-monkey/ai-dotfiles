@@ -35,6 +35,17 @@ These rules apply in every project, with any model or coding tool. Each rule giv
 - For a large change, give a short plan (3–6 steps) before you edit. A large change is one that adds an abstraction or crosses module boundaries. Do not count files: a mechanical rename across ten files is safe, and a one-line auth change is not.
 - If the same approach has failed twice, stop. Summarise what you tried and what you saw, then ask or try a different approach. Repeating a failed approach wastes the user's time and hides the real problem.
 
+## Install nothing the setup does not declare
+
+Every install on the machine should trace back to a declared, reviewable source, so the setup can be rebuilt and nothing unexplained builds up.
+
+- Install, download or upgrade software only when one of these applies:
+  - the project declares it (for example `pyproject.toml` and its lockfile, `package.json`, `.sdkmanrc` or `.tool-versions`), and it goes where the project's own tool puts it;
+  - the user's dotfiles declare it (for example a Brewfile or a runtime manifest);
+  - the user has given permission for that specific install.
+- This covers system package managers (`brew`, `apt`), installs outside the project's tool (`pip install --user`, `npm -g`), runtimes such as JDKs and Pythons, binaries fetched with `curl`, and downloads that a tool makes at run time, such as Spark or Maven pulling jars into a cache in the home folder. Prefer a gitignored cache inside the project to one in the home folder.
+- Before you run anything that would install or download something new, including a probe or an experiment, say what it is, where it goes and why, and ask.
+
 ## Quality bar
 
 These are the most common ways agent-written code goes wrong. They matter more than any style rule.

@@ -29,3 +29,6 @@ mattpocock/skills@wait-what
 mattpocock/skills@wayfinder
 mattpocock/skills@wizard
 mattpocock/skills@writing-for-agents
+obsidianmd/obsidian-skills@obsidian-markdown
+obsidianmd/obsidian-skills@obsidian-bases
+obsidianmd/obsidian-skills@obsidian-cli

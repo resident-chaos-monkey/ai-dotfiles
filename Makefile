@@ -17,7 +17,7 @@ help:
 	@echo "  make list-agents                       Show each agent/ item and which scopes it syncs to"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
 	@echo "  make doctor                            Check .agent-sync.json, agent/ frontmatter and MCP files for mistakes"
-	@echo "  make install-skills                    Install npx-skills.txt into ~/.agents/skills (personal profile only)"
+	@echo "  make install-skills                    Install missing npx-skills.txt skills into ~/.agents/skills (personal profile only)"
 	@echo "  make update-skills                     Update installed global skills to their latest versions (personal profile only)"
 
 new:
@@ -66,15 +66,26 @@ doctor:
 define require_personal_profile
 profile="$$(cd cli && pnpm -s tsx src/index.ts profile)" || exit 1; \
 	if [ "$$profile" != "personal" ]; then \
-		echo "$(1): skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal in .env)"; \
+		echo "⏭️  $(1): skipped (marketplace skills are personal-machine only; set DOTFILES_PROFILE=personal in .env)"; \
 		exit 0; \
 	fi
 endef
 
+# Installs only skills missing from ~/.agents/skills, so adding one skill does not
+# also pull unreviewed upstream changes to the rest; `make update-skills` does that.
+# One `skills add` per repo, with -s for each skill, so each repo is cloned once.
 install-skills:
 	@$(call require_personal_profile,install-skills); \
-	grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r pkg; do \
-		npx -y $(SKILLS_CLI) add "$$pkg" -g -y </dev/null || exit 1; \
+	groups="$$(grep -Ev '^\s*(#|$$)' npx-skills.txt | while read -r line; do \
+			[ -f "$$HOME/.agents/skills/$${line#*@}/SKILL.md" ] || echo "$$line"; \
+		done | awk -F@ ' \
+		NF != 2 || $$2 == "" { print "❌ npx-skills.txt: expected owner/repo@skill, got: " $$0 > "/dev/stderr"; bad = 1; exit 1 } \
+		!($$1 in args) { order[++n] = $$1 } \
+		{ args[$$1] = args[$$1] " -s " $$2 } \
+		END { if (bad) exit 1; for (i = 1; i <= n; i++) print order[i] args[order[i]] }')" || exit 1; \
+	if [ -z "$$groups" ]; then echo "✅ install-skills: all skills in npx-skills.txt are installed"; exit 0; fi; \
+	printf '%s\n' "$$groups" | while read -r repo args; do \
+		npx -y $(SKILLS_CLI) add "$$repo" $$args -g -y </dev/null || exit 1; \
 	done
 
 update-skills:

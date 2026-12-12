@@ -156,13 +156,15 @@ This repo uses one profile, `personal`. Claude Code runs only on personal machin
 
 ## Marketplace skills
 
-`npx-skills.txt` lists global skills from the skills marketplace, one `owner/repo@skill` on each line. The list holds the skills for the personal laptop: `mattpocock/skills`, `find-skills` and `simple-english`.
+`npx-skills.txt` lists global skills from the skills marketplace, one `owner/repo@skill` on each line. The list holds the skills for the personal laptop: `mattpocock/skills`, `find-skills`, `simple-english`, and three from `obsidianmd/obsidian-skills`: `obsidian-markdown`, `obsidian-bases` and `obsidian-cli`.
 
 These skills install only when `DOTFILES_PROFILE=personal`, set in `.env` or exported in your shell (see [Machine profiles](#machine-profiles)).
 
 To install the skills:
 
 1. Run `make install-skills`. `npx skills` installs each skill to `~/.agents/skills/`, which both Grok Build surfaces read directly, and links it into `~/.claude/skills/` for Claude Code.
+
+`make install-skills` installs only the skills that are not yet in `~/.agents/skills/`. It does not change the skills you already have, so adding one skill does not also pull upstream changes to the rest. To get those changes, run `make update-skills`.
 
 To update the installed skills:
 
@@ -191,7 +193,7 @@ Some entries in `npx skills ls -g` do not belong in the list. An entry marked `S
 | `make doctor` | Finds mistakes in `.agent-sync.json`, `agent/` frontmatter and MCP files. Changes nothing. |
 | `sync-agents profile` | Prints the active machine profile, or nothing when none is set. `make install-skills` uses it. |
 | `make validate-agents` | Exits non-zero if a generated file is out of date. Changes nothing. |
-| `make install-skills` | Installs `npx-skills.txt` into `~/.agents/skills/`. Personal profile only. |
+| `make install-skills` | Installs the skills in `npx-skills.txt` that are not yet in `~/.agents/skills/`. Personal profile only. |
 | `make update-skills` | Updates the installed global skills to their latest versions. Personal profile only. |
 
 ### Develop this repo
