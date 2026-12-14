@@ -39,6 +39,9 @@
           "agent-behavior",
           "code-conventions",
           "testing"
+        ],
+        "skills": [
+          "make-public-showcase"
         ]
       }
     }

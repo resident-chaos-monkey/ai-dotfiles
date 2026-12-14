@@ -2,7 +2,7 @@
 
 Place one skill per folder. Skills are modular, self-contained packages that extend an agent's capabilities with specialised workflows, domain knowledge, and bundled resources.
 
-No skills are included yet. Third-party skills installed with `npx skills` are listed in `npx-skills.txt` at the repo root instead.
+Included: `make-public-showcase` (personal machines only, selected under `profiles.personal` in `.agent-sync.json`). Third-party skills installed with `npx skills` are listed in `npx-skills.txt` at the repo root instead.
 
 ## Skill structure
 
