@@ -6,7 +6,7 @@ compatible_tools: [grok, claude]
 
 # Make a public showcase
 
-A **showcase** is a small public repo that shows how a problem was solved, without the material that makes the private work repeatable for paying clients. The private repo is the **core**. The showcase is a one-way snapshot of it: it never syncs back, and it is updated only by repeating this skill.
+A **showcase** is a small public repo that shows how a problem was solved, in a form that a reader can follow in one sitting. It leaves out confidential material and the internal tooling of the full project. The private repo is the **core**. The showcase is a one-way snapshot of it: it never syncs back, and it is updated only by repeating this skill.
 
 Work in a new folder beside the core. Change nothing in the core repo.
 
@@ -18,16 +18,16 @@ Done when the user has confirmed the one-sentence story and an **include list**:
 
 ## 2. Sort every candidate file
 
-For each file on the include list, decide whether it shows **pattern** or gives away **know-how**:
+For each file on the include list, decide whether it shows a **pattern** or is **internal**:
 
-| Public (pattern) | Private (know-how) |
+| Public (pattern) | Private (internal) |
 |---|---|
-| One runnable end-to-end example | Generators, scaffolding and set-up automation that make client delivery fast |
+| One runnable end-to-end example | Generators, scaffolding and set-up automation |
 | Architecture decisions, rewritten for a public reader | Tuned parameters, heuristics, prompts, evaluation sets |
-| Tests and CI configuration | Client names, data, schemas, URLs, contracts |
-| A README with a diagram and the trade-offs | Pricing, proposals, delivery playbooks |
+| Tests and CI configuration | Names, data, schemas, URLs and contracts that belong to someone else |
+| A README with a diagram and the trade-offs | Business documents and internal playbooks |
 
-The test for a borderline file: would a competitor save a week by copying it? If yes, leave it out, or replace it with a simplified version written for the showcase.
+The test for a borderline file: does a reader need it to understand the pattern, or is it a finished tool that took weeks to refine? If it is a finished tool, leave it out, or replace it with a simplified version written for the showcase.
 
 Done when every include-list entry is marked public, or replaced by a named simplified file. Show the user the final list before copying.
 
@@ -53,6 +53,7 @@ Done when every search returns nothing, and the user has read the full diff of t
 ## 5. Make it stand alone
 
 - README: what it shows, a diagram, the trade-offs, and a quick start that works from a clean clone.
+- Near the top of the README, one sentence that says this is a simplified version of a larger private project. Don't name the private repo or list what was left out.
 - Licence, chosen by the user: MIT or Apache-2.0 if others may reuse the code, or no licence if it is read-only (all rights reserved).
 - Run the showcase's own lint, tests and quick start from a clean clone.
 
