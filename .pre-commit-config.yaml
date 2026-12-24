@@ -4,9 +4,12 @@ default_install_hook_types: [pre-commit, commit-msg]
 repos:
   - repo: local
     hooks:
+      # This command needs betterleaks 2. Don't add -v: it sends the secrets it finds to their providers.
       - id: betterleaks
         name: Detect hardcoded secrets (betterleaks)
-        entry: betterleaks git --pre-commit --redact --staged --verbose
+        entry: >-
+          bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/
+          | betterleaks stdin --git-diff --redact'
         language: system
         pass_filenames: false
         stages: [pre-commit]
