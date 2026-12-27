@@ -9,7 +9,7 @@ compatible_tools: [grok, claude]
 
 Find what is wrong with a whole project by using it, breaking it and checking its claims. Reading the code is the smallest part. The main target is the **silent failure**: a wrong result while every check passes.
 
-Typing this skill's name is permission to start agents in parallel. It is expensive: expect around 100,000 tokens for each agent, and 6 to 11 agents. For one pull request, use a normal code review instead.
+Typing this skill's name is permission to start agents in parallel. It is expensive: expect 80,000 to 250,000 tokens for each agent, and 6 to 11 agents. For one pull request, use a normal code review instead.
 
 ## 1. Orient
 
@@ -19,17 +19,20 @@ Read the README, the agent instructions, the status or to-do notes, the test and
 - the parts where a mistake gives a wrong result with no error
 - what nobody has tested yet
 
-Run the project's own checks, and record the results as the baseline.
+Run the project's own checks, and record the results as the baseline. The agents see only committed work. If there is uncommitted work, ask the user whether to commit it first, because the newest code is often the least tested.
+
+Write a brief of at most 300 words for the agents: what the project does, where the main parts are, how to run the checks, and the baseline results. It saves each agent from finding these again. Mark it as a map, not as evidence: an agent that finds it wrong must say so.
 
 Tell the user the planned agents in a short table, then start. Ask first only if the work needs a paid service, a shared system or credentials.
 
-Done when each agent you plan has a promise or a risk to attack.
+Done when each agent has a promise or a risk to attack, and each promise and risk on your lists has an agent or is recorded as not covered.
 
 ## 2. Isolate
 
 - Create a local branch for the fixes. Nothing is pushed until the user approves it.
 - Give each agent its own clone in a temporary folder, made from a commit, with its remote removed. A clone leaves out ignored files such as `.env`. Check that no private or untracked material is in it.
-- Install the declared dependencies in each clone before the agents start.
+- Install the declared dependencies in each clone before the agents start, except the Newcomer's clones: setting up from nothing is what the Newcomer tests.
+- If the project's setup or commands write outside its own folder, such as to the home folder, point them at a temporary one. A clone does not contain those writes.
 
 ## 3. Start the agents
 
@@ -38,20 +41,23 @@ Choose the roles that fit the project. Drop a role that has nothing to attack.
 | Role | Job |
 |---|---|
 | **Brute force** | For the core logic: write an independent oracle that doesn't import or copy the project's code, then compare the two on thousands of random cases and on the edges. |
-| **Area reviewers** (2 to 4) | One for each area, such as core code, shared helpers, data models and docs, or CI and security. |
-| **Newcomer** (one for each entry point) | Copy the project out, follow the README literally from the first line, and record every place where it fails or assumes something. |
+| **Area reviewers** (2 to 4) | One for each area that can give a wrong result, such as core code, shared helpers, data models and docs, or CI and security. |
+| **Newcomer** (one for each entry point) | In a fresh clone with nothing installed, follow the README literally from the first line, and record every place where it fails or assumes something. |
 | **Skill or workflow users** | Do a realistic task with each of the project's agent skills or documented workflows, then say what helped and what was missing. |
-| **Blind reviewer** | Review a change in which you planted bugs. See below. |
+| **Blind reviewer** | Review a change in which you planted bugs, using the project's review skill or written rules if it has them, then say which instructions helped and what was missing. See below. |
 
-**Planting bugs.** In one clone, commit a believable feature change that hides 3 to 5 serious bugs, with an innocent description. Run every check and confirm that they still pass, because a bug that a test catches proves nothing. Don't tell the agent that bugs were planted, and keep the word "planted" out of its folder and branch names.
+Use the most capable model for every role. The Newcomer and the skill users find serious bugs too, not only unclear docs.
+
+**Planting bugs.** In one clone, commit a believable feature change that hides 3 to 5 serious bugs, with an innocent description. Run every check and confirm that they still pass, because a bug that a test catches proves nothing. Don't tell the agent that bugs were planted, and keep the word "planted" out of its folder and branch names. Score its report against your list. A gap that it finds in the project's own rules, tests or code is a finding like any other.
 
 **Every agent prompt says:**
 
+- the brief from step 1, except for the Newcomer, who must depend on the README alone
 - the one folder it may change, and that it must not push, use shared systems, or add dependencies
 - the promise or risk to attack, with concrete ideas, and what another agent already covers
 - to prove each finding by running something, and to leave out anything that is only taste
 - to change the code on purpose and see which tests notice, for areas with tests
-- to report within a word limit: findings by severity (wrong result, failure, misleading, minor), each with `file:line`, a reproduction with real output and a suggested fix; then what is sound; then what it did not check
+- to report in about 1,000 words, but never to leave out a finding to fit: shorten the prose first, then put the detail in a file in its folder and give the path. The report has findings by severity (wrong result, failure, misleading, minor), each with `file:line`, a reproduction with real output and a suggested fix; then what is sound; then what it did not check
 
 Limit the number of agents that run at once to what the computer can take.
 
@@ -82,4 +88,4 @@ One summary, most important first:
 - before and after: tests, brute-force cases, planted bugs found
 - what is still untested, and what needs a decision from the user
 
-Then ask for approval to merge, push or release, and name each action.
+Then ask for approval to merge, push or release, and name each action. Keep the temporary clones until the user has decided, because they hold the proofs. Then delete the ones you made. Never merge from the clone with planted bugs.
