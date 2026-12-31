@@ -64,6 +64,7 @@ Run targeted tests while you work. Run `make lint && make test` before you repor
 ## What this repo may contain
 This is a public personal repo: anyone can read it, and it may be cloned on an employer-managed laptop. Keep it portable and employer-neutral, and never reference private repos, machines or accounts:
 - No employer code, credentials, internal URLs, hostnames, network details, people's names or emails, or customer data. Skills or rules about how an employer works belong in that employer's repos, not here.
+- No business methods, prices or client delivery steps. If a new skill or rule holds any, don't add it here: tell the user that it belongs in a private repo.
 - Skills in `agent/skills/` are instructions only (`SKILL.md` plus reference text). Anything with scripts, hooks, MCP config, or access to credentials or data sources needs a security review before it is added.
 - Rules here become user-level rules in every workspace, so keep them general. Never add anything that loosens safety, such as auto-running commands or skipping approval prompts.
 - Marketplace skills (`npx-skills.txt`) and agent-memory tools are personal-machine only; they stay behind `DOTFILES_PROFILE=personal`.
