@@ -112,9 +112,9 @@ This file selects the items for each scope. It has one block for each scope and 
 ```json
 {
   "version": 1,
-  "grok":        { "rules": [], "commands": [], "skills": [], "mcp": ["*"] },
+  "grok":        { "rules": [], "commands": [], "skills": [], "mcp": [] },
   "grok-user":   { "rules": ["agent-behavior", "code-conventions", "testing"] },
-  "claude":      { "rules": [], "mcp": ["*"] },
+  "claude":      { "rules": [], "mcp": [] },
   "claude-user": { "rules": [] },
   "profiles": {
     "personal": { "claude-user": { "rules": ["agent-behavior", "code-conventions", "testing"] } }
@@ -122,7 +122,7 @@ This file selects the items for each scope. It has one block for each scope and 
 }
 ```
 
-Each list holds item IDs. An ID is the file name or the folder name without the extension. `"mcp": ["*"]` selects every server in `mcp.dev.json`. If a scope key is absent, sync does not touch that scope. If a scope key has empty lists, sync removes the files that it installed there before and writes no new files. It is safe to run `sync-agents sync` in a project that selects nothing.
+Each list holds item IDs. An ID is the file name or the folder name without the extension. `"mcp": ["*"]` selects every server in `mcp.dev.json`; this repo selects none, so a new server syncs only where you name it. If a scope key is absent, sync does not touch that scope. If a scope key has empty lists, sync removes the files that it installed there before and writes no new files. It is safe to run `sync-agents sync` in a project that selects nothing.
 
 ### Scopes
 
@@ -143,6 +143,20 @@ Notes on the `grok` scopes:
 - Run `grok inspect` in a project to see which rules the CLI loaded.
 
 Sync merges MCP servers into the existing MCP files. It keeps servers that you added by hand. If no server in `mcp.dev.json` matches the selection, sync does not create or change an MCP file. If an MCP file is not valid JSON, sync stops and does not change the file.
+
+### When I use MCP
+
+`mcp.dev.json` is empty on purpose. A server belongs in the project that needs it, not on every machine.
+
+| Need | Choice | Examples |
+|------|--------|----------|
+| The service has a good CLI | CLI with its own login | `gh`, `docker`, `kubectl`, `dbt` |
+| A repeatable process | Skill | `stress-review` |
+| Behaviour that always applies | Rule | `agent-behavior` |
+| A hosted service with no good CLI | MCP, set up in that project | Notion, TradingView |
+| Search across past agent sessions | MCP, personal machines only | deja |
+
+CLIs come first because they add no tool listings to the agent's context, and people and scripts can use them too.
 
 ### Machine profiles
 

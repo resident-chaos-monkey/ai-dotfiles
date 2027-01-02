@@ -4,9 +4,7 @@
     "rules": [],
     "commands": [],
     "skills": [],
-    "mcp": [
-      "*"
-    ]
+    "mcp": []
   },
   "grok-user": {
     "rules": [
@@ -22,9 +20,7 @@
     "rules": [],
     "commands": [],
     "skills": [],
-    "mcp": [
-      "*"
-    ]
+    "mcp": []
   },
   "claude-user": {
     "rules": [],
