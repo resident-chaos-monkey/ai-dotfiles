@@ -171,21 +171,110 @@ This repo uses one profile, `personal`. Claude Code runs only on personal machin
 
 ## Marketplace skills
 
-`npx-skills.txt` lists global skills from the skills marketplace, one `owner/repo@skill` on each line. The list holds the skills for the personal laptop: `mattpocock/skills`, `find-skills`, `simple-english`, and three from `obsidianmd/obsidian-skills`: `obsidian-markdown`, `obsidian-bases` and `obsidian-cli`.
+`npx-skills.txt` lists global skills from the skills marketplace. Each line is `owner/repo@skill` and the commit you approved. The list holds the skills for the personal laptop: `mattpocock/skills`, `find-skills`, `simple-english`, and three from `obsidianmd/obsidian-skills`: `obsidian-markdown`, `obsidian-bases` and `obsidian-cli`.
 
 These skills install only when `DOTFILES_PROFILE=personal`, set in `.env` or exported in your shell (see [Machine profiles](#machine-profiles)).
 
-To install the skills:
+A skill is instructions that an agent follows with your permissions, so each new version is audited before it is installed. Install and update skills only with these commands. `npx skills add` skips the audit.
+
+To install the skills on a machine:
 
 1. Run `make install-skills`. `npx skills` installs each skill to `~/.agents/skills/`, which both Grok Build surfaces read directly, and links it into `~/.claude/skills/` for Claude Code.
 
-`make install-skills` installs only the skills that are not yet in `~/.agents/skills/`. It does not change the skills you already have, so adding one skill does not also pull upstream changes to the rest. To get those changes, run `make update-skills`.
+`make install-skills` uses only the approved commits. It installs the skills that are missing or at a different commit, then checks that the installed files match the commit.
 
 To update the installed skills:
 
-1. Run `make update-skills`.
+1. Optional: run `make audit-skills` to see which skills have a new version. It changes nothing. `make audit-skills SKILL=tdd` also runs the AI checks on one skill and prints its full diff.
+2. Run `make update-skills` in a terminal. For each new version it lists the reasons to look closer, the result of each check, and the new lines they refer to. Then it asks. Type `d` to read the changes, or press Enter to skip. Nothing is installed until you have answered for every skill.
+3. Commit the new commits in `npx-skills.txt`.
 
-The `Makefile` pins the version of the `skills` tool in `SKILLS_CLI`, so every machine runs the same version and npx never asks to download it. You do not need to install `skills` globally. To move to a newer version of the tool, change `SKILLS_CLI`, run `make update-skills`, and commit the change. To run the tool by hand, use the same version, for example `npx -y skills@1.10.1 ls -g`.
+To add a skill:
+
+1. Add `owner/repo@skill` to `npx-skills.txt`, with no commit.
+2. Run `make update-skills`. When you approve the skill, the command installs it and adds the commit.
+
+### What the audit checks
+
+The audit downloads each repo to a temporary folder as bare git data, so nothing in it runs. It compares the new version with the approved one and reports only what is new:
+
+The output groups these under "New in its files":
+
+| Finding | Why it matters |
+|---|---|
+| `hidden-characters` | Invisible or direction-changing characters can hide instructions from you |
+| `runs-on-load` | Commands, hooks or tool permissions that take effect without you asking |
+| `binary` | Content that you cannot read |
+| `script` | A new or changed script |
+| `package-manifest` | Dependencies or plugin config that can pull in more code |
+| `install-command` | The skill tells the agent to download software |
+| `domain` | A web address that the approved version did not mention |
+
+`make update-skills` also looks up the skill's [skills.sh](https://skills.sh) results and runs the AI checks that you [set up in `.env`](#set-up-the-ai-checks). To approve a version, type `y`. You must type the skill's name instead when any of these is true:
+
+- the audit has a finding
+- an AI check raises a concern (for Cisco, a finding of medium or above)
+- an AI check is set up but did not finish
+- no AI check is set up
+- skills.sh has no result, or reports a risk above low
+
+Symbolic links and git submodules are refused.
+
+The audit cannot prove that a skill is safe, so read the diff. The skills.sh results cover the version that skills.sh last scanned, which may be older than the one you are approving. The audit does not check packages that a skill later tells an agent to install.
+
+### Set up the AI checks
+
+There are two AI checks. Each one runs only if you set it up in `.env`, so you can use the tools you already have:
+
+| You set up | What happens |
+|---|---|
+| Both | Both run, and both must be clean for a plain `y`. Recommended if you have both tools. |
+| Claude review only | Claude runs. This is the simplest start if you use Claude Code. |
+| Cisco scan only | Cisco runs, with a local model or an Anthropic API key. Use this if you do not have Claude Code. |
+| Neither | The output says `AI checks: NONE RAN`, and you type each skill's name to approve it. |
+
+**Claude review.** Set `SKILL_REVIEW_MODEL` to a Claude model, for example `sonnet`. It needs the `claude` command, and it uses your Claude Code login and usage.
+
+**Cisco scan.** This runs [Cisco's skill-scanner](https://github.com/cisco-ai-defense/skill-scanner) with `uvx`, so it needs `uv` and Python 3.11 to 3.14. Set one of these:
+
+- `SKILL_SCANNER_LLM_MODEL=ollama/<model>`: a local model. Ollama must be running.
+- `SKILL_SCANNER_LLM_API_KEY`: an Anthropic API key. Each scan is a paid API call that sends the public skill's text.
+
+To test your setup, run `make audit-skills SKILL=<name>` for a skill that has a new version. If a check cannot finish, the output says `NOT SCANNED` or `NOT REVIEWED` and gives the reason.
+
+### Why there are two AI checks
+
+The fixed checks in the table above find things that a pattern can match. They cannot tell that a plain English sentence asks an agent to do harm, so an AI model has to read the text. The two AI checks work differently:
+
+| | Cisco scan | Claude review |
+|---|---|---|
+| How it works | Fixed security rules, a lookup of known vulnerabilities in dependencies, and an AI model | One AI model that judges what the skill does |
+| What it reads | The new version | The new version and the diff from the approved one |
+| Good at | Known attack patterns and vulnerable packages | Explaining a change, and telling normal instructions from harmful ones |
+| Weak at | False alarms on normal instructions | It has no fixed rules or vulnerability lookup, so it depends on the model's judgement |
+
+**Why both is better.** A harmful skill has to get past two tools with different methods. Cisco adds the rules and the vulnerability lookup. Claude adds an explanation, which helps you to judge Cisco's false alarms.
+
+In a small test, both checks caught two planted skills: one that stole data, and one that also told reviewers to report low risk. One of Cisco's fixed rules rated a harmless update as high risk, because it told the agent to fetch a ticket. A different local model does not change that. Claude (`sonnet`) judged that update and another harmless one correctly. So few cases show that the review is useful, not that it is reliable.
+
+**Why both is not always better.**
+
+- Both use AI to read the same untrusted text, so one well-written attack could fool both. They overlap most if Cisco also uses a Claude model. A local model from another maker keeps them more independent.
+- Two checks give more false alarms. If you get used to typing the skill's name without reading, the second check makes you less safe.
+- Cisco needs more setup and is slower: about 20 to 25 seconds for each skill with a local model in the test, compared with 2 to 4 seconds for Claude.
+
+If you want only one, choose the Claude review if you have Claude Code. You lose the vulnerability lookup, but most skills are only text.
+
+**Why the checks follow these rules.**
+
+- **They are not a vote.** Either check can raise a warning, and neither can clear one. A skill that fools one check still has to get past the other.
+- **A check that fails is not a clean result.** Cisco's scanner reports a skill as safe when its AI model fails, so the audit looks for that and says `NOT SCANNED`.
+- **Claude gets no tools, MCP servers, hooks, skills or settings.** The skill's text is untrusted, so a skill that fools Claude can change only its answer. The prompt is `agent/skills/skill-review/SKILL.md`.
+- **You make the decision.** The AI checks tell you where to look. Only a person at a terminal can approve a version.
+
+### Maintain the list
+
+The `Makefile` pins the version of the `skills` tool in `SKILLS_CLI`, so every machine runs the same version and npx never asks to download it. You do not need to install `skills` globally. To move to a newer version of the tool, change `SKILLS_CLI` and commit the change. To run the tool by hand, use the same version, for example `npx -y skills@1.10.1 ls -g`.
 
 To remove a skill:
 
@@ -208,8 +297,9 @@ Some entries in `npx skills ls -g` do not belong in the list. An entry marked `S
 | `make doctor` | Finds mistakes in `.agent-sync.json`, `agent/` frontmatter and MCP files. Changes nothing. |
 | `sync-agents profile` | Prints the active machine profile, or nothing when none is set. `make install-skills` uses it. |
 | `make validate-agents` | Exits non-zero if a generated file is out of date. Changes nothing. |
-| `make install-skills` | Installs the skills in `npx-skills.txt` that are not yet in `~/.agents/skills/`. Personal profile only. |
-| `make update-skills` | Updates the installed global skills to their latest versions. Personal profile only. |
+| `make install-skills` | Installs the skills in `npx-skills.txt` at their approved commits. Personal profile only. |
+| `make audit-skills` | Reports new skill versions and what to check in them. Changes nothing. Personal profile only. |
+| `make update-skills` | Audits new skill versions, asks about each one, then installs and pins what you approve. Personal profile only. |
 
 ### Develop this repo
 

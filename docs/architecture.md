@@ -11,7 +11,7 @@
   - `agent/rules/` → for the Grok Build desktop app, `.cursor/rules/*.mdc` in a workspace (committed, so Grok Bot and cloud agents working on a clone see it) or the local plugin `~/.cursor/plugins/local/sync-agents/rules/` for every repo; for the Grok Build CLI, `.grok/rules/*.md` or a managed block in `~/.grok/AGENTS.md`. For Claude Code, workspace rules are merged into `.claude/CLAUDE.md`, and user-level rules go to `~/.claude/rules/*.md` (globs become `paths:`). Claude Code reads the repo's own `AGENTS.md` only through the `@AGENTS.md` import in `CLAUDE.md`.
   - `agent/skills/` → `.agents/skills/` (both Grok Build surfaces read it; committed, so Grok Bot and cloud agents working on a clone see it), `.claude/skills/`
   - `.agent-sync.json` chooses what goes to each scope. Its `profiles` block adds items only on machines where `DOTFILES_PROFILE` matches.
-- `npx-skills.txt` — marketplace skills installed with `make install-skills` into `~/.agents/skills/`. Personal machines only. Both Grok Build surfaces read that folder directly, and `npx skills` links each skill into `~/.claude/skills/` for Claude Code.
+- `npx-skills.txt` — marketplace skills, each pinned to an approved commit. `make install-skills` installs them into `~/.agents/skills/`, and `make update-skills` audits new versions and moves the pins. Personal machines only. Both Grok Build surfaces read that folder directly, and `npx skills` links each skill into `~/.claude/skills/` for Claude Code.
 - `docs/` — stable, human-authored reference.
 
 ## Distribution CLI (`cli/`)
@@ -28,6 +28,7 @@
 - `cli/src/commands/sync.ts` — orchestrates the four scopes (`grok`, `grok-user`, `claude`, `claude-user`); `syncGrok` writes each rule for both Grok surfaces and copies skills into `.agents/skills/`, never overwriting a folder it did not install; `--check` is a dry run for CI
 - `cli/src/commands/list.ts` — read-only table of catalog items × scopes; marks profile-only selections and selected ids missing from `agent/`
 - `cli/src/commands/doctor.ts` — read-only checks: unknown ids or keys in `.agent-sync.json`, bad rule frontmatter, `compatible_tools` mismatches, MCP target files that do not parse, and generated folders a project gitignores
+- `cli/src/commands/skills.ts` — audits, updates and installs the skills in `npx-skills.txt`. It uses `cli/src/core/skill-pins.ts` (the file format), `skill-repo.ts` (reads upstream as bare git data, with no checkout), `skill-audit.ts` (the checks, and safe printing of untrusted text), `skill-scanner.ts` (the optional Cisco scan, which treats an unfinished scan as not scanned), `skill-reviewer.ts` (the optional Claude Code review, with its tools off; its prompt is `agent/skills/skill-review/SKILL.md`), `env-settings.ts` (settings from `.env`), `skill-store.ts` (what is installed) and `skill-verdicts.ts` (skills.sh results). `README.md` explains [why there are two AI checks](../README.md#why-there-are-two-ai-checks)
 
 Details the code relies on:
 

@@ -1,34 +1,49 @@
-# Global skills installed with `npx skills add`. One owner/repo@skill per line.
-# Personal machines only: `make install-skills` does nothing unless DOTFILES_PROFILE=personal.
-vercel-labs/skills@find-skills
-AminBlg/SimpleEnglish@simple-english
-mattpocock/skills@ask-matt
-mattpocock/skills@code-review
-mattpocock/skills@codebase-design
-mattpocock/skills@diagnosing-bugs
-mattpocock/skills@domain-modeling
-mattpocock/skills@grill-me
-mattpocock/skills@grill-with-docs
-mattpocock/skills@grilling
-mattpocock/skills@handoff
-mattpocock/skills@implement
-mattpocock/skills@implement-spec
-mattpocock/skills@improve-codebase-architecture
-mattpocock/skills@pr
-mattpocock/skills@prototype
-mattpocock/skills@research
-mattpocock/skills@retro
-mattpocock/skills@setup-matt-pocock-skills
-mattpocock/skills@tdd
-mattpocock/skills@teach
-mattpocock/skills@to-questionnaire
-mattpocock/skills@to-spec
-mattpocock/skills@to-tickets
-mattpocock/skills@triage
-mattpocock/skills@wait-what
-mattpocock/skills@wayfinder
-mattpocock/skills@wizard
-mattpocock/skills@writing-for-agents
-obsidianmd/obsidian-skills@obsidian-markdown
-obsidianmd/obsidian-skills@obsidian-bases
-obsidianmd/obsidian-skills@obsidian-cli
+# Global skills installed with `npx skills add`. One per line: owner/repo@skill <approved commit>.
+# To add a skill, write owner/repo@skill with no commit and run `make update-skills`, which audits it
+# and adds the commit when you approve. Do not write or change a commit by hand.
+# Personal machines only: the skills targets do nothing unless DOTFILES_PROFILE=personal.
+
+vercel-labs/skills@find-skills 248fea646fa7fdc2ebee05b7c083550047bc884b
+AminBlg/SimpleEnglish@simple-english 01c43f690f33631d788e0af3055c1c07d5974128
+mattpocock/skills@ask-matt 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@claude-handoff f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@code-review 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+mattpocock/skills@codebase-design 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@diagnosing-bugs 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@domain-modeling 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@git-guardrails-claude-code f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@grill-me 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@grill-with-docs 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@grilling 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@handoff 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@implement 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+mattpocock/skills@implement-spec 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@improve-codebase-architecture 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+mattpocock/skills@loop-me f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@migrate-to-shoehorn f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@perfect-docs f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@pr 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@prototype 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@research 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@retro 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@scaffold-exercises f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@setup-matt-pocock-skills 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+mattpocock/skills@setup-ts-deep-modules dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf
+mattpocock/skills@software-factory f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@tdd 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@teach 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+mattpocock/skills@to-questionnaire 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@to-spec 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@to-tickets 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@triage 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@wait-what 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@wayfinder 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+mattpocock/skills@wizard 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+mattpocock/skills@writing-beats f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@writing-for-agents 8497ce434abe59d36dc159ef47d46b4f84912c4f
+mattpocock/skills@writing-fragments f72828b1963140a33111a18bb3c4c64ebac305bc
+mattpocock/skills@writing-shape f72828b1963140a33111a18bb3c4c64ebac305bc
+obsidianmd/obsidian-skills@obsidian-bases 43d0e1faa2c671b07264cfd5e2406d6f5745eba5
+obsidianmd/obsidian-skills@obsidian-cli 43d0e1faa2c671b07264cfd5e2406d6f5745eba5
+obsidianmd/obsidian-skills@obsidian-markdown 43d0e1faa2c671b07264cfd5e2406d6f5745eba5
+wondelai/skills@refactoring-ui
