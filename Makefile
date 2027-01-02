@@ -1,17 +1,16 @@
-.PHONY: help new setup hooks install uninstall lint test sync-agents list-agents validate-agents doctor install-skills update-skills
+.PHONY: help setup hooks install uninstall lint test sync-agents list-agents validate-agents doctor install-skills update-skills
 
 # The skills CLI version every machine runs. Pinned rather than @latest so a new
 # npm release is never run unreviewed; bump it on purpose and commit.
 SKILLS_CLI := skills@1.10.1
 
 help:
-	@echo "AI Agent Project Baseline commands:"
-	@echo "  make new NAME=../my_new_agent_project  Create project from baseline"
+	@echo "ai-dotfiles commands:"
 	@echo "  make setup                             Create .venv, install dev deps, install CLI"
 	@echo "  make hooks                             Install git hooks: betterleaks secret scan + block AI agent commits"
 	@echo "  make install                           Build CLI and link as global 'sync-agents' command"
 	@echo "  make uninstall                         Remove global 'sync-agents' command"
-	@echo "  make lint                              Run ruff lint + format check"
+	@echo "  make lint                              Run shellcheck on scripts/ and ruff on tests/"
 	@echo "  make test [TEST=path]                  Run pytest + CLI tests (TEST runs only that pytest target)"
 	@echo "  make sync-agents                       Distribute agent/ config to Grok Build and Claude Code (no prompts)"
 	@echo "  make list-agents                       Show each agent/ item and which scopes it syncs to"
@@ -19,13 +18,6 @@ help:
 	@echo "  make doctor                            Check .agent-sync.json, agent/ frontmatter and MCP files for mistakes"
 	@echo "  make install-skills                    Install missing npx-skills.txt skills into ~/.agents/skills (personal profile only)"
 	@echo "  make update-skills                     Update installed global skills to their latest versions (personal profile only)"
-
-new:
-	@if [ -z "$(NAME)" ]; then \
-		echo "Usage: make new NAME=../my_new_agent_project"; \
-		exit 1; \
-	fi
-	./scripts/create-project.sh "$(NAME)"
 
 setup:
 	./scripts/setup.sh

@@ -6,10 +6,8 @@
 ---
 
 ## Orientation — read these first, in order
-1. `docs/priming/system.md` — global behaviour policy
-2. `docs/priming/developer.md` — coding standards and workflow
-3. `docs/architecture.md` — before changing the `sync-agents` CLI or what `agent/` installs where
-4. `docs/conventions.md` — when the task touches standards
+1. `docs/architecture.md` — before changing the `sync-agents` CLI or what `agent/` installs where
+2. `docs/conventions.md` — when the task touches standards
 
 For general agent behaviour (reading/change strategy, output format, escalation), see `agent/rules/agent-behavior.md`. It is loaded into Grok Build on every machine (the desktop app from `~/.cursor/plugins/local/sync-agents/rules/`, the CLI from `~/.grok/AGENTS.md`), and into Claude Code from `~/.claude/rules/` on machines with `DOTFILES_PROFILE=personal`.
 
@@ -21,7 +19,7 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Setup (venv + dev deps + CLI) | `make setup` |
 | Install git hooks (secret scan, block AI agent commits) | `make hooks` |
 | Install global sync-agents command | `make install` |
-| Lint | `make lint` |
+| Lint (shell scripts and Python; needs `shellcheck`) | `make lint` |
 | Test (full: pytest + CLI type check + CLI tests) | `make test` |
 | Test (targeted pytest) | `make test TEST=tests/path::node` |
 | Test the sync-agents CLI only | `cd cli && pnpm test` |
@@ -32,7 +30,7 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Install global `npx skills` into `~/.agents/skills` (personal machines only) | `make install-skills` |
 | Update installed global skills (personal machines only) | `make update-skills` |
 
-Toolchain: Python 3.11+ in `.venv` (created by `scripts/setup.sh`; use `.venv/bin/python` or `source .venv/bin/activate`). The CLI needs Node 18+ and pnpm, and runs TypeScript with `tsx`; if `make setup` was not run, run `cd cli && pnpm install` first.
+Toolchain: Python 3.11+ in `.venv` (created by `scripts/setup.sh`; use `.venv/bin/python` or `source .venv/bin/activate`). The CLI's tests need Node 22.12+ (22, 24 or 26 and later) and pnpm, and the CLI runs TypeScript with `tsx`; if `make setup` was not run, run `cd cli && pnpm install` first.
 
 Run targeted tests while you work. Run `make lint && make test` before you report a task as done.
 
@@ -42,8 +40,8 @@ Run targeted tests while you work. Run `make lint && make test` before you repor
 | Directory | Purpose |
 |---|---|
 | `agent/` | Source of truth for all coding-agent config: `mcp/`, `rules/`, `skills/` (and `commands/` when one is added) |
-| `docs/` | Stable reference docs, including `priming/system.md` and `priming/developer.md` |
-| `cli/` | TypeScript CLI behind `make sync-agents` (Node 18+, run `pnpm install` in `cli/` first) |
+| `docs/` | Stable reference docs: architecture and conventions |
+| `cli/` | TypeScript CLI behind `make sync-agents` (run `pnpm install` in `cli/` first) |
 | `npx-skills.txt` | Global skills installed with `npx skills add`. `make install-skills` installs them into `~/.agents/skills`, which Grok Build reads directly. The `skills` tool version is pinned in `SKILLS_CLI` in the `Makefile` |
 | `.agent-sync.json` | What `sync-agents` installs per scope; `profiles.<name>` adds items only when `DOTFILES_PROFILE` matches |
 | `.env` | Gitignored, per machine. Sets `DOTFILES_PROFILE` (see `.env.example`); an exported variable overrides it |

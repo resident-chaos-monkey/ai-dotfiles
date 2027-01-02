@@ -15,7 +15,7 @@ fi
 set +e
 "${PY}" -m pytest tests "$@"
 status=$?
-# pytest exit code 5 = "no tests collected" — fine for an empty baseline.
+# pytest exit code 5 = "no tests collected" — fine while tests/ is empty.
 if [ "$status" -eq 5 ]; then
   echo "No tests collected."
   exit 0

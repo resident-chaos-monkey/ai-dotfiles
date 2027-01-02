@@ -2,6 +2,7 @@
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 ![Grok Build](https://img.shields.io/badge/Grok_Build-000000?style=flat)
+[![checks](https://github.com/resident-chaos-monkey/ai-dotfiles/actions/workflows/checks.yml/badge.svg)](https://github.com/resident-chaos-monkey/ai-dotfiles/actions/workflows/checks.yml)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=anthropic&logoColor=white)
 
 > Rules, skills, slash commands and MCP configuration for Grok Build and Claude Code, kept in one repo and synced to any project or to every project on a machine.
@@ -212,15 +213,16 @@ Some entries in `npx skills ls -g` do not belong in the list. An entry marked `S
 
 ### Develop this repo
 
+GitHub Actions runs `make setup`, `make lint`, `make test` and `make doctor` after each push to `main`, and once a month.
+
 | Command | What it does |
 |---------|--------------|
 | `make setup` | Creates `.venv` and installs the Python and CLI dependencies |
 | `make hooks` | Installs a betterleaks secret scan and a `commit-msg` check. The check rejects commits co-authored by an AI coding agent (Grok Build, Cursor, Claude, Copilot, Codex, Aider, Devin, Jules, Gemini, Windsurf). |
 | `make install` / `make uninstall` | Links or unlinks `sync-agents` as a global command |
-| `make lint` | Runs ruff on `tests/` |
+| `make lint` | Runs ShellCheck on `scripts/` and ruff on `tests/`. Needs `shellcheck` (`brew install shellcheck`). |
 | `make test` | Runs pytest on `tests/` (empty for now), then type-checks the CLI (`pnpm typecheck`) and runs its tests (vitest) |
 | `make test TEST=tests/path::node` | Runs one pytest target only |
-| `make new NAME=../path` | Copies this repo's git-tracked files as the start of a new project |
 
 ---
 
@@ -233,8 +235,8 @@ ai-dotfiles/
 │   ├─ rules/
 │   └─ skills/
 ├─ cli/                     ← sync-agents CLI (TypeScript) and its tests
-├─ docs/                    ← architecture, conventions, priming
-├─ scripts/                 ← setup, lint, test, new-project helpers
+├─ docs/                    ← architecture, conventions
+├─ scripts/                 ← setup, lint, test
 ├─ tests/                   ← Python tests (empty)
 ├─ .agent-sync.json         ← what goes to each scope
 ├─ npx-skills.txt           ← marketplace skills for personal machines

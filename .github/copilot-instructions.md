@@ -1,14 +1,14 @@
-# Copilot instructions — AI Agent Project Baseline
+# Copilot instructions — ai-dotfiles
+
+`AGENTS.md` is the full set of instructions. If the two differ, follow `AGENTS.md`.
 
 ## What this repo is
 
-A starter template for AI agent projects. It distributes coding-agent config (rules, skills, slash commands, MCP server connections) from a central `agent/` directory into tool-specific locations (`.cursor/`, `.claude/`) via a TypeScript CLI (`make sync-agents`).
-
-Runtime project code lives in `src/` (empty in the baseline). Documentation lives in `docs/`.
+Coding-agent config (rules, skills, slash commands, MCP server connections) for Grok Build and Claude Code. It is kept in `agent/`, and a TypeScript CLI in `cli/` distributes it to the folders each tool reads (`make sync-agents`). Documentation lives in `docs/`.
 
 ## Source of truth and generated files
 
-`agent/` is the source of truth. `.cursor/` and `.claude/` are **generated outputs** — never edit them by hand. After changing anything under `agent/`, run `make sync-agents`. The tool directories are gitignored, so commit only the `agent/` source change.
+`agent/` is the source of truth. `.cursor/`, `.grok/`, `.agents/`, `.claude/` and `.mcp.json` are **generated outputs** — never edit them by hand. After changing anything under `agent/`, run `make sync-agents`. Only `.cursor/rules/`, `.agents/` and their `.sync-agents.json` manifests are committed, so include any changes to them with the `agent/` change. Never run `git commit` or `git push`: leave changes for the user to review.
 
 `.agent-sync.json` controls which rules/skills/commands/MCP entries are installed per tool. Update it when adding new artifacts.
 
@@ -23,26 +23,26 @@ Runtime project code lives in `src/` (empty in the baseline). Documentation live
 | Commands source | `agent/commands/` |
 | Skills source | `agent/skills/` |
 | MCP config source | `agent/mcp/` |
-| Runtime code | `src/` (not created yet) |
+| `sync-agents` CLI | `cli/` |
 | Marketplace skills (personal only) | `npx-skills.txt` |
 
 ## Commands
 
 ```bash
 make setup              # .venv + Python dev deps + pnpm install in cli/
-make lint               # ruff check + format check on tests/
+make lint               # shellcheck on scripts/, ruff on tests/
 make test               # pytest (exit code 5 = no tests collected, treated as OK), then CLI tests
 make test TEST=path::node  # targeted pytest only
 cd cli && pnpm test     # sync-agents CLI tests (vitest) only
-make sync-agents        # interactive TUI: distribute agent/ to .cursor/ and .claude/
-make validate-agents    # dry-run sync; exits non-zero if out of date (use in CI)
-make new NAME=../path   # scaffold a new project from this baseline
+make sync-agents        # distribute agent/ to the tool configs (no prompts)
+make validate-agents    # dry-run sync; exits non-zero if out of date
+make doctor             # check .agent-sync.json and agent/ frontmatter for mistakes
 ```
 
 ## Code conventions
 
-- **Naming**: `kebab-case` for files and folders; `snake_case` for Python modules; `camelCase` for TypeScript modules; `UPPER_SNAKE_CASE` for environment variables.
-- **No inline prompts**: all prompt text lives as versioned files in `agent/commands/` or `agent/skills/` — never as string literals in `src/`.
+- **Naming**: `kebab-case` for files and folders; `snake_case` for Python modules; `kebab-case` for TypeScript modules; `UPPER_SNAKE_CASE` for environment variables.
+- **No inline prompts**: all prompt text lives as versioned files in `agent/commands/` or `agent/skills/` — never as string literals in code.
 - **Secrets**: use `.env` (not committed) and `.env.example` (committed, schema only). No hardcoded credentials.
 - **Ruff**: line-length 100, rules E F I UP B. Run via `make lint`.
 - **TypeScript**: `strict: true`, `target: ES2022`, `moduleResolution: bundler` in `cli/tsconfig.json`.

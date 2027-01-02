@@ -12,6 +12,9 @@ else
   PY="python3"
 fi
 
+command -v shellcheck >/dev/null || { echo "shellcheck not found: brew install shellcheck" >&2; exit 1; }
+shellcheck scripts/*.sh
+
 "${PY}" -m ruff check tests
 exec "${PY}" -m ruff format --check tests
 
