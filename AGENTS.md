@@ -16,13 +16,12 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 ## Commands
 | Task | Command |
 |---|---|
-| Setup (venv + dev deps + CLI) | `make setup` |
+| Setup (CLI dependencies) | `make setup` |
 | Install git hooks (secret scan, block AI agent commits) | `make hooks` |
 | Install global sync-agents command | `make install` |
-| Lint (shell scripts and Python; needs `shellcheck`) | `make lint` |
-| Test (full: pytest + CLI type check + CLI tests) | `make test` |
-| Test (targeted pytest) | `make test TEST=tests/path::node` |
-| Test the sync-agents CLI only | `cd cli && pnpm test` |
+| Lint (type-checks the CLI) | `make lint` |
+| Test (all CLI tests) | `make test` |
+| Test (one file, path in `cli/`) | `make test TEST=tests/mcp.test.ts` |
 | Distribute `agent/` to tool configs (no prompts) | `make sync-agents` |
 | Show which scopes each `agent/` item syncs to | `make list-agents` |
 | Check tool configs are up to date | `make validate-agents` |
@@ -30,7 +29,7 @@ For general agent behaviour (reading/change strategy, output format, escalation)
 | Install global `npx skills` into `~/.agents/skills` (personal machines only) | `make install-skills` |
 | Update installed global skills (personal machines only) | `make update-skills` |
 
-Toolchain: Python 3.11+ in `.venv` (created by `scripts/setup.sh`; use `.venv/bin/python` or `source .venv/bin/activate`). The CLI's tests need Node 22.12+ (22, 24 or 26 and later) and pnpm, and the CLI runs TypeScript with `tsx`; if `make setup` was not run, run `cd cli && pnpm install` first.
+Toolchain: the CLI's tests need Node 22.12+ (22, 24 or 26 and later) and pnpm, and the CLI runs TypeScript with `tsx`; run `make setup` first.
 
 Run targeted tests while you work. Run `make lint && make test` before you report a task as done.
 

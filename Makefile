@@ -6,12 +6,12 @@ SKILLS_CLI := skills@1.10.1
 
 help:
 	@echo "ai-dotfiles commands:"
-	@echo "  make setup                             Create .venv, install dev deps, install CLI"
+	@echo "  make setup                             Install the CLI's dependencies"
 	@echo "  make hooks                             Install git hooks: betterleaks secret scan + block AI agent commits"
 	@echo "  make install                           Build CLI and link as global 'sync-agents' command"
 	@echo "  make uninstall                         Remove global 'sync-agents' command"
-	@echo "  make lint                              Run shellcheck on scripts/ and ruff on tests/"
-	@echo "  make test [TEST=path]                  Run pytest + CLI tests (TEST runs only that pytest target)"
+	@echo "  make lint                              Type-check the CLI"
+	@echo "  make test [TEST=path]                  Run the CLI tests (TEST is a path in cli/)"
 	@echo "  make sync-agents                       Distribute agent/ config to Grok Build and Claude Code (no prompts)"
 	@echo "  make list-agents                       Show each agent/ item and which scopes it syncs to"
 	@echo "  make validate-agents                   Dry-run sync: exit non-zero if files are out of sync"
@@ -20,7 +20,6 @@ help:
 	@echo "  make update-skills                     Update installed global skills to their latest versions (personal profile only)"
 
 setup:
-	./scripts/setup.sh
 	cd cli && pnpm install --frozen-lockfile
 
 hooks:
@@ -35,11 +34,10 @@ uninstall:
 	npm unlink -g sync-agents
 
 lint:
-	./scripts/lint.sh
+	cd cli && pnpm typecheck
 
 test:
-	./scripts/test.sh $(TEST)
-	@if [ -z "$(TEST)" ]; then cd cli && pnpm typecheck && pnpm test; fi
+	cd cli && pnpm test $(TEST)
 
 sync-agents:
 	cd cli && pnpm tsx src/index.ts sync --workspace "$(CURDIR)"

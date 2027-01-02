@@ -21,7 +21,6 @@
 |---|---|---|
 | Files | `kebab-case` | `extract-entities.md` |
 | Directories | `kebab-case` | `agent/skills/web-search/` |
-| Python modules | `snake_case` | `memory_store.py` |
 | TypeScript modules | `kebab-case` | `memory-store.ts` |
 | Environment variables | `UPPER_SNAKE_CASE` | `OPENAI_API_KEY` |
 

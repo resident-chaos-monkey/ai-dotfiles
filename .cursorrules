@@ -21,10 +21,10 @@ Source of truth: `agent/`. Generated outputs: `.cursor/`, `.grok/`, `.agents/`, 
 4. Run `make lint && make test` before completing any task.
 
 ## Code conventions
-- Naming: `kebab-case` for files/folders, `snake_case` for Python modules, `kebab-case` for TS modules, `UPPER_SNAKE_CASE` for env vars.
+- Naming: `kebab-case` for files/folders, `kebab-case` for TS modules, `UPPER_SNAKE_CASE` for env vars.
 - No inline prompt strings in code — all prompts are versioned files in `agent/`.
 - No hardcoded secrets — `.env` (not committed) + `.env.example` (committed, schema only).
-- Ruff line-length 100, rules E F I UP B. TypeScript strict mode.
+- TypeScript strict mode.
 
 ## Skills
 Each skill: one folder under `agent/skills/<name>/` with `SKILL.md` as entry point.
@@ -39,6 +39,5 @@ Production-critical prompts include: `<!-- version: X.Y.Z | updated: YYYY-MM-DD 
 - For risky actions (dependency upgrades, wide refactors, permission changes), ask for confirmation.
 
 ## Tests
-- All: `make test` runs pytest, then the TypeScript CLI tests. Pytest exit code 5 = no tests collected (OK).
-- Python only: `make test TEST=tests/path::node`.
-- TypeScript CLI only: `cd cli && pnpm test`.
+- All: `make test` runs the TypeScript CLI tests.
+- One file: `make test TEST=tests/mcp.test.ts` (path in `cli/`).

@@ -66,7 +66,7 @@ flowchart LR
    ```bash
    git clone https://github.com/resident-chaos-monkey/ai-dotfiles.git
    cd ai-dotfiles
-   make setup    # Python venv and CLI dependencies
+   make setup    # CLI dependencies (needs Node 22.12+ and pnpm)
    make hooks    # git hooks (needs betterleaks and pre-commit from Homebrew)
    make install  # builds the CLI and links sync-agents as a global command
    ```
@@ -217,12 +217,12 @@ GitHub Actions runs `make setup`, `make lint`, `make test` and `make doctor` aft
 
 | Command | What it does |
 |---------|--------------|
-| `make setup` | Creates `.venv` and installs the Python and CLI dependencies |
+| `make setup` | Installs the CLI's dependencies |
 | `make hooks` | Installs a betterleaks secret scan and a `commit-msg` check. The check rejects commits co-authored by an AI coding agent (Grok Build, Cursor, Claude, Copilot, Codex, Aider, Devin, Jules, Gemini, Windsurf). |
 | `make install` / `make uninstall` | Links or unlinks `sync-agents` as a global command |
-| `make lint` | Runs ShellCheck on `scripts/` and ruff on `tests/`. Needs `shellcheck` (`brew install shellcheck`). |
-| `make test` | Runs pytest on `tests/` (empty for now), then type-checks the CLI (`pnpm typecheck`) and runs its tests (vitest) |
-| `make test TEST=tests/path::node` | Runs one pytest target only |
+| `make lint` | Type-checks the CLI (`pnpm typecheck`) |
+| `make test` | Runs the CLI's tests (vitest) |
+| `make test TEST=tests/mcp.test.ts` | Runs one test file. The path is relative to `cli/`. |
 
 ---
 
@@ -236,8 +236,6 @@ ai-dotfiles/
 │   └─ skills/
 ├─ cli/                     ← sync-agents CLI (TypeScript) and its tests
 ├─ docs/                    ← architecture, conventions
-├─ scripts/                 ← setup, lint, test
-├─ tests/                   ← Python tests (empty)
 ├─ .agent-sync.json         ← what goes to each scope
 ├─ npx-skills.txt           ← marketplace skills for personal machines
 ├─ .claude/                 ← generated, do not edit
@@ -245,3 +243,7 @@ ai-dotfiles/
 ```
 
 > **Coding agents:** read `AGENTS.md` instead of this file.
+
+## Licence
+
+[MIT](LICENSE)

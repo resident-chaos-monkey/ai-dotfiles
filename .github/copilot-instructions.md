@@ -29,11 +29,10 @@ Coding-agent config (rules, skills, slash commands, MCP server connections) for 
 ## Commands
 
 ```bash
-make setup              # .venv + Python dev deps + pnpm install in cli/
-make lint               # shellcheck on scripts/, ruff on tests/
-make test               # pytest (exit code 5 = no tests collected, treated as OK), then CLI tests
-make test TEST=path::node  # targeted pytest only
-cd cli && pnpm test     # sync-agents CLI tests (vitest) only
+make setup              # pnpm install in cli/
+make lint               # type-check the CLI
+make test               # CLI tests (vitest)
+make test TEST=tests/mcp.test.ts  # one test file, path in cli/
 make sync-agents        # distribute agent/ to the tool configs (no prompts)
 make validate-agents    # dry-run sync; exits non-zero if out of date
 make doctor             # check .agent-sync.json and agent/ frontmatter for mistakes
@@ -41,10 +40,9 @@ make doctor             # check .agent-sync.json and agent/ frontmatter for mist
 
 ## Code conventions
 
-- **Naming**: `kebab-case` for files and folders; `snake_case` for Python modules; `kebab-case` for TypeScript modules; `UPPER_SNAKE_CASE` for environment variables.
+- **Naming**: `kebab-case` for files and folders; `kebab-case` for TypeScript modules; `UPPER_SNAKE_CASE` for environment variables.
 - **No inline prompts**: all prompt text lives as versioned files in `agent/commands/` or `agent/skills/` — never as string literals in code.
 - **Secrets**: use `.env` (not committed) and `.env.example` (committed, schema only). No hardcoded credentials.
-- **Ruff**: line-length 100, rules E F I UP B. Run via `make lint`.
 - **TypeScript**: `strict: true`, `target: ES2022`, `moduleResolution: bundler` in `cli/tsconfig.json`.
 
 ## Authoring skills
